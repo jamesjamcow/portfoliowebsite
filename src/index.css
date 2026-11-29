@@ -119,11 +119,8 @@ body {
   --community-card: max(18rem, min(40rem, 42vw, calc(100svh - 13rem)));
 }
 
-/* Full-bleed band around the slot: fades the receding stack out at the window's right edge.
-   The vertical padding keeps the sticker's shadow from being clipped by the mask. */
+/* Full-bleed band around the slot: fades the receding stack out at the window's right edge. */
 .community-port {
-  margin-block: -1.5rem;
-  padding-block: 1.5rem;
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 5rem), transparent);
   mask-image: linear-gradient(to right, #000 calc(100% - 5rem), transparent);
 }
@@ -145,7 +142,7 @@ body {
   user-select: none;
 }
 
-/* One card's moving frame; CommunityStack writes its transform, opacity, --veil and --sticker. */
+/* One card's moving frame; CommunityStack writes its transform, opacity, --veil. */
 .community-pose {
   position: absolute;
   inset: 0;
@@ -182,21 +179,6 @@ body {
     linear-gradient(to top, rgb(0 0 0 / 0.12), rgb(0 0 0 / 0) 40%);
 }
 
-/* Ruler ticks down the lower left edge. */
-.community-card::before {
-  content: "";
-  position: absolute;
-  left: 4%;
-  top: 70%;
-  bottom: 5%;
-  width: 2.5%;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgb(255 255 255 / 0.4) 0 1px,
-    rgb(255 255 255 / 0) 1px 2.4cqw
-  );
-}
-
 /* Pales the card into the page as it recedes into the stack. */
 .community-card::after {
   content: "";
@@ -215,10 +197,6 @@ body {
   background-image: linear-gradient(to right, rgb(255 255 255 / 0.15), rgb(0 0 0 / 0.1));
 }
 
-.community-card-ghost::before {
-  content: none;
-}
-
 .community-card-photo {
   position: absolute;
   top: 4%;
@@ -232,43 +210,37 @@ body {
 }
 
 .community-card-title {
+  /* The band under the photo (which ends at 66%). The title sits centred in it, so a name that
+     wraps to two lines fits as well as one that doesn't. */
   position: absolute;
-  left: 9%;
-  right: 6%;
-  bottom: 7%;
-  font-size: 10cqw;
+  top: 66%;
+  bottom: 0;
+  left: 4%;
+  right: 4%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 15cqw;
   font-weight: 500;
-  line-height: 1;
+  line-height: 0.92;
   letter-spacing: -0.03em;
-  color: rgb(255 255 255);
 }
 
-/* Tilted badge hanging off the card's right edge. --sticker fades it in only on the active card. */
-.community-sticker {
-  position: absolute;
-  right: -9%;
-  bottom: 21%;
-  padding: 0.55em 0.9em 0.6em;
-  border-radius: 0.375rem;
-  font-size: 1rem;
-  background: rgb(252 249 244);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.12),
-    0 8px 20px -8px rgb(0 0 0 / 0.3);
-  transform: rotate(-5deg);
-  opacity: var(--sticker, 1);
-}
-
-/* In the stack the badge grows with the card (1rem on a 26rem card). */
-.community-slot .community-sticker {
-  font-size: calc(var(--community-card) / 26);
-}
-
-/* In the phone list there's no room to hang off the edge. */
-@media (width < 64rem) {
-  .community-sticker {
-    right: 4%;
-  }
+/* The gradient goes on the text's own box, not the band, so it runs from the top of the first
+   line to the bottom of the last. The padding keeps ascenders and descenders, which reach past
+   the line height, inside the box the gradient is clipped to. */
+.community-card-title > span {
+  padding-block: 0.1em;
+  /* Near white at the top, fading to a deep shade of the card's own tone at the bottom. Both
+     ends keep the tone's hue, so a red card gets a deep red and not a muddy brown-grey. */
+  background-image: linear-gradient(
+    to bottom,
+    oklch(from var(--tone) 0.98 calc(c * 0.15) h),
+    oklch(from var(--tone) 0.3 calc(c * 1.15) h)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /*

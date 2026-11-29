@@ -1,39 +1,34 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
-import canoe800Avif from '../assets/photos/canoe-800.avif'
-import canoe800Webp from '../assets/photos/canoe-800.webp'
-import canoe1400Avif from '../assets/photos/canoe-1400.avif'
-import canoe1400Webp from '../assets/photos/canoe-1400.webp'
-import dinner800Avif from '../assets/photos/dinner-800.avif'
-import dinner800Webp from '../assets/photos/dinner-800.webp'
-import dinner1400Avif from '../assets/photos/dinner-1400.avif'
-import dinner1400Webp from '../assets/photos/dinner-1400.webp'
 import hackCanada800Avif from '../assets/photos/hack-canada-800.avif'
 import hackCanada800Webp from '../assets/photos/hack-canada-800.webp'
 import hackCanada1400Avif from '../assets/photos/hack-canada-1400.avif'
 import hackCanada1400Webp from '../assets/photos/hack-canada-1400.webp'
-import lake800Avif from '../assets/photos/lake-800.avif'
-import lake800Webp from '../assets/photos/lake-800.webp'
-import lake1400Avif from '../assets/photos/lake-1400.avif'
-import lake1400Webp from '../assets/photos/lake-1400.webp'
-import meadow800Avif from '../assets/photos/meadow-800.avif'
-import meadow800Webp from '../assets/photos/meadow-800.webp'
-import meadow1400Avif from '../assets/photos/meadow-1400.avif'
-import meadow1400Webp from '../assets/photos/meadow-1400.webp'
+import hackaiStan800Avif from '../assets/photos/hackai-stan-800.avif'
+import hackaiStan800Webp from '../assets/photos/hackai-stan-800.webp'
+import hackaiStan1400Avif from '../assets/photos/hackai-stan-1400.avif'
+import hackaiStan1400Webp from '../assets/photos/hackai-stan-1400.webp'
+import iceCreamSocial800Avif from '../assets/photos/ice-cream-social-800.avif'
+import iceCreamSocial800Webp from '../assets/photos/ice-cream-social-800.webp'
+import iceCreamSocial1400Avif from '../assets/photos/ice-cream-social-1400.avif'
+import iceCreamSocial1400Webp from '../assets/photos/ice-cream-social-1400.webp'
+import zFellows800Avif from '../assets/photos/z-fellows-800.avif'
+import zFellows800Webp from '../assets/photos/z-fellows-800.webp'
+import zFellows1400Avif from '../assets/photos/z-fellows-1400.avif'
+import zFellows1400Webp from '../assets/photos/z-fellows-1400.webp'
 
 type Community = {
   name: string
   role: string
   year: string
   description: string
-  /** Card colour. Warm, mid-dark tones so the white title stays readable. */
+  /** Card colour, warm and mid-dark. The title's gradient is mixed from it. */
   tone: string
   photo: { avif: [string, string]; webp: [string, string]; alt: string } // [800w, 1400w]
-  /** Optional tilted badge on the card's lower right, shown while the card is active. */
-  sticker?: { title: string; subtitle: string }
   links: { label: string; href: string; external?: boolean }[]
 }
 
-// Placeholder content (copy, links, photos) until the real communities are ready.
+// Events I've hosted. Hack Canada leads; the rest are newest first. None has a writeup yet, so
+// each links to its event page.
 const COMMUNITIES: Community[] = [
   {
     name: 'Hack Canada',
@@ -47,63 +42,49 @@ const COMMUNITIES: Community[] = [
       webp: [hackCanada800Webp, hackCanada1400Webp],
       alt: 'The Hack Canada team posing together',
     },
-    sticker: { title: 'Founder', subtitle: 'Hack Canada 2026' },
-    links: [
-      { label: 'Read the writeup →', href: '#' },
-      { label: 'hackcanada.org ↗', href: '#', external: true },
-    ],
+    links: [{ label: 'hackcanada.org ↗', href: 'https://hackcanada.org', external: true }],
   },
   {
-    name: 'HNA',
-    role: 'Community',
+    name: 'z fellows x waterloo',
+    role: 'Co-host',
     year: '2026',
-    description: 'The most comprehensive list of hackathons across North America, kept up by the people who go to them.',
-    tone: 'rgb(170 134 92)',
+    description:
+      'A builder meetup with Cory Levy of Z Fellows at the Ideas Clinic on the UWaterloo campus, plus dessert. 176 people on the list.',
+    tone: 'rgb(78 98 132)',
     photo: {
-      avif: [dinner800Avif, dinner1400Avif],
-      webp: [dinner800Webp, dinner1400Webp],
-      alt: 'A big group of friends around a long table',
+      avif: [zFellows800Avif, zFellows1400Avif],
+      webp: [zFellows800Webp, zFellows1400Webp],
+      alt: 'Z Fellows and University of Waterloo logos on black',
     },
-    links: [{ label: 'Read the writeup →', href: '#' }],
+    links: [{ label: 'View on Partiful ↗', href: 'https://partiful.com/e/IO8pzaqi0FXlfIkm35Vy', external: true }],
   },
   {
-    name: 'Community Three',
-    role: 'Organizer',
-    year: '2025',
-    description: 'A placeholder for a third community. One or two sentences on what it is and what I did there.',
-    tone: 'rgb(118 113 76)',
+    name: 'UW Ice Cream Social',
+    role: 'Co-host',
+    year: '2026',
+    description:
+      'An ice cream social for incoming Waterloo first-years during frosh week, sponsored by Traverse (YC W26). 89 guests on the list.',
+    tone: 'rgb(172 108 118)',
     photo: {
-      avif: [lake800Avif, lake1400Avif],
-      webp: [lake800Webp, lake1400Webp],
-      alt: 'A calm lake below white rock cliffs',
+      avif: [iceCreamSocial800Avif, iceCreamSocial1400Avif],
+      webp: [iceCreamSocial800Webp, iceCreamSocial1400Webp],
+      alt: "The event's cover: 'Hi Waterloo Frosh!' in black on white",
     },
-    links: [{ label: 'Read the writeup →', href: '#' }],
+    links: [{ label: 'View on Partiful ↗', href: 'https://partiful.com/e/e08YmtyXxK37cFeFle0b', external: true }],
   },
   {
-    name: 'Community Four',
-    role: 'Member',
-    year: '2025',
-    description: 'A placeholder for a fourth community. One or two sentences on what it is and what I did there.',
-    tone: 'rgb(150 104 92)',
+    name: 'HackAI x Stan',
+    role: 'Co-host',
+    year: '2026',
+    description:
+      'A weekend hackathon in Toronto with Stan on the next generation of video editing tools, with $25,000 CAD in prizes and a chat with Stan\'s CTO.',
+    tone: 'rgb(104 92 138)',
     photo: {
-      avif: [canoe800Avif, canoe1400Avif],
-      webp: [canoe800Webp, canoe1400Webp],
-      alt: 'Paddling a canoe down a still river',
+      avif: [hackaiStan800Avif, hackaiStan1400Avif],
+      webp: [hackaiStan800Webp, hackaiStan1400Webp],
+      alt: 'The HackAI poster: the Toronto skyline and CN Tower at dusk, presented by Stan',
     },
-    links: [{ label: 'Read the writeup →', href: '#' }],
-  },
-  {
-    name: 'Community Five',
-    role: 'Member',
-    year: '2024',
-    description: 'A placeholder for a fifth community. One or two sentences on what it is and what I did there.',
-    tone: 'rgb(110 82 64)',
-    photo: {
-      avif: [meadow800Avif, meadow1400Avif],
-      webp: [meadow800Webp, meadow1400Webp],
-      alt: 'A grassy wetland meadow ringed by pine trees',
-    },
-    links: [{ label: 'Read the writeup →', href: '#' }],
+    links: [{ label: 'View on Luma ↗', href: 'https://luma.com/f6q3unqz', external: true }],
   },
 ]
 
@@ -220,16 +201,9 @@ function CommunityCard({ community }: { community: Community }) {
           className="community-card-photo"
         />
       </picture>
-      <p className="community-card-title">{name}</p>
-    </div>
-  )
-}
-
-function Sticker({ sticker, tone }: { sticker: NonNullable<Community['sticker']>; tone: string }) {
-  return (
-    <div className="community-sticker" style={{ color: tone }}>
-      <p className="text-[1.05em] leading-tight font-medium tracking-wide uppercase">{sticker.title}</p>
-      <p className="text-[0.7em] leading-tight tracking-[0.12em] uppercase">{sticker.subtitle}</p>
+      <p className="community-card-title">
+        <span>{name}</span>
+      </p>
     </div>
   )
 }
@@ -311,7 +285,6 @@ function DragStack() {
         card.style.opacity = String(r2(opacity))
         card.style.zIndex = String(d < 0 ? 0 : 1000 - Math.round(d * 10))
         card.style.setProperty('--veil', String(r2(veil)))
-        card.style.setProperty('--sticker', String(r2(clamp(1 - Math.abs(d) * 3, 0, 1))))
       })
 
       // The caption fades out as a card leaves and back in, with the new text, as the next settles.
@@ -453,7 +426,6 @@ function DragStack() {
               className="community-pose"
             >
               <CommunityCard community={community} />
-              {community.sticker && <Sticker sticker={community.sticker} tone={community.tone} />}
             </div>
           ))}
           {Array.from({ length: GHOSTS }, (_, g) => (
@@ -483,9 +455,8 @@ function CardList() {
     <ul className="space-y-12">
       {COMMUNITIES.map((community) => (
         <li key={community.name}>
-          <div className="relative aspect-square" style={{ '--sticker': 1 } as CSSProperties}>
+          <div className="aspect-square">
             <CommunityCard community={community} />
-            {community.sticker && <Sticker sticker={community.sticker} tone={community.tone} />}
           </div>
           <div className="mt-4">
             <Caption community={community} />
