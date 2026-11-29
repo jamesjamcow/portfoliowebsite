@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import PhotoRow from './components/PhotoRow'
+import ProjectGrid from './components/ProjectGrid'
 
 const NAV_LINKS = ['projects', 'community', 'writing']
 
@@ -72,6 +73,10 @@ function App() {
             P.S. My past passion has been robotics lately. As you can see in the products below, I
             find building something physical also super exciting as well.
           </p>
+        </section>
+
+        <section aria-label="Projects" className="mt-10">
+          <ProjectGrid />
         </section>
       </div>
     </div>

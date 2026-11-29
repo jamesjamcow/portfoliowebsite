@@ -44,3 +44,20 @@ body {
   -webkit-mask-image: var(--grain-mask);
   mask-image: var(--grain-mask);
 }
+
+/*
+ * Project card placeholder: the inverse of a dark screenshot card. A light brown base
+ * (the same tone as the page wash) with a soft black-to-white glow across the top,
+ * fading out into the brown, where the original has a warm glow on black.
+ */
+.project-placeholder {
+  background-color: rgb(196 162 122);
+  background-image:
+    radial-gradient(
+      ellipse 90% 70% at 50% 0%,
+      rgb(255 255 255 / 0.55),
+      rgb(255 255 255 / 0.18) 45%,
+      rgb(255 255 255 / 0) 75%
+    ),
+    linear-gradient(to bottom, rgb(23 23 23 / 0.5), rgb(23 23 23 / 0) 22%);
+}
