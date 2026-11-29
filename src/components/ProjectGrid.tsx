@@ -10,15 +10,12 @@ import parallel800Avif from '../assets/parallel-computer-use/showcase-800.avif'
 import parallel800Webp from '../assets/parallel-computer-use/showcase-800.webp'
 import parallel1400Avif from '../assets/parallel-computer-use/showcase-1400.avif'
 import parallel1400Webp from '../assets/parallel-computer-use/showcase-1400.webp'
-import daedalus800Avif from '../assets/daedalus/showcase-800.avif'
-import daedalus800Webp from '../assets/daedalus/showcase-800.webp'
-import daedalus1400Avif from '../assets/daedalus/showcase-1400.avif'
-import daedalus1400Webp from '../assets/daedalus/showcase-1400.webp'
 import hackCanada800Avif from '../assets/hack-canada/showcase-800.avif'
 import hackCanada800Webp from '../assets/hack-canada/showcase-800.webp'
 import hackCanada1400Avif from '../assets/hack-canada/showcase-1400.avif'
 import hackCanada1400Webp from '../assets/hack-canada/showcase-1400.webp'
 import type { ComponentType } from 'react'
+import DaedalusShowcase from './DaedalusShowcase'
 import HnaShowcase from './HnaShowcase'
 import Link from './Link'
 import type { Route } from '../router'
@@ -88,13 +85,7 @@ const PROJECTS: Project[] = [
     year: '2026',
     description: 'Hack Canada’s hacker portal, from applications to the prize shop',
     to: '/projects/daedalus',
-    image: {
-      avif: [daedalus800Avif, daedalus1400Avif],
-      webp: [daedalus800Webp, daedalus1400Webp],
-      alt: 'The Hack Canada portal sign-in page: "We are so back" written in beach sand beside a dark sign-in form',
-      width: 1400,
-      height: 787,
-    },
+    Showcase: DaedalusShowcase,
   },
   {
     title: 'Hack Canada',
