@@ -1,1 +1,46 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
+}
+
+body {
+  @apply bg-white font-sans text-neutral-600 antialiased;
+}
+
+/*
+ * Page backdrop: overlapping circular light-brown washes, fixed behind the content.
+ * The grain layer is masked by the same circles (at full strength), so the noise
+ * only appears where the brown is and fades out with it; white areas stay clean.
+ */
+.grainy-wash {
+  --blob-a: circle 55vmax at 2% 0%;
+  --blob-b: circle 38vmax at 100% 30%;
+  --blob-c: circle 42vmax at 12% 100%;
+
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(var(--blob-a), rgb(186 150 108 / 0.72), rgb(186 150 108 / 0)),
+    radial-gradient(var(--blob-b), rgb(200 168 128 / 0.6), rgb(200 168 128 / 0)),
+    radial-gradient(var(--blob-c), rgb(176 140 100 / 0.52), rgb(176 140 100 / 0));
+}
+
+.grainy-wash::after {
+  --grain-mask:
+    radial-gradient(var(--blob-a), #000 10%, transparent),
+    radial-gradient(var(--blob-b), #000 10%, transparent),
+    radial-gradient(var(--blob-c), #000 10%, transparent);
+
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* High-contrast grayscale fractal noise, tiled. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+  opacity: 0.48;
+  -webkit-mask-image: var(--grain-mask);
+  mask-image: var(--grain-mask);
+}
