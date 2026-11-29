@@ -2,6 +2,10 @@ import plotter800Avif from '../assets/polaroid/plotter-cad-800.avif'
 import plotter800Webp from '../assets/polaroid/plotter-cad-800.webp'
 import plotter1400Avif from '../assets/polaroid/plotter-cad-1400.avif'
 import plotter1400Webp from '../assets/polaroid/plotter-cad-1400.webp'
+import tibby800Avif from '../assets/tibby/showcase-800.avif'
+import tibby800Webp from '../assets/tibby/showcase-800.webp'
+import tibby1400Avif from '../assets/tibby/showcase-1400.avif'
+import tibby1400Webp from '../assets/tibby/showcase-1400.webp'
 import Link from './Link'
 import type { Route } from '../router'
 
@@ -23,16 +27,31 @@ type Project = {
   href?: string
   // Cards without one show the placeholder gradient.
   image?: ProjectImage
+  // Listed on the projects page but left off the landing page's grid.
+  hideOnHome?: boolean
 }
 
 // Links ('#') and screenshots are placeholders until they're ready.
 const PROJECTS: Project[] = [
-  { title: 'Tibby', year: '2027', description: 'Computer use but on phones', to: '/projects/tibby' },
+  {
+    title: 'Tibby',
+    year: '2027',
+    description: 'Computer use but on phones',
+    to: '/projects/tibby',
+    image: {
+      avif: [tibby800Avif, tibby1400Avif],
+      webp: [tibby800Webp, tibby1400Webp],
+      alt: 'Android phones showing Tibby listening and its violet tap cursor over Save on a contact form',
+      width: 1400,
+      height: 788,
+    },
+  },
   {
     title: 'Parallel Computer Use',
     year: '2026',
     description: 'Several AI agents sharing one Mac at the same time',
     to: '/parallel-computer-use',
+    hideOnHome: true,
   },
   { title: 'HNA', year: '2026', description: 'The most comprehensive list of hackathons across North America', to: '/hna' },
   { title: 'Hack Canada', year: '2026', description: "Canada's fastest-growing hackathon", href: '#' },
@@ -56,8 +75,12 @@ const IMAGE_SIZES = '(min-width: 40rem) 50vw, calc(100vw - 2rem)'
 
 const srcSet = ([small, large]: [string, string]) => `${small} 800w, ${large} 1400w`
 
-const TITLE_LINK_CLASS =
-  'underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-neutral-500'
+// The whole card is the link. Hovering anywhere on it grows it 2% and darkens the title underline.
+const CARD_LINK_CLASS =
+  'group block rounded-lg transition-transform duration-200 ease-out hover:scale-[1.02] motion-reduce:transition-none'
+
+const TITLE_CLASS =
+  'underline decoration-neutral-300 underline-offset-4 transition-colors group-hover:decoration-neutral-500'
 
 // 'compact' sits in the landing page's text column; 'large' is the wide projects page grid.
 const SIZE_CLASSES = {
@@ -73,50 +96,74 @@ const SIZE_CLASSES = {
 // page the size never changes, so these never run there.
 const SIZE_TRANSITION = 'duration-800 ease-in-out motion-reduce:transition-none'
 
+/** One card's contents: the image (or placeholder), the title with its year, then the description. */
+function ProjectCard({
+  project,
+  classes,
+}: {
+  project: Project
+  classes: (typeof SIZE_CLASSES)[keyof typeof SIZE_CLASSES]
+}) {
+  return (
+    <>
+      {project.image ? (
+        <picture>
+          <source type="image/avif" srcSet={srcSet(project.image.avif)} sizes={IMAGE_SIZES} />
+          <source type="image/webp" srcSet={srcSet(project.image.webp)} sizes={IMAGE_SIZES} />
+          <img
+            src={project.image.webp[1]}
+            alt={project.image.alt}
+            width={project.image.width}
+            height={project.image.height}
+            loading="lazy"
+            decoding="async"
+            className="aspect-video w-full rounded-lg object-cover"
+          />
+        </picture>
+      ) : (
+        // Placeholder image: light brown with a black-to-white glow at the top (see index.css).
+        <div aria-hidden className="project-placeholder aspect-video rounded-lg" />
+      )}
+      <p className={`text-neutral-900 transition-[font-size,line-height,margin] ${SIZE_TRANSITION} ${classes.title}`}>
+        <span className={TITLE_CLASS}>{project.title}</span>{' '}
+        — {project.year}
+      </p>
+      <p
+        className={`mt-1 text-neutral-500 transition-[font-size,line-height] ${SIZE_TRANSITION} ${classes.description}`}
+      >{project.description}</p>
+    </>
+  )
+}
+
 /**
  * A 2x2 grid of project cards (one column on phones). Each card is a 16:9 image area,
  * then an underlined title with its year, then a one-line description.
+ * The whole card links to the project's write-up.
  */
-function ProjectGrid({ size = 'compact' }: { size?: keyof typeof SIZE_CLASSES }) {
+function ProjectGrid({
+  size = 'compact',
+  home = false,
+}: {
+  size?: keyof typeof SIZE_CLASSES
+  // The landing page's grid, which skips projects marked `hideOnHome`.
+  home?: boolean
+}) {
   const classes = SIZE_CLASSES[size]
+  const projects = home ? PROJECTS.filter((project) => !project.hideOnHome) : PROJECTS
 
   return (
     <ul className={`grid gap-x-4 transition-[row-gap] sm:grid-cols-2 ${SIZE_TRANSITION} ${classes.grid}`}>
-      {PROJECTS.map((project) => (
+      {projects.map((project) => (
         <li key={project.title}>
-          {project.image ? (
-            <picture>
-              <source type="image/avif" srcSet={srcSet(project.image.avif)} sizes={IMAGE_SIZES} />
-              <source type="image/webp" srcSet={srcSet(project.image.webp)} sizes={IMAGE_SIZES} />
-              <img
-                src={project.image.webp[1]}
-                alt={project.image.alt}
-                width={project.image.width}
-                height={project.image.height}
-                loading="lazy"
-                decoding="async"
-                className="aspect-video w-full rounded-lg object-cover"
-              />
-            </picture>
+          {project.to ? (
+            <Link to={project.to} className={CARD_LINK_CLASS}>
+              <ProjectCard project={project} classes={classes} />
+            </Link>
           ) : (
-            // Placeholder image: light brown with a black-to-white glow at the top (see index.css).
-            <div aria-hidden className="project-placeholder aspect-video rounded-lg" />
+            <a href={project.href ?? '#'} className={CARD_LINK_CLASS}>
+              <ProjectCard project={project} classes={classes} />
+            </a>
           )}
-          <p className={`text-neutral-900 transition-[font-size,line-height,margin] ${SIZE_TRANSITION} ${classes.title}`}>
-            {project.to ? (
-              <Link to={project.to} className={TITLE_LINK_CLASS}>
-                {project.title}
-              </Link>
-            ) : (
-              <a href={project.href ?? '#'} className={TITLE_LINK_CLASS}>
-                {project.title}
-              </a>
-            )}{' '}
-            — {project.year}
-          </p>
-          <p
-            className={`mt-1 text-neutral-500 transition-[font-size,line-height] ${SIZE_TRANSITION} ${classes.description}`}
-          >{project.description}</p>
         </li>
       ))}
     </ul>

@@ -55,7 +55,7 @@ function HomePage() {
       </section>
 
       <section aria-label="Projects" className="mt-10">
-        <ProjectGrid />
+        <ProjectGrid home />
       </section>
     </>
   )
