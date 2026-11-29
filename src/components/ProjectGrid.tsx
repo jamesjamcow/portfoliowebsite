@@ -13,18 +13,34 @@ const PROJECTS: Project[] = [
   { title: 'Polaroid machine', year: '2026', description: 'A very fast pen plotter', href: '#' },
 ]
 
+// 'compact' sits in the landing page's text column; 'large' is the wide projects page grid.
+const SIZE_CLASSES = {
+  compact: { grid: 'gap-y-10', title: 'mt-3 text-base leading-6', description: 'text-base leading-6' },
+  large: {
+    grid: 'gap-y-12 sm:gap-y-14',
+    title: 'mt-4 text-lg leading-7 sm:text-xl',
+    description: 'text-lg leading-7 sm:text-xl',
+  },
+}
+
+// Lets the projects page animate from 'compact' to 'large' (see ProjectsPage). On the landing
+// page the size never changes, so these never run there.
+const SIZE_TRANSITION = 'duration-800 ease-in-out motion-reduce:transition-none'
+
 /**
  * A 2x2 grid of project cards (one column on phones). Each card is a 16:9 image area,
  * then an underlined title with its year, then a one-line description.
  */
-function ProjectGrid() {
+function ProjectGrid({ size = 'compact' }: { size?: keyof typeof SIZE_CLASSES }) {
+  const classes = SIZE_CLASSES[size]
+
   return (
-    <ul className="grid gap-x-4 gap-y-10 sm:grid-cols-2">
+    <ul className={`grid gap-x-4 transition-[row-gap] sm:grid-cols-2 ${SIZE_TRANSITION} ${classes.grid}`}>
       {PROJECTS.map((project) => (
         <li key={project.title}>
           {/* Placeholder image: light brown with a black-to-white glow at the top (see index.css). */}
           <div aria-hidden className="project-placeholder aspect-video rounded-lg" />
-          <p className="mt-3 text-base leading-6 text-neutral-900">
+          <p className={`text-neutral-900 transition-[font-size,line-height,margin] ${SIZE_TRANSITION} ${classes.title}`}>
             <a
               href={project.href}
               className="underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-neutral-500"
@@ -33,7 +49,9 @@ function ProjectGrid() {
             </a>{' '}
             — {project.year}
           </p>
-          <p className="mt-1 text-base leading-6 text-neutral-500">{project.description}</p>
+          <p
+            className={`mt-1 text-neutral-500 transition-[font-size,line-height] ${SIZE_TRANSITION} ${classes.description}`}
+          >{project.description}</p>
         </li>
       ))}
     </ul>

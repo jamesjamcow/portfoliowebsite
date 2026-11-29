@@ -1,11 +1,12 @@
 import CommunityPage from './pages/CommunityPage'
 import HomePage from './pages/HomePage'
+import ProjectsPage from './pages/ProjectsPage'
 import Link from './components/Link'
 import { useRoute, type Route } from './router'
 
-// Only 'community' has a page so far; the others stay placeholders.
+// 'writing' has no page yet, so it stays a placeholder.
 const NAV_LINKS: { label: string; to?: Route }[] = [
-  { label: 'projects' },
+  { label: 'projects', to: '/projects' },
   { label: 'community', to: '/community' },
   { label: 'writing' },
 ]
@@ -44,7 +45,13 @@ function App() {
           </nav>
         </header>
 
-        {route === '/community' ? <CommunityPage /> : <HomePage />}
+        {route === '/community' ? (
+          <CommunityPage />
+        ) : route === '/projects' ? (
+          <ProjectsPage />
+        ) : (
+          <HomePage />
+        )}
       </div>
     </div>
   )

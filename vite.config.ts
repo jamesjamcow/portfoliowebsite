@@ -5,8 +5,8 @@ import path from 'node:path'
 import process from 'node:process'
 import { defineConfig, type Plugin } from 'vite'
 
-// Client-side routes other than '/' (keep in sync with ROUTES in src/router.tsx).
-const ROUTES = ['community']
+// Client-side routes other than '/' (keep in sync with ROUTES in src/router.ts).
+const ROUTES = ['community', 'projects']
 
 /**
  * Copies the built index.html to <route>/index.html for each route, so a static host such

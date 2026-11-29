@@ -2,12 +2,12 @@ import { useSyncExternalStore } from 'react'
 
 /**
  * A tiny history-based router for the site's handful of pages, so there's no router
- * dependency. Routes are written without the deploy base ('/', '/community'); the base
+ * dependency. Routes are written without the deploy base ('/', '/community', '/projects'); the base
  * ('/portfoliowebsite' on GitHub Pages, '' at a domain root) is added and stripped here.
  */
-export type Route = '/' | '/community'
+export type Route = '/' | '/community' | '/projects'
 
-const ROUTES: Route[] = ['/', '/community']
+const ROUTES: Route[] = ['/', '/community', '/projects']
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 function readRoute(): Route {
@@ -29,9 +29,20 @@ export function useRoute() {
 
 export const routeHref = (route: Route) => `${BASE}${route}`
 
+/**
+ * Whether the current page was reached by clicking a Link, as opposed to a direct visit, a
+ * reload or back/forward. Link clicks mark their history entry; clearLinkArrival() removes
+ * the mark once a page has used it, since a reload keeps history state.
+ */
+export const arrivedViaLink = () => window.history.state?.viaLink === true
+
+export function clearLinkArrival() {
+  if (arrivedViaLink()) window.history.replaceState(null, '')
+}
+
 export function navigate(route: Route) {
   if (route === readRoute()) return
-  window.history.pushState(null, '', routeHref(route))
+  window.history.pushState({ viaLink: true }, '', routeHref(route))
   window.dispatchEvent(new PopStateEvent('popstate'))
   window.scrollTo(0, 0)
 }
