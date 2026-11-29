@@ -14,6 +14,10 @@ import daedalus800Avif from '../assets/daedalus/showcase-800.avif'
 import daedalus800Webp from '../assets/daedalus/showcase-800.webp'
 import daedalus1400Avif from '../assets/daedalus/showcase-1400.avif'
 import daedalus1400Webp from '../assets/daedalus/showcase-1400.webp'
+import hackCanada800Avif from '../assets/hack-canada/showcase-800.avif'
+import hackCanada800Webp from '../assets/hack-canada/showcase-800.webp'
+import hackCanada1400Avif from '../assets/hack-canada/showcase-1400.avif'
+import hackCanada1400Webp from '../assets/hack-canada/showcase-1400.webp'
 import type { ComponentType } from 'react'
 import HnaShowcase from './HnaShowcase'
 import Link from './Link'
@@ -92,7 +96,19 @@ const PROJECTS: Project[] = [
       height: 787,
     },
   },
-  { title: 'Hack Canada', year: '2026', description: "Canada's fastest-growing hackathon", href: '#' },
+  {
+    title: 'Hack Canada',
+    year: '2026',
+    description: "Canada's fastest-growing hackathon",
+    href: 'https://hackcanada.org',
+    image: {
+      avif: [hackCanada800Avif, hackCanada1400Avif],
+      webp: [hackCanada800Webp, hackCanada1400Webp],
+      alt: 'The hackcanada.org landing page: a beaver in a canoe waving a red flag beside a lighthouse, under the Hack Canada title',
+      width: 1400,
+      height: 788,
+    },
+  },
   {
     title: 'Polaroid machine',
     year: '2026',
@@ -200,7 +216,12 @@ function ProjectGrid({
               <ProjectCard project={project} classes={classes} />
             </Link>
           ) : (
-            <a href={project.href ?? '#'} className={CARD_LINK_CLASS}>
+            <a
+              href={project.href ?? '#'}
+              // Other sites open in a new tab, like the event links on the community page.
+              {...(project.href?.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
+              className={CARD_LINK_CLASS}
+            >
               <ProjectCard project={project} classes={classes} />
             </a>
           )}

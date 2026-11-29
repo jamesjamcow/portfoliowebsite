@@ -30,6 +30,8 @@ function HnaShowcase() {
       {/* Light: a wide light brown wash from the top, with a tighter white hotspot in its middle. */}
       <div className="absolute inset-0 bg-radial-[ellipse_85%_75%_at_50%_0%] from-[rgb(200_168_128/0.7)] via-[rgb(186_150_108/0.2)] via-45% to-transparent to-75%" />
       <div className="absolute inset-0 bg-radial-[ellipse_45%_28%_at_50%_0%] from-white/35 to-transparent" />
+      {/* Film grain on the glow, under the screenshot so the page itself stays sharp (index.css). */}
+      <div className="hna-glow-grain" />
 
       {/* The screenshot, tilted back from its top edge. */}
       <div className="absolute inset-x-0 top-[9cqw] perspective-[140cqw]" aria-hidden>

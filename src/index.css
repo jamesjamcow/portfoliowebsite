@@ -5,6 +5,14 @@
   --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
 }
 
+:root {
+  /* High-contrast grayscale fractal noise, tiled. Shared by the page wash and the community cards. */
+  --grain-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* The same noise with its brightness moved into the alpha channel, for use as a mask: the
+     light flecks are opaque and the dark ones transparent. */
+  --grain-alpha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3C/feComponentTransfer%3E%3CfeColorMatrix type='luminanceToAlpha'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 body {
   @apply bg-white font-sans text-neutral-600 antialiased;
 }
@@ -37,8 +45,7 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  /* High-contrast grayscale fractal noise, tiled. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='3' intercept='-1'/%3E%3CfeFuncG type='linear' slope='3' intercept='-1'/%3E%3CfeFuncB type='linear' slope='3' intercept='-1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: var(--grain-noise);
   mix-blend-mode: multiply;
   opacity: 0.48;
   -webkit-mask-image: var(--grain-mask);
@@ -165,7 +172,8 @@ body {
   min-height: 8.5rem;
 }
 
-/* A warm tone with a soft light glow from the top, the photo inset at the top and a big title. */
+/* A warm tone running from a lighter shade at the top to a deeper one at the bottom, the photo
+   inset at the top and a big title. */
 .community-card {
   position: relative;
   width: 100%;
@@ -174,9 +182,29 @@ body {
   border-radius: 0.75rem;
   container-type: inline-size;
   background-color: var(--tone);
-  background-image:
-    radial-gradient(ellipse 90% 60% at 50% 0%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 70%),
-    linear-gradient(to top, rgb(0 0 0 / 0.12), rgb(0 0 0 / 0) 40%);
+  background-image: linear-gradient(
+    to bottom,
+    oklch(from var(--tone) calc(l + 0.08) c h),
+    oklch(from var(--tone) calc(l - 0.12) c h)
+  );
+}
+
+/* Film grain over the gradient: flecks of a lighter shade of the card's own tone, never dark
+   specks. The layer is the card's gradient lifted in lightness, cut down to the noise's light
+   flecks by the mask. It sits under the photo and the title, which come after it in the card. */
+.community-card:not(.community-card-ghost)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    to bottom,
+    oklch(from var(--tone) calc(l + 0.2) c h),
+    oklch(from var(--tone) calc(l + 0.02) c h)
+  );
+  -webkit-mask-image: var(--grain-alpha);
+  mask-image: var(--grain-alpha);
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 /* Pales the card into the page as it recedes into the stack. */

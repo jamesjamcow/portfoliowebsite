@@ -49,7 +49,7 @@ const COMMUNITIES: Community[] = [
     role: 'Co-host',
     year: '2026',
     description:
-      'A builder meetup with Cory Levy of Z Fellows at the Ideas Clinic on the UWaterloo campus, plus dessert. 176 people on the list.',
+      'A builder meetup with Cory Levy of Z Fellows at the Ideas Clinic on the UWaterloo campus, plus dessert.',
     tone: 'rgb(78 98 132)',
     photo: {
       avif: [zFellows800Avif, zFellows1400Avif],
@@ -63,7 +63,7 @@ const COMMUNITIES: Community[] = [
     role: 'Co-host',
     year: '2026',
     description:
-      'An ice cream social for incoming Waterloo first-years during frosh week, sponsored by Traverse (YC W26). 89 guests on the list.',
+      'An ice cream social for incoming Waterloo first-years during frosh week, sponsored by Traverse (YC W26).',
     tone: 'rgb(172 108 118)',
     photo: {
       avif: [iceCreamSocial800Avif, iceCreamSocial1400Avif],
