@@ -6,6 +6,10 @@ import tibby800Avif from '../assets/tibby/showcase-800.avif'
 import tibby800Webp from '../assets/tibby/showcase-800.webp'
 import tibby1400Avif from '../assets/tibby/showcase-1400.avif'
 import tibby1400Webp from '../assets/tibby/showcase-1400.webp'
+import parallel800Avif from '../assets/parallel-computer-use/showcase-800.avif'
+import parallel800Webp from '../assets/parallel-computer-use/showcase-800.webp'
+import parallel1400Avif from '../assets/parallel-computer-use/showcase-1400.avif'
+import parallel1400Webp from '../assets/parallel-computer-use/showcase-1400.webp'
 import type { ComponentType } from 'react'
 import HnaShowcase from './HnaShowcase'
 import Link from './Link'
@@ -56,6 +60,13 @@ const PROJECTS: Project[] = [
     description: 'Several AI agents sharing one Mac at the same time',
     to: '/parallel-computer-use',
     hideOnHome: true,
+    image: {
+      avif: [parallel800Avif, parallel1400Avif],
+      webp: [parallel800Webp, parallel1400Webp],
+      alt: 'Four Chrome tabs tiled on one screen, each with its own amber Codex cursor',
+      width: 1400,
+      height: 788,
+    },
   },
   {
     title: 'HNA',
