@@ -6,6 +6,8 @@ import tibby800Avif from '../assets/tibby/showcase-800.avif'
 import tibby800Webp from '../assets/tibby/showcase-800.webp'
 import tibby1400Avif from '../assets/tibby/showcase-1400.avif'
 import tibby1400Webp from '../assets/tibby/showcase-1400.webp'
+import type { ComponentType } from 'react'
+import HnaShowcase from './HnaShowcase'
 import Link from './Link'
 import type { Route } from '../router'
 
@@ -27,6 +29,8 @@ type Project = {
   href?: string
   // Cards without one show the placeholder gradient.
   image?: ProjectImage
+  // Card art built from markup instead of a single image; takes the image's place.
+  Showcase?: ComponentType
   // Listed on the projects page but left off the landing page's grid.
   hideOnHome?: boolean
 }
@@ -41,7 +45,7 @@ const PROJECTS: Project[] = [
     image: {
       avif: [tibby800Avif, tibby1400Avif],
       webp: [tibby800Webp, tibby1400Webp],
-      alt: 'Android phones showing Tibby listening and its violet tap cursor over Save on a contact form',
+      alt: 'Tibby’s purple cursor leaves a trail across Google Maps and appears over Save on a second phone’s contact form',
       width: 1400,
       height: 788,
     },
@@ -53,7 +57,13 @@ const PROJECTS: Project[] = [
     to: '/parallel-computer-use',
     hideOnHome: true,
   },
-  { title: 'HNA', year: '2026', description: 'The most comprehensive list of hackathons across North America', to: '/hna' },
+  {
+    title: 'HNA',
+    year: '2026',
+    description: 'The most comprehensive list of hackathons across North America',
+    to: '/hna',
+    Showcase: HnaShowcase,
+  },
   { title: 'Hack Canada', year: '2026', description: "Canada's fastest-growing hackathon", href: '#' },
   {
     title: 'Polaroid machine',
@@ -106,7 +116,9 @@ function ProjectCard({
 }) {
   return (
     <>
-      {project.image ? (
+      {project.Showcase ? (
+        <project.Showcase />
+      ) : project.image ? (
         <picture>
           <source type="image/avif" srcSet={srcSet(project.image.avif)} sizes={IMAGE_SIZES} />
           <source type="image/webp" srcSet={srcSet(project.image.webp)} sizes={IMAGE_SIZES} />
