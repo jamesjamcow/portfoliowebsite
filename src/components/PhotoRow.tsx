@@ -1,3 +1,4 @@
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import canoe800Avif from '../assets/photos/canoe-800.avif'
 import canoe800Webp from '../assets/photos/canoe-800.webp'
 import canoe1400Avif from '../assets/photos/canoe-1400.avif'
@@ -82,44 +83,169 @@ const SIZES = '(min-width: 46rem) 44rem, calc(100vw - 2rem)'
 
 const srcSet = ([small, large]: [string, string]) => `${small} 800w, ${large} 1400w`
 
+// The row is rendered three times over (clone, real, clone) so there is always a photo on
+// both sides of the active one. Whenever scrolling settles in a clone copy, the scroller
+// jumps instantly by one whole copy back into the middle, which looks identical, so the
+// loop never runs out in either direction.
+const COPIES = 3
+const COUNT = PHOTOS.length
+const SLIDES = Array.from({ length: COPIES }, (_, copy) =>
+  PHOTOS.map((photo, i) => ({ photo, copy, index: copy * COUNT + i })),
+).flat()
+const isReal = (copy: number) => copy === 1
+
+/** scrollLeft that centres slide `index`, which lines it up with the centred content column. */
+function slideScrollLeft(scroller: HTMLElement, index: number) {
+  const slide = scroller.children[index] as HTMLElement
+  return slide.offsetLeft + slide.offsetWidth / 2 - scroller.clientWidth / 2
+}
+
+function nearestSlide(scroller: HTMLElement) {
+  let best = 0
+  let bestDistance = Infinity
+  for (let i = 0; i < SLIDES.length; i++) {
+    const distance = Math.abs(slideScrollLeft(scroller, i) - scroller.scrollLeft)
+    if (distance < bestDistance) {
+      best = i
+      bestDistance = distance
+    }
+  }
+  return best
+}
+
+function ArrowButton({ direction, onClick }: { direction: -1 | 1; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={direction < 0 ? 'Previous photo' : 'Next photo'}
+      className="grid size-8 place-items-center rounded-full border border-neutral-300 bg-white/50 text-neutral-600 transition-colors hover:border-neutral-400 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-400"
+    >
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-4">
+        <path
+          d={direction < 0 ? 'M13 8H3m4-4L3 8l4 4' : 'M3 8h10M9 4l4 4-4 4'}
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
+  )
+}
+
 /**
- * A horizontally scrolling row of photos. The first photo lines up with the left edge of
- * the content column and the row runs off the right edge of the window.
+ * An endlessly looping, horizontally scrolling row of photos. The active photo lines up
+ * with the content column and its neighbours run off both edges of the window. The arrow
+ * buttons below slide it one photo at a time; trackpad, swipe and keyboard scrolling also
+ * work and snap to a photo.
  *
- * The scroller itself is full-bleed (negative margins out to the viewport edges) and pads
- * its start back in to the column edge, so scrolled photos slide off the window's left edge
- * instead of being cut off at the column. The page root clips the horizontal overflow
- * (`overflow-x-clip` in App), since 100vw includes the vertical scrollbar.
+ * The scroller is full-bleed (negative margins out to the viewport edges) and pads its
+ * content box back in to the column, so `w-full` on each photo is the column width. Because
+ * the scroller and the column share a centre, centre-snapping lines a photo up with the
+ * column. The page root clips the horizontal overflow (`overflow-x-clip` in App), since
+ * 100vw includes the vertical scrollbar.
  */
 function PhotoRow() {
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  // The slide we are scrolling to, so rapid clicks queue up instead of fighting the animation.
+  const targetRef = useRef(COUNT)
+
+  // Start on the first real photo, before paint so the clones never flash.
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current
+    if (scroller) scroller.scrollLeft = slideScrollLeft(scroller, COUNT)
+  }, [])
+
+  // When scrolling stops on a clone, jump to the same photo in the real copy.
+  useEffect(() => {
+    const scroller = scrollerRef.current
+    if (!scroller) return
+
+    const settle = () => {
+      let index = nearestSlide(scroller)
+      if (index < COUNT) index += COUNT
+      else if (index >= 2 * COUNT) index -= COUNT
+      else {
+        targetRef.current = index
+        return
+      }
+      targetRef.current = index
+      scroller.scrollTo({ left: slideScrollLeft(scroller, index), behavior: 'instant' })
+    }
+
+    if ('onscrollend' in window) {
+      scroller.addEventListener('scrollend', settle)
+      return () => scroller.removeEventListener('scrollend', settle)
+    }
+
+    // Older Safari has no `scrollend`; treat a short pause in scroll events as the end.
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const onScroll = () => {
+      clearTimeout(timer)
+      timer = setTimeout(settle, 150)
+    }
+    scroller.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      clearTimeout(timer)
+      scroller.removeEventListener('scroll', onScroll)
+    }
+  }, [])
+
+  const go = (direction: -1 | 1) => {
+    const scroller = scrollerRef.current
+    if (!scroller) return
+    const next = Math.min(Math.max(targetRef.current + direction, 0), SLIDES.length - 1)
+    targetRef.current = next
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    scroller.scrollTo({
+      left: slideScrollLeft(scroller, next),
+      behavior: reduceMotion ? 'instant' : 'smooth',
+    })
+  }
+
   return (
-    <div
-      role="region"
-      aria-label="Photos"
-      tabIndex={0}
-      className="mx-[calc(50%-50vw)] flex gap-3 overflow-x-auto px-[calc(50vw-50%)] [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-400 [&::-webkit-scrollbar]:hidden"
-    >
-      {PHOTOS.map((photo, i) => (
-        // `w-full` resolves against the scroller's content box, which (after the padding
-        // above) is exactly the column width, so each photo matches the old carousel.
-        <picture key={photo.alt} className="aspect-video w-full shrink-0">
-          <source type="image/avif" srcSet={srcSet(photo.avif)} sizes={SIZES} />
-          <source type="image/webp" srcSet={srcSet(photo.webp)} sizes={SIZES} />
-          <img
-            src={photo.webp[1]}
-            alt={photo.alt}
-            width={photo.width}
-            height={photo.height}
-            // The first two are on screen at load; the rest load as they're scrolled near.
-            loading={i < 2 ? 'eager' : 'lazy'}
-            fetchPriority={i === 0 ? 'high' : 'auto'}
-            decoding="async"
-            draggable={false}
-            className="size-full rounded-lg bg-neutral-200 object-cover"
-          />
-        </picture>
-      ))}
-    </div>
+    <>
+      <div
+        ref={scrollerRef}
+        role="region"
+        aria-label="Photos"
+        tabIndex={0}
+        className="relative mx-[calc(50%-50vw)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[calc(50vw-50%)] [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-400 [&::-webkit-scrollbar]:hidden"
+      >
+        {SLIDES.map(({ photo, copy, index }) => {
+          // On screen at load: the first real photo, the one after it, and the clone peeking
+          // in on the left. Clones share URLs with the real photos, so they come from cache.
+          const visibleAtLoad = index >= COUNT - 1 && index <= COUNT + 1
+          return (
+            <picture
+              key={`${copy}-${photo.alt}`}
+              aria-hidden={isReal(copy) ? undefined : true}
+              className="aspect-video w-full shrink-0 snap-center"
+            >
+              <source type="image/avif" srcSet={srcSet(photo.avif)} sizes={SIZES} />
+              <source type="image/webp" srcSet={srcSet(photo.webp)} sizes={SIZES} />
+              <img
+                src={photo.webp[1]}
+                alt={isReal(copy) ? photo.alt : ''}
+                width={photo.width}
+                height={photo.height}
+                loading={visibleAtLoad ? 'eager' : 'lazy'}
+                fetchPriority={index === COUNT ? 'high' : 'auto'}
+                decoding="async"
+                draggable={false}
+                className="size-full rounded-lg bg-neutral-200 object-cover"
+              />
+            </picture>
+          )
+        })}
+      </div>
+
+      <div className="mx-auto mt-4 flex max-w-[36rem] gap-2">
+        <ArrowButton direction={-1} onClick={() => go(-1)} />
+        <ArrowButton direction={1} onClick={() => go(1)} />
+      </div>
+    </>
   )
 }
 
