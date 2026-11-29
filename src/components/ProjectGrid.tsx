@@ -13,10 +13,19 @@ type Project = {
 // Links ('#') and screenshots are placeholders until they're ready.
 const PROJECTS: Project[] = [
   { title: 'Tibby', year: '2027', description: 'Computer use but on phones', to: '/projects/tibby' },
+  {
+    title: 'Parallel Computer Use',
+    year: '2026',
+    description: 'Several AI agents sharing one Mac at the same time',
+    to: '/parallel-computer-use',
+  },
   { title: 'HNA', year: '2026', description: 'The most comprehensive list of hackathons across North America', to: '/hna' },
   { title: 'Hack Canada', year: '2026', description: "Canada's fastest-growing hackathon", href: '#' },
   { title: 'Polaroid machine', year: '2026', description: 'A very fast pen plotter', href: '#' },
 ]
+
+const TITLE_LINK_CLASS =
+  'underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-neutral-500'
 
 // 'compact' sits in the landing page's text column; 'large' is the wide projects page grid.
 const SIZE_CLASSES = {
@@ -27,9 +36,6 @@ const SIZE_CLASSES = {
     description: 'text-lg leading-7 sm:text-xl',
   },
 }
-
-const TITLE_LINK_CLASS =
-  'underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-neutral-500'
 
 // Lets the projects page animate from 'compact' to 'large' (see ProjectsPage). On the landing
 // page the size never changes, so these never run there.

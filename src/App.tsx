@@ -1,6 +1,7 @@
 import CommunityPage from './pages/CommunityPage'
 import HnaPage from './pages/HnaPage'
 import HomePage from './pages/HomePage'
+import ParallelComputerUsePage from './pages/ParallelComputerUsePage'
 import ProjectsPage from './pages/ProjectsPage'
 import TibbyPage from './pages/TibbyPage'
 import Link from './components/Link'
@@ -55,6 +56,8 @@ function App() {
           <HnaPage />
         ) : route === '/projects/tibby' ? (
           <TibbyPage />
+        ) : route === '/parallel-computer-use' ? (
+          <ParallelComputerUsePage />
         ) : (
           <HomePage />
         )}

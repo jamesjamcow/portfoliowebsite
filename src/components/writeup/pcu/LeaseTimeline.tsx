@@ -1,0 +1,136 @@
+/**
+ * Figure: two agents taking turns for one window's active-tab slot, from the design doc's
+ * worked example. Each step has two short exclusive sections (act, then observe) with the
+ * page settling in between. While settling, the holder's lease is "relaxed": it keeps the slot
+ * only until someone else asks for it.
+ */
+
+const END_S = 2.5
+
+type Mode = 'firm' | 'relaxed' | 'wait'
+type Seg = { start: number; end: number; mode: Mode; who: 1 | 3; label?: string }
+
+const ROWS: { name: string; segs: Seg[] }[] = [
+  {
+    name: 'agent 1',
+    segs: [
+      { start: 0, end: 0.5, mode: 'firm', who: 1, label: 'act' },
+      { start: 0.5, end: 1.5, mode: 'relaxed', who: 1, label: 'settle' },
+      { start: 1.5, end: 1.9, mode: 'firm', who: 1, label: 'look' },
+    ],
+  },
+  {
+    name: 'agent 3',
+    segs: [
+      { start: 0.2, end: 0.5, mode: 'wait', who: 3 },
+      { start: 0.5, end: 1.0, mode: 'firm', who: 3, label: 'act' },
+      { start: 1.0, end: 2.0, mode: 'relaxed', who: 3, label: 'settle' },
+      { start: 2.0, end: 2.4, mode: 'firm', who: 3, label: 'look' },
+    ],
+  },
+  {
+    name: 'tab slot',
+    segs: [
+      { start: 0, end: 0.5, mode: 'firm', who: 1 },
+      { start: 0.5, end: 1.0, mode: 'firm', who: 3 },
+      { start: 1.0, end: 1.5, mode: 'relaxed', who: 3 },
+      { start: 1.5, end: 1.9, mode: 'firm', who: 1 },
+      { start: 2.0, end: 2.4, mode: 'firm', who: 3 },
+    ],
+  },
+]
+
+const COLOR = { 1: 'rgb(23 23 23)', 3: 'rgb(150 110 70)' } as const
+
+/** Diagonal hatching in the holder's colour: the look of a relaxed hold. */
+const relaxedFill = (c: string) => ({
+  background: `repeating-linear-gradient(135deg, color-mix(in srgb, ${c} 22%, transparent) 0 4px, transparent 4px 8px)`,
+  boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${c} 35%, transparent)`,
+})
+
+function segStyle(seg: Seg) {
+  const left = `${(seg.start / END_S) * 100}%`
+  const width = `${((seg.end - seg.start) / END_S) * 100}%`
+  const c = COLOR[seg.who]
+  if (seg.mode === 'firm') return { left, width, background: c, color: 'white' }
+  if (seg.mode === 'relaxed') return { left, width, color: c, ...relaxedFill(c) }
+  // Waiting: a dashed outline, nothing held.
+  return { left, width, border: `1px dashed color-mix(in srgb, ${c} 40%, transparent)` }
+}
+
+const EVENTS: [string, string][] = [
+  ['0.0 s', 'Agent 1 finishes thinking. It gets the slot, the daemon checks the target and clicks.'],
+  ['0.2 s', "Agent 3 finishes thinking and waits. Agent 1's slot is firm."],
+  ['0.5 s', 'The click is sent. Agent 1 relaxes while its page settles, and agent 3 gets the slot right away.'],
+  ['1.0 s', 'Nobody is waiting, so agent 3 keeps the slot (relaxed) while its page settles.'],
+  ['1.5 s', "Agent 1's page has settled. It asks for the slot back, which evicts agent 3's relaxed hold, and takes the screenshot."],
+]
+
+function LeaseTimeline() {
+  return (
+    <div className="rounded-xl border border-neutral-900/10 bg-white/55 p-4 sm:p-5">
+      <div className="space-y-2">
+        {ROWS.map((row) => (
+          <div key={row.name} className="flex items-center gap-3">
+            <span
+              className={`w-14 shrink-0 text-xs ${row.name === 'tab slot' ? 'font-medium text-neutral-800' : 'text-neutral-500'}`}
+            >
+              {row.name}
+            </span>
+            <div className="relative h-6 flex-1">
+              {row.segs.map((seg, i) => (
+                <div
+                  key={i}
+                  className="absolute inset-y-0 flex items-center justify-center overflow-hidden rounded-[4px] text-[10px] leading-none sm:text-[11px]"
+                  style={segStyle(seg)}
+                >
+                  {seg.label}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-2 flex gap-3">
+        <span className="w-14 shrink-0" />
+        <div className="relative h-4 flex-1 text-[11px] tabular-nums text-neutral-400">
+          {[0, 0.5, 1, 1.5, 2, 2.5].map((t) => (
+            <span
+              key={t}
+              className="absolute -translate-x-1/2 first:translate-x-0 last:-translate-x-full"
+              style={{ left: `${(t / END_S) * 100}%` }}
+            >
+              {t}s
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-neutral-600">
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-4 rounded-[2px] bg-neutral-900" /> firm: exclusive, has a deadline
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-4 rounded-[2px]" style={relaxedFill(COLOR[1])} /> relaxed: kept
+          until someone else asks
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-4 rounded-[2px] border border-dashed border-neutral-900/40" />{' '}
+          waiting
+        </span>
+      </div>
+
+      <ol className="mt-4 space-y-1.5 border-t border-neutral-900/10 pt-4 text-[13px] leading-5">
+        {EVENTS.map(([t, what]) => (
+          <li key={t} className="grid grid-cols-[2.75rem_1fr] gap-2">
+            <span className="tabular-nums text-neutral-500">{t}</span>
+            <span>{what}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+export default LeaseTimeline

@@ -270,3 +270,26 @@ body {
     right: 4%;
   }
 }
+
+/*
+ * Write-up figures: a left-to-right reveal for timeline lanes (ThinkTimeline). It replays
+ * when the lanes remount, and is skipped for reduced motion.
+ */
+.pcu-sweep {
+  animation: pcu-sweep 1.6s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+}
+
+@keyframes pcu-sweep {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcu-sweep {
+    animation: none;
+  }
+}
