@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import canoe800Avif from '../assets/photos/canoe-800.avif'
 import canoe800Webp from '../assets/photos/canoe-800.webp'
 import canoe1400Avif from '../assets/photos/canoe-1400.avif'
@@ -135,8 +135,34 @@ function ArrowButton({ direction, onClick }: { direction: -1 | 1; onClick: () =>
 }
 
 /**
+ * Progressive blur to the right of the photo port: a stack of backdrop-blur layers, each
+ * switched on a little further from the port than the last. Their blurs compound, so the
+ * row is sharp at the port edge and reaches roughly 12px of blur at the window edge.
+ */
+const BLUR_STEPS = [0.5, 1, 2, 3, 5, 10] // px
+
+function EdgeBlur() {
+  return (
+    <div aria-hidden className="photo-port-edge">
+      {BLUR_STEPS.map((blur, i) => (
+        <div
+          key={blur}
+          style={
+            {
+              '--blur': `${blur}px`,
+              '--from': `${(i / BLUR_STEPS.length) * 100}%`,
+              '--to': `${((i + 1) / BLUR_STEPS.length) * 100}%`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  )
+}
+
+/**
  * An endlessly looping, horizontally scrolling row of photos. The active photo lines up
- * with the content column and its neighbours run off both edges of the window. The arrow
+ * with the content column and the photos after it run off the right edge of the window. The arrow
  * buttons below slide it one photo at a time; trackpad, swipe and keyboard scrolling also
  * work and snap to a photo.
  *
@@ -145,6 +171,14 @@ function ArrowButton({ direction, onClick }: { direction: -1 | 1; onClick: () =>
  * the scroller and the column share a centre, centre-snapping lines a photo up with the
  * column. The page root clips the horizontal overflow (`overflow-x-clip` in App), since
  * 100vw includes the vertical scrollbar.
+ *
+ * Only a "port" is shown (`.photo-port` in index.css): nothing left of the column, sharp
+ * photos up to 1.15 photo widths from the column's left edge, then a blur and fade out to
+ * the right edge of the window. The outer `@container` is the column, so `cqw` units in the
+ * CSS measure photo widths. The port wrapper uses the same full-bleed margin/padding pair as
+ * the scroller, so the scroller's percentages still resolve against the column. Its
+ * vertical padding leaves room for the scroller's focus outline, which the mask would
+ * otherwise clip.
  */
 function PhotoRow() {
   const scrollerRef = useRef<HTMLDivElement>(null)
@@ -205,47 +239,50 @@ function PhotoRow() {
   }
 
   return (
-    <>
-      <div
-        ref={scrollerRef}
-        role="region"
-        aria-label="Photos"
-        tabIndex={0}
-        className="relative mx-[calc(50%-50vw)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[calc(50vw-50%)] [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-400 [&::-webkit-scrollbar]:hidden"
-      >
-        {SLIDES.map(({ photo, copy, index }) => {
-          // On screen at load: the first real photo, the one after it, and the clone peeking
-          // in on the left. Clones share URLs with the real photos, so they come from cache.
-          const visibleAtLoad = index >= COUNT - 1 && index <= COUNT + 1
-          return (
-            <picture
-              key={`${copy}-${photo.alt}`}
-              aria-hidden={isReal(copy) ? undefined : true}
-              className="aspect-video w-full shrink-0 snap-center"
-            >
-              <source type="image/avif" srcSet={srcSet(photo.avif)} sizes={SIZES} />
-              <source type="image/webp" srcSet={srcSet(photo.webp)} sizes={SIZES} />
-              <img
-                src={photo.webp[1]}
-                alt={isReal(copy) ? photo.alt : ''}
-                width={photo.width}
-                height={photo.height}
-                loading={visibleAtLoad ? 'eager' : 'lazy'}
-                fetchPriority={index === COUNT ? 'high' : 'auto'}
-                decoding="async"
-                draggable={false}
-                className="size-full rounded-lg bg-neutral-200 object-cover"
-              />
-            </picture>
-          )
-        })}
+    <div className="@container">
+      <div className="photo-port relative -my-1.5 mx-[calc(50%-50vw)] px-[calc(50vw-50%)] py-1.5">
+        <div
+          ref={scrollerRef}
+          role="region"
+          aria-label="Photos"
+          tabIndex={0}
+          className="relative mx-[calc(50%-50vw)] flex snap-x snap-mandatory gap-3 overflow-x-auto px-[calc(50vw-50%)] [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-400 [&::-webkit-scrollbar]:hidden"
+        >
+          {SLIDES.map(({ photo, copy, index }) => {
+            // On screen at load: the first real photo, the one after it, and the clone peeking
+            // in on the left. Clones share URLs with the real photos, so they come from cache.
+            const visibleAtLoad = index >= COUNT - 1 && index <= COUNT + 1
+            return (
+              <picture
+                key={`${copy}-${photo.alt}`}
+                aria-hidden={isReal(copy) ? undefined : true}
+                className="aspect-video w-full shrink-0 snap-center"
+              >
+                <source type="image/avif" srcSet={srcSet(photo.avif)} sizes={SIZES} />
+                <source type="image/webp" srcSet={srcSet(photo.webp)} sizes={SIZES} />
+                <img
+                  src={photo.webp[1]}
+                  alt={isReal(copy) ? photo.alt : ''}
+                  width={photo.width}
+                  height={photo.height}
+                  loading={visibleAtLoad ? 'eager' : 'lazy'}
+                  fetchPriority={index === COUNT ? 'high' : 'auto'}
+                  decoding="async"
+                  draggable={false}
+                  className="size-full rounded-lg bg-neutral-200 object-cover"
+                />
+              </picture>
+            )
+          })}
+        </div>
+        <EdgeBlur />
       </div>
 
-      <div className="mx-auto mt-4 flex max-w-[36rem] gap-2">
+      <div className="mt-4 flex gap-2">
         <ArrowButton direction={-1} onClick={() => go(-1)} />
         <ArrowButton direction={1} onClick={() => go(1)} />
       </div>
-    </>
+    </div>
   )
 }
 

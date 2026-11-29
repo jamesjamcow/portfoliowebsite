@@ -5,12 +5,12 @@ type Project = {
   href: string
 }
 
-// Placeholder content until the real projects and screenshots are ready.
+// Links (href) and screenshots are placeholders until they're ready.
 const PROJECTS: Project[] = [
-  { title: 'Project One', year: '2025', description: 'Short one-line description of the project', href: '#' },
-  { title: 'Project Two', year: '2025', description: 'Short one-line description of the project', href: '#' },
-  { title: 'Project Three', year: '2024', description: 'Short one-line description of the project', href: '#' },
-  { title: 'Project Four', year: '2024', description: 'Short one-line description of the project', href: '#' },
+  { title: 'Tibby', year: '2027', description: 'Computer use but on phones', href: '#' },
+  { title: 'HNA', year: '2026', description: 'The most comprehensive list of hackathons across North America', href: '#' },
+  { title: 'Hack Canada', year: '2026', description: "Canada's fastest-growing hackathon", href: '#' },
+  { title: 'Polaroid machine', year: '2026', description: 'A very fast pen plotter', href: '#' },
 ]
 
 /**

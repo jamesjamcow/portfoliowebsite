@@ -61,3 +61,212 @@ body {
     ),
     linear-gradient(to bottom, rgb(23 23 23 / 0.5), rgb(23 23 23 / 0) 22%);
 }
+
+/*
+ * Photo row viewing port. Measured in photo widths (1cqw = 1% of the column, which is one
+ * photo wide; PhotoRow makes the column the container):
+ *   - left of the column (the active photo's left edge): hidden, so the row only overflows
+ *     to the right
+ *   - up to 1.15 photos from that edge: sharp
+ *   - from there to the window edge: blurs progressively (the EdgeBlur layers in PhotoRow)
+ *     and fades out to the page, reaching fully transparent at the window edge.
+ *
+ * The mask also makes this element the backdrop root, so the blur layers only blur the
+ * photos inside it, never the grainy page wash behind.
+ */
+.photo-port {
+  --port-left: calc(50% - 50cqw);
+  --port-right: calc(50% + 65cqw);
+  --port-fade: linear-gradient(
+    to right,
+    transparent var(--port-left),
+    #000 var(--port-left),
+    #000 var(--port-right),
+    rgb(0 0 0 / 0.6) calc(var(--port-right) + (100% - var(--port-right)) * 0.55),
+    transparent
+  );
+
+  -webkit-mask-image: var(--port-fade);
+  mask-image: var(--port-fade);
+}
+
+.photo-port-edge {
+  position: absolute;
+  /* Match the port's py-1.5, so the blur covers only the photo strip and never smears photos
+     into the focus-outline padding above and below. */
+  inset-block: 0.375rem;
+  left: var(--port-right);
+  right: 0;
+  pointer-events: none;
+}
+
+/* Each layer turns on between --from and --to, counting rightwards from the port edge. */
+.photo-port-edge > div {
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(var(--blur));
+  backdrop-filter: blur(var(--blur));
+  -webkit-mask-image: linear-gradient(to right, transparent var(--from), #000 var(--to));
+  mask-image: linear-gradient(to right, transparent var(--from), #000 var(--to));
+}
+
+/*
+ * Community page card stack (CommunityStack.tsx). Cards are square, centred in the window and
+ * as big as they can be while a card and its caption still fit in the viewport together.
+ */
+.community-slot,
+.community-caption {
+  --community-card: max(18rem, min(40rem, 42vw, calc(100svh - 13rem)));
+}
+
+/* Full-bleed band around the slot: fades the receding stack out at the window's right edge.
+   The vertical padding keeps the sticker's shadow from being clipped by the mask. */
+.community-port {
+  margin-block: -1.5rem;
+  padding-block: 1.5rem;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 5rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 5rem), transparent);
+}
+
+/* The active card's spot. Its perspective is shared by every card and scales with the card,
+   so the stack looks the same at any size. CommunityStack reads both values back to fit the
+   stack into the room it has. */
+.community-slot {
+  position: relative;
+  width: var(--community-card);
+  aspect-ratio: 1;
+  perspective: calc(var(--community-card) * 2.65);
+  /* The slot is centred in the window, so this is the window's right edge: the stack recedes
+     towards it. */
+  perspective-origin: calc(50% + 50vw) 50%;
+  /* Sideways drags move the cards; vertical ones still scroll the page on touch screens. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* One card's moving frame; CommunityStack writes its transform, opacity, --veil and --sticker. */
+.community-pose {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  will-change: transform, opacity;
+  cursor: grab;
+}
+
+/* Cards waiting in the stack come forward on a click. */
+.community-pose[data-index]:not([data-active]) {
+  cursor: pointer;
+}
+
+.community-slot.is-dragging .community-pose {
+  cursor: grabbing;
+}
+
+.community-caption {
+  width: var(--community-card);
+  min-height: 8.5rem;
+}
+
+/* A warm tone with a soft light glow from the top, the photo inset at the top and a big title. */
+.community-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  container-type: inline-size;
+  background-color: var(--tone);
+  background-image:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 70%),
+    linear-gradient(to top, rgb(0 0 0 / 0.12), rgb(0 0 0 / 0) 40%);
+}
+
+/* Ruler ticks down the lower left edge. */
+.community-card::before {
+  content: "";
+  position: absolute;
+  left: 4%;
+  top: 70%;
+  bottom: 5%;
+  width: 2.5%;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.4) 0 1px,
+    rgb(255 255 255 / 0) 1px 2.4cqw
+  );
+}
+
+/* Pales the card into the page as it recedes into the stack. */
+.community-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(250 247 242);
+  opacity: var(--veil, 0);
+  pointer-events: none;
+}
+
+.community-card-ghost {
+  border: 1px solid rgb(120 92 66 / 0.35);
+  background-color: rgb(190 166 138);
+  /* Darkens towards the right, which is the only part of a slab that peeks out, so each
+     slab's edge stands out from the one behind it. */
+  background-image: linear-gradient(to right, rgb(255 255 255 / 0.15), rgb(0 0 0 / 0.1));
+}
+
+.community-card-ghost::before {
+  content: none;
+}
+
+.community-card-photo {
+  position: absolute;
+  top: 4%;
+  left: 4%;
+  width: 92%;
+  height: 62%;
+  border-radius: 0.5rem;
+  object-fit: cover;
+  background-color: rgb(0 0 0 / 0.15);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+.community-card-title {
+  position: absolute;
+  left: 9%;
+  right: 6%;
+  bottom: 7%;
+  font-size: 10cqw;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: rgb(255 255 255);
+}
+
+/* Tilted badge hanging off the card's right edge. --sticker fades it in only on the active card. */
+.community-sticker {
+  position: absolute;
+  right: -9%;
+  bottom: 21%;
+  padding: 0.55em 0.9em 0.6em;
+  border-radius: 0.375rem;
+  font-size: 1rem;
+  background: rgb(252 249 244);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.12),
+    0 8px 20px -8px rgb(0 0 0 / 0.3);
+  transform: rotate(-5deg);
+  opacity: var(--sticker, 1);
+}
+
+/* In the stack the badge grows with the card (1rem on a 26rem card). */
+.community-slot .community-sticker {
+  font-size: calc(var(--community-card) / 26);
+}
+
+/* In the phone list there's no room to hang off the edge. */
+@media (width < 64rem) {
+  .community-sticker {
+    right: 4%;
+  }
+}
