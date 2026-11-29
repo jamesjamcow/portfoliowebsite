@@ -1,6 +1,8 @@
 import CommunityPage from './pages/CommunityPage'
+import HnaPage from './pages/HnaPage'
 import HomePage from './pages/HomePage'
 import ProjectsPage from './pages/ProjectsPage'
+import TibbyPage from './pages/TibbyPage'
 import Link from './components/Link'
 import { useRoute, type Route } from './router'
 
@@ -49,6 +51,10 @@ function App() {
           <CommunityPage />
         ) : route === '/projects' ? (
           <ProjectsPage />
+        ) : route === '/hna' ? (
+          <HnaPage />
+        ) : route === '/projects/tibby' ? (
+          <TibbyPage />
         ) : (
           <HomePage />
         )}

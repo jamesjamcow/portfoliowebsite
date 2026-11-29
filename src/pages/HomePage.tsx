@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import Link from '../components/Link'
 import PhotoRow from '../components/PhotoRow'
 import ProjectGrid from '../components/ProjectGrid'
 
@@ -24,7 +25,13 @@ function HomePage() {
         </p>
         <p>
           Lately I've been working on building AI assistants, like{' '}
-          <TextLink href="#">Tibby</TextLink>, an assistant that can take control of your phone, and{' '}
+          <Link
+            to="/projects/tibby"
+            className="text-neutral-700 underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-neutral-500"
+          >
+            Tibby
+          </Link>
+          , an assistant that can take control of your phone, and{' '}
           <TextLink href="#">Screwceus</TextLink>, which helps you build robots.
         </p>
       </section>

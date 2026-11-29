@@ -1,14 +1,19 @@
+import Link from './Link'
+import type { Route } from '../router'
+
 type Project = {
   title: string
   year: string
   description: string
-  href: string
+  // A page on this site (`to`), or anywhere else (`href`).
+  to?: Route
+  href?: string
 }
 
-// Links (href) and screenshots are placeholders until they're ready.
+// Links ('#') and screenshots are placeholders until they're ready.
 const PROJECTS: Project[] = [
-  { title: 'Tibby', year: '2027', description: 'Computer use but on phones', href: '#' },
-  { title: 'HNA', year: '2026', description: 'The most comprehensive list of hackathons across North America', href: '#' },
+  { title: 'Tibby', year: '2027', description: 'Computer use but on phones', to: '/projects/tibby' },
+  { title: 'HNA', year: '2026', description: 'The most comprehensive list of hackathons across North America', to: '/hna' },
   { title: 'Hack Canada', year: '2026', description: "Canada's fastest-growing hackathon", href: '#' },
   { title: 'Polaroid machine', year: '2026', description: 'A very fast pen plotter', href: '#' },
 ]
@@ -22,6 +27,9 @@ const SIZE_CLASSES = {
     description: 'text-lg leading-7 sm:text-xl',
   },
 }
+
+const TITLE_LINK_CLASS =
+  'underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-neutral-500'
 
 // Lets the projects page animate from 'compact' to 'large' (see ProjectsPage). On the landing
 // page the size never changes, so these never run there.
@@ -41,12 +49,15 @@ function ProjectGrid({ size = 'compact' }: { size?: keyof typeof SIZE_CLASSES })
           {/* Placeholder image: light brown with a black-to-white glow at the top (see index.css). */}
           <div aria-hidden className="project-placeholder aspect-video rounded-lg" />
           <p className={`text-neutral-900 transition-[font-size,line-height,margin] ${SIZE_TRANSITION} ${classes.title}`}>
-            <a
-              href={project.href}
-              className="underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-neutral-500"
-            >
-              {project.title}
-            </a>{' '}
+            {project.to ? (
+              <Link to={project.to} className={TITLE_LINK_CLASS}>
+                {project.title}
+              </Link>
+            ) : (
+              <a href={project.href ?? '#'} className={TITLE_LINK_CLASS}>
+                {project.title}
+              </a>
+            )}{' '}
             — {project.year}
           </p>
           <p
