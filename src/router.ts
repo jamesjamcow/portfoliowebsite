@@ -5,9 +5,9 @@ import { useSyncExternalStore } from 'react'
  * dependency. Routes are written without the deploy base ('/', '/community', '/projects', ...); the base
  * ('/portfoliowebsite' on GitHub Pages, '' at a domain root) is added and stripped here.
  */
-export type Route = '/' | '/community' | '/projects' | '/projects/tibby' | '/hna' | '/parallel-computer-use'
+export type Route = '/' | '/community' | '/projects' | '/projects/tibby' | '/hna' | '/parallel-computer-use' | '/projects/daedalus'
 
-const ROUTES: Route[] = ['/', '/community', '/projects', '/projects/tibby', '/hna', '/parallel-computer-use']
+const ROUTES: Route[] = ['/', '/community', '/projects', '/projects/tibby', '/hna', '/parallel-computer-use', '/projects/daedalus']
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 function readRoute(): Route {

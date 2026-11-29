@@ -10,6 +10,10 @@ import parallel800Avif from '../assets/parallel-computer-use/showcase-800.avif'
 import parallel800Webp from '../assets/parallel-computer-use/showcase-800.webp'
 import parallel1400Avif from '../assets/parallel-computer-use/showcase-1400.avif'
 import parallel1400Webp from '../assets/parallel-computer-use/showcase-1400.webp'
+import daedalus800Avif from '../assets/daedalus/showcase-800.avif'
+import daedalus800Webp from '../assets/daedalus/showcase-800.webp'
+import daedalus1400Avif from '../assets/daedalus/showcase-1400.avif'
+import daedalus1400Webp from '../assets/daedalus/showcase-1400.webp'
 import type { ComponentType } from 'react'
 import HnaShowcase from './HnaShowcase'
 import Link from './Link'
@@ -74,6 +78,19 @@ const PROJECTS: Project[] = [
     description: 'The most comprehensive list of hackathons across North America',
     to: '/hna',
     Showcase: HnaShowcase,
+  },
+  {
+    title: 'Daedalus',
+    year: '2026',
+    description: 'Hack Canada’s hacker portal, from applications to the prize shop',
+    to: '/projects/daedalus',
+    image: {
+      avif: [daedalus800Avif, daedalus1400Avif],
+      webp: [daedalus800Webp, daedalus1400Webp],
+      alt: 'The Hack Canada portal sign-in page: "We are so back" written in beach sand beside a dark sign-in form',
+      width: 1400,
+      height: 787,
+    },
   },
   { title: 'Hack Canada', year: '2026', description: "Canada's fastest-growing hackathon", href: '#' },
   {

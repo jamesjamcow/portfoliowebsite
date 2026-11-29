@@ -1,4 +1,5 @@
 import CommunityPage from './pages/CommunityPage'
+import DaedalusPage from './pages/DaedalusPage'
 import HnaPage from './pages/HnaPage'
 import HomePage from './pages/HomePage'
 import ParallelComputerUsePage from './pages/ParallelComputerUsePage'
@@ -58,6 +59,8 @@ function App() {
           <TibbyPage />
         ) : route === '/parallel-computer-use' ? (
           <ParallelComputerUsePage />
+        ) : route === '/projects/daedalus' ? (
+          <DaedalusPage />
         ) : (
           <HomePage />
         )}
