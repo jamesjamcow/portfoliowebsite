@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import PhotoCarousel from './components/PhotoCarousel'
+import PhotoRow from './components/PhotoRow'
 
 const NAV_LINKS = ['projects', 'community', 'writing']
 
@@ -16,7 +16,7 @@ function TextLink({ href, children }: { href: string; children: ReactNode }) {
 
 function App() {
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-screen overflow-x-clip">
       {/* Grainy light-brown circular wash, fixed behind the whole page (see index.css). */}
       <div aria-hidden className="grainy-wash" />
 
@@ -52,7 +52,7 @@ function App() {
         </div>
 
         <div className="mt-8">
-          <PhotoCarousel />
+          <PhotoRow />
         </div>
 
         <section className="mx-auto mt-10 max-w-[36rem] space-y-5 text-base leading-7">
