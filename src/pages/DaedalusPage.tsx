@@ -52,7 +52,7 @@ function Pr({ n }: { n: number }) {
 function DaedalusPage() {
   useEffect(() => {
     const previous = document.title
-    document.title = 'Daedalus — James Cao'
+    document.title = 'Daedalus James Cao'
     return () => {
       document.title = previous
     }
@@ -82,7 +82,7 @@ function DaedalusPage() {
       <Figure
         wide
         image={MEDIA.signIn}
-        alt="The Hack Canada 2027 sign-in page: a beach illustration beside the sign-in form, under a round blue badge logo"
+        alt="The Hack Canada 2027 sign in page: a beach illustration beside the sign in form, under a round blue badge logo"
       />
 
       <div className="mt-10 space-y-5">
@@ -110,7 +110,7 @@ function DaedalusPage() {
           <TextLink href="https://github.com/GuyOnWifi">Eason Huang</TextLink> moved the app to Next 15 and
           React 19 <Pr n={1} />, patched the React Server Components vulnerability (CVE-2025-66478) in December{' '}
           <Pr n={6} />, and built the first versions of challenges <Pr n={11} /> and the shop <Pr n={40} />.
-          Rehatpreet Kaur added Google and GitHub sign-in <Pr n={20} />.{' '}
+          Rehatpreet Kaur added Google and GitHub sign in <Pr n={20} />.{' '}
           <TextLink href="https://github.com/naman-sonawane">Naman Sonawane</TextLink> built most of the
           2027 application and team screens and the new account emails <Pr n={65} /> <Pr n={67} />.
         </p>
@@ -129,8 +129,8 @@ function DaedalusPage() {
           screen shows a code with your user id and that challenge or item in it, for a volunteer to scan.
         </p>
         <Diagram
-          label="A hacker's path: account, application, decision, RSVP and QR code before the event; then check-in, meals and snacks, challenges, profile visits and the shop during the weekend."
-          caption="Solid arrows are the required path. Dashed ones are optional ways to earn and spend points. Check-in has to happen first: the scanner refuses a meal for someone who hasn't checked in."
+          label="A hacker's path: account, application, decision, RSVP and QR code before the event; then check in, meals and snacks, challenges, profile visits and the shop during the weekend."
+          caption="Solid arrows are the required path. Dashed ones are optional ways to earn and spend points. Check in has to happen first: the scanner refuses a meal for someone who hasn't checked in."
         >
           <JourneyDiagram />
         </Diagram>
@@ -148,8 +148,8 @@ function DaedalusPage() {
         />
         <Figure
           image={MEDIA.scanner}
-          alt="The organizer scanner's first screen: a grid of events to scan for, such as check-in, meals, snacks, challenges and shop redemption"
-          caption="Volunteers pick what they're scanning for first (sample organizer account). There are 16 scan events: check-in, six meals, five snack runs, two extras, challenges and the shop."
+          alt="The organizer scanner's first screen: a grid of events to scan for, such as check in, meals, snacks, challenges and shop redemption"
+          caption="Volunteers pick what they're scanning for first (sample organizer account). There are 16 scan events: check in, six meals, five snack runs, two extras, challenges and the shop."
         />
       </Section>
 
@@ -161,7 +161,7 @@ function DaedalusPage() {
           and 18 feature flags for each.
         </p>
         <Diagram
-          label="A matrix of nine portal features against the five phases: pre-registration, applications open, pre-event, during event and post-event. Dots mark which features are on in each phase."
+          label="A matrix of nine portal features against the five phases: preregistration, applications open, pre event, during event and post event. Dots mark which features are on in each phase."
           caption="Half of the 18 flags, as they are on main. The two notes are the changes made while the event was running."
         >
           <PhaseMatrix />
@@ -204,7 +204,7 @@ export function resolvePhase(input: {
         <p>
           The dates have a bug of their own. Every one is written with a fixed <C>-05:00</C> offset, and
           daylight saving started at 2 am on the last day of the event. So the end time, written as 4 pm, was
-          5 pm local time, and the portal switched to post-event an hour later than the file says.
+          5 pm local time, and the portal switched to post event an hour later than the file says.
         </p>
       </Section>
 
@@ -240,7 +240,7 @@ export function resolvePhase(input: {
           image={MEDIA.qrCode}
           wide
           alt="A hacker's QR code page: the code with the Hack Canada badge in its centre, and Download and Send to Email buttons"
-          caption="What everyone held up at the door. It's the same code for check-in and every meal."
+          caption="What everyone held up at the door. It's the same code for check in and every meal."
         />
       </Section>
 
@@ -307,7 +307,7 @@ return await db.transaction(async (tx) => {
           wide
           image={MEDIA.profile}
           alt="A hacker profile with a bio, an Ask me about prompt, challenge points, skills and interests"
-          caption="A profile, for a made-up hacker. The Ask me about line is the conversation starter from the March 5 launch."
+          caption="A profile, for a made up hacker. The Ask me about line is the conversation starter from the March 5 launch."
         />
         <Figure
           image={MEDIA.shop}
@@ -385,7 +385,7 @@ return await db.transaction(async (tx) => {
           wide
           image={MEDIA.applyTeam}
           alt="A team application page showing members, pending join requests and the shared team answers"
-          caption="A team's page, with made-up members. Only the owner can accept or decline join requests, and the team can lock its shared answers."
+          caption="A team's page, with made up members. Only the owner can accept or decline join requests, and the team can lock its shared answers."
         />
       </Section>
 
@@ -397,27 +397,27 @@ return await db.transaction(async (tx) => {
         <p>
           The biggest one <Pr n={76} /> rebranded the portal: a new round badge logo and favicon everywhere
           the old beaver face appeared (navigation, profiles, QR codes, share images), and beach artwork on
-          the sign-in and sign-up pages. It also fixed a layout bug. Sign-in reserved the height of the
-          longer sign-up form, so it measured 936 px tall in an 862 px window and scrolled. Both pages now
-          fit the viewport. I checked sign-up at sizes from 1512 × 806 down to 320 × 568.
+          the sign in and sign up pages. It also fixed a layout bug. Sign in reserved the height of the
+          longer sign up form, so it measured 936 px tall in an 862 px window and scrolled. Both pages now
+          fit the viewport. I checked sign up at sizes from 1512 × 806 down to 320 × 568.
         </p>
         <p>
           <Pr n={74} /> reworked the track picker. It has new beaver illustrations for each card, and
           hovering a card used to resize its neighbours. Now only the hovered card scales up, to 1.1, while
           the others keep their widths. The four team beavers also drift together when you hover their card.{' '}
-          <Pr n={77} /> rewrote the card descriptions so each one states its trade-off up front ("the most
+          <Pr n={77} /> rewrote the card descriptions so each one states its tradeoff up front ("the most
           competitive", "a better chance", "the best chance"). I think that copy change mattered more than
           the art, because it's what decides which track people pick.
         </p>
         <Figure
           image={MEDIA.applyForm}
-          alt="The Normal Apps application form, partway filled in, with the two short-answer prompts"
+          alt="The Normal Apps application form, partway filled in, with the two short answer prompts"
           caption="The Normal track form. The project prompt now asks for links where you have them."
         />
         <p>
           After launch I opened one more PR <Pr n={81} />, about application integrity. A late autosave could
           overwrite answers that had already been submitted. Replacing a résumé could delete the file a saved
-          draft still pointed to. Team answers were last-write-wins, and the custom auth endpoints didn't
+          draft still pointed to. Team answers were last write wins, and the custom auth endpoints didn't
           check where requests came from. The PR added revision numbers, row locks and 35 tests that race
           real Postgres requests. We closed it without merging in November, and those fixes aren't in
           production.
@@ -429,14 +429,14 @@ return await db.transaction(async (tx) => {
           <li>
             <span className="text-neutral-900">Measure before the event, not after.</span> We know the peak
             was about 900 people at once, but nothing tells us how close the portal came to its limit. One
-            load test of the check-in path at twice the expected crowd would have told us.
+            load test of the check in path at twice the expected crowd would have told us.
           </li>
           <li>
             <span className="text-neutral-900">Put the rules in the database.</span> The challenge route
-            relies on a lock and a unique constraint. Check-ins rely on a check in JavaScript, and the shop
+            relies on a lock and a unique constraint. Check ins rely on a check in JavaScript, and the shop
             and the points cap read the hacker's balance without locking it. A unique constraint on{' '}
             <C>(userId, eventName)</C> and a row lock on <C>userBalance</C> would close both gaps, and the
-            portal wouldn't depend on volunteers not double-scanning.
+            portal wouldn't depend on volunteers not double scanning.
           </li>
           <li>
             <span className="text-neutral-900">Write the PR description.</span> Half the PRs say only

@@ -97,7 +97,7 @@ export function JourneyDiagram() {
         <Arrow key={i} points={[[xs[i] + w, top + 31], [xs[i + 1] - 2, top + 31]]} />
       ))}
 
-      <Node x={xs[4]} y={bottom} w={w} title="Check-in" lines={['first scan at the door', 'unlocks every other']} accent />
+      <Node x={xs[4]} y={bottom} w={w} title="Check in" lines={['first scan at the door', 'unlocks every other']} accent />
       <Node x={xs[3]} y={bottom} w={w} title="Meals & snacks" lines={['11 scan events,', 'one scan each']} />
       <Node x={xs[2]} y={bottom} w={w} title="Challenges" lines={['scan its own code,', '+5 points']} />
       <Node x={xs[1]} y={bottom} w={w} title="Profiles" lines={['visit 4 hackers,', '+1 point']} />
@@ -110,7 +110,7 @@ export function JourneyDiagram() {
   )
 }
 
-const PHASES = ['Pre-registration', 'Applications open', 'Pre-event', 'During event', 'Post-event'] as const
+const PHASES = ['Preregistration', 'Applications open', 'Pre event', 'During event', 'Post event'] as const
 
 // Copied from config/phases.ts on main (a subset of its 18 flags). One column per phase above.
 const PHASE_ROWS: { label: string; on: boolean[]; note?: string }[] = [
@@ -122,7 +122,7 @@ const PHASE_ROWS: { label: string; on: boolean[]; note?: string }[] = [
   { label: 'Hacker package', on: [false, false, true, true, false] },
   { label: 'Edit your profile', on: [false, true, true, true, false] },
   { label: 'Countdown', on: [true, true, true, false, false] },
-  { label: 'Projects and wrap-up', on: [false, false, false, false, true] },
+  { label: 'Projects and wrap up', on: [false, false, false, false, true] },
 ]
 
 /** The phase feature matrix as a grid of dots. */
@@ -166,9 +166,9 @@ type LogEntry = { when: string; what: string; pr?: number; during?: boolean }
 
 // Merge times from main's history (Eastern time). The event ran Fri 4 pm to Sun 4 pm.
 const WEEKEND: LogEntry[] = [
-  { when: 'Fri 12:16 pm', what: 'Shop, points history, profile-visit rewards, and a scanner that asks which event you’re scanning for', pr: 57 },
+  { when: 'Fri 12:16 pm', what: 'Shop, points history, profile visit rewards, and a scanner that asks which event you’re scanning for', pr: 57 },
   { when: 'Fri 4:00 pm', what: 'Doors open', during: true },
-  { when: 'Fri 4:49 pm', what: 'Sign-ups allowed during the event. The phase table had them closing when doors opened', pr: 58, during: true },
+  { when: 'Fri 4:49 pm', what: 'Sign ups allowed during the event. The phase table had them closing when doors opened', pr: 58, during: true },
   { when: 'Fri 5:23 pm', what: 'RSVP and application status turned on during the event too', pr: 59, during: true },
   { when: 'Fri 11:52 pm', what: 'Every challenge flattened to 5 points, paid only while your balance is under 250. Devpost card on the dashboard', pr: 61, during: true },
   { when: 'Sat 11:41 am', what: 'Points manager: organizers search for a hacker and add or remove up to 500 points, with an optional reason', pr: 62, during: true },

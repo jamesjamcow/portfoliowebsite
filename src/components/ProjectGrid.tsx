@@ -99,7 +99,7 @@ const PROJECTS: Project[] = [
   {
     title: 'Hack Canada',
     year: '2026',
-    description: "Canada's fastest-growing hackathon",
+    description: "Canada's fastest growing hackathon",
     href: 'https://hackcanada.org',
     image: {
       avif: [hackCanada800Avif, hackCanada1400Avif],
@@ -117,7 +117,7 @@ const PROJECTS: Project[] = [
     image: {
       avif: [plotter800Avif, plotter1400Avif],
       webp: [plotter800Webp, plotter1400Webp],
-      alt: 'CAD render of the pen plotter: a printed frame with two stepper motors, steel guide rods and a belt-driven pen carriage',
+      alt: 'CAD render of the pen plotter: a printed frame with two stepper motors, steel guide rods and a belt driven pen carriage',
       width: 1400,
       height: 814,
     },
@@ -182,7 +182,7 @@ function ProjectCard({
       )}
       <p className={`text-neutral-900 transition-[font-size,line-height,margin] ${SIZE_TRANSITION} ${classes.title}`}>
         <span className={TITLE_CLASS}>{project.title}</span>{' '}
-        — {project.year}
+
       </p>
       <p
         className={`mt-1 text-neutral-500 transition-[font-size,line-height] ${SIZE_TRANSITION} ${classes.description}`}

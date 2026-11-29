@@ -150,7 +150,7 @@ export function ArchitectureDiagram() {
       <Node x={510} y={392} w={210} h={66} title="Notification listener" lines={['passes on what arrives']} />
 
       <Lane x={8} y={514} w={744} h={82} label="Laptop, optional" />
-      <Node x={275} y={530} w={210} h={52} title="Stage dashboard" lines={['watches the hub, read-only']} />
+      <Node x={275} y={530} w={210} h={52} title="Stage dashboard" lines={['watches the hub, read only']} />
 
       {/* Cloud to phone. */}
       <Arrow points={[[145, 98], [145, 164]]} both label="HTTPS" at={[152, 136]} anchor="start" />
@@ -182,8 +182,8 @@ export function LadderDiagram() {
   const rungs = [
     { title: 'Shortcut', lines: ['an Android intent:', 'mailto, alarm, route'], cost: '0 model calls' },
     { title: 'Recipe', lines: ['a past success,', 'replayed and checked'], cost: '0 model calls' },
-    { title: 'Executor', lines: ['gpt-6-luna plans up to', '4 checked actions'], cost: '1 small-model call' },
-    { title: 'Escalation', lines: ['gpt-6.1-terra gets', 'a screenshot'], cost: '1 large-model call' },
+    { title: 'Executor', lines: ['gpt-6-luna plans up to', '4 checked actions'], cost: '1 small model call' },
+    { title: 'Escalation', lines: ['gpt-6.1-terra gets', 'a screenshot'], cost: '1 large model call' },
   ]
   const gaps = ['no match', 'none saved', '2 misses']
   const width = 140
@@ -212,7 +212,7 @@ export function LadderDiagram() {
         y={156}
         w={746}
         h={52}
-        title="Every sub-goal ends with a check in code"
+        title="Every subgoal ends with a check in code"
         lines={['the app in front, a label on screen, a field’s value: “done” needs evidence']}
       />
     </Canvas>

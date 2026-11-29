@@ -46,7 +46,7 @@ const COMMUNITIES: Community[] = [
   },
   {
     name: 'z fellows x waterloo',
-    role: 'Co-host',
+    role: 'Cohost',
     year: '2026',
     description:
       'A builder meetup with Cory Levy of Z Fellows at the Ideas Clinic on the UWaterloo campus, plus dessert.',
@@ -60,10 +60,10 @@ const COMMUNITIES: Community[] = [
   },
   {
     name: 'UW Ice Cream Social',
-    role: 'Co-host',
+    role: 'Cohost',
     year: '2026',
     description:
-      'An ice cream social for incoming Waterloo first-years during frosh week, sponsored by Traverse (YC W26).',
+      'An ice cream social for incoming Waterloo first years during frosh week, sponsored by Traverse (YC W26).',
     tone: 'rgb(172 108 118)',
     photo: {
       avif: [iceCreamSocial800Avif, iceCreamSocial1400Avif],
@@ -74,7 +74,7 @@ const COMMUNITIES: Community[] = [
   },
   {
     name: 'HackAI x Stan',
-    role: 'Co-host',
+    role: 'Cohost',
     year: '2026',
     description:
       'A weekend hackathon in Toronto with Stan on the next generation of video editing tools, with $25,000 CAD in prizes and a chat with Stan\'s CTO.',

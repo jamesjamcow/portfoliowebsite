@@ -24,7 +24,7 @@ function ProjectsPage() {
   useEffect(() => {
     clearLinkArrival()
     const previousTitle = document.title
-    document.title = 'Projects — James Cao'
+    document.title = 'Projects James Cao'
     return () => {
       document.title = previousTitle
     }

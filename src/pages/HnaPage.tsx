@@ -57,7 +57,7 @@ function Pr({ n }: { n: number }) {
 function HnaPage() {
   useEffect(() => {
     const previous = document.title
-    document.title = 'HNA — James Cao'
+    document.title = 'HNA James Cao'
     return () => {
       document.title = previous
     }
@@ -87,7 +87,7 @@ function HnaPage() {
       <Figure
         wide
         image={MEDIA.landing}
-        alt="The hna.dev landing page: a typewriter headline over a hand-drawn toolbox full of hackathon gear"
+        alt="The hna.dev landing page: a typewriter headline over a hand drawn toolbox full of hackathon gear"
       />
 
       <div className="mt-10 space-y-5">
@@ -127,8 +127,8 @@ function HnaPage() {
         </p>
         <p>
           <TextLink href="https://github.com/nirek13">Nirek Shetty</TextLink> jumped in for a stretch
-          and built a new landing page and Face Off, an Elo-ranked game where you picked the better of two
-          hackathons. I later turned it into higher-or-lower. It was fun. It was also not why anyone came.
+          and built a new landing page and Face Off, an Elo ranked game where you picked the better of two
+          hackathons. I later turned it into higher or lower. It was fun. It was also not why anyone came.
         </p>
         <p>
           The best moment of the summer was{' '}
@@ -183,7 +183,7 @@ function HnaPage() {
       <Section id="architecture" title="Architecture">
         <p>
           The site is a Next.js 16 app on Vercel, backed by Neon Postgres through Drizzle. Most of its
-          shape comes from one rule I settled on halfway through: a signed-out visitor browsing hackathons
+          shape comes from one rule I settled on halfway through: a signed out visitor browsing hackathons
           should never run a server function.
         </p>
         <Diagram
@@ -231,7 +231,7 @@ function HnaPage() {
           different names ("Festiverse 2026: … ($300K+ in Prizes)"), with start dates a day apart because
           Devpost lists the submission window and Hack Club lists the event day. The scraper builds
           candidate keys for each listing (feed ids, website and date, name and date and city), joins
-          anything that shares a key with union-find, then compares nearby pairs by name tokens and
+          anything that shares a key with union find, then compares nearby pairs by name tokens and
           distance. The best record in each group wins and the others fill its gaps.
         </p>
         <Code file="hackathonCrawler/scraper/dedupe.py" lang="python">{`
@@ -255,7 +255,7 @@ for position, left in enumerate(dated):
           A few rules came from real mistakes. "Agents Hackathon London" shouldn't swallow "Agents
           Hackathon", so a subset match needs three shared words. Two listings 100 km apart are different
           events, but a venue in Mountain House listed as Dublin, CA is the same one. An online round and
-          an in-person edition with the same name are different events.
+          an in person edition with the same name are different events.
         </p>
 
         <SubHeading>Filling the gaps with AI, carefully</SubHeading>
@@ -277,8 +277,8 @@ for position, left in enumerate(dated):
         <p>
           The scraper posts 25 events at a time to a route protected by a bearer secret. Only events from
           feeds I trust (MLH, Luma, Cerebral Valley) publish on their own. As the PR <Pr n={23} /> put it,
-          "auto-approval answers whether the event is real, not whether it is already in the catalog", so
-          anything that looks like an existing event still goes to a person. Re-imports are matched by
+          "auto approval answers whether the event is real, not whether it is already in the catalog", so
+          anything that looks like an existing event still goes to a person. Reimports are matched by
           feed id and only apply fields the feed actually changed, so my manual edits survive the next
           morning's scrape:
         </p>
@@ -320,9 +320,9 @@ export function feedChanges(previous: Record<string, unknown>, incoming: Record<
       <Section id="search" title="Making search instant">
         <p>
           In late November I wanted the site to feel instant, so I split the problem four ways and ran four
-          agents in parallel <Pr n={27} />, each on its own branch: search, navigation, site-wide
+          agents in parallel <Pr n={27} />, each on its own branch: search, navigation, sitewide
           efficiency, and imports and the database. Each one had to write a report with measured before and
-          after numbers from production builds, and I merged and re-measured everything at the end.
+          after numbers from production builds, and I merged and remeasured everything at the end.
         </p>
         <p>The reports were more useful than the fixes. Two findings changed how I thought about the app:</p>
         <ul className="list-disc space-y-2 pl-5">
@@ -341,7 +341,7 @@ export function feedChanges(previous: Record<string, unknown>, incoming: Record<
             { label: 'Search for Canada + keyword', before: '110.6 ms', after: '1.5 ms' },
             { label: 'Cast a vote', before: '344 ms', after: '69 ms' },
             { label: 'Import one review card', before: '1,557 ms', after: '175 ms' },
-            { label: 'Import 20 auto-approved events', before: '56.1 s', after: '0.22 s' },
+            { label: 'Import 20 auto approved events', before: '56.1 s', after: '0.22 s' },
           ]}
           caption={
             <>
@@ -361,7 +361,7 @@ export function feedChanges(previous: Record<string, unknown>, incoming: Record<
         <p>
           The next step <Pr n={31} /> was to ship the whole catalog to the browser as a static file and run
           the same pure filter function there. I checked it against the API on 114 combinations of filters,
-          sorts and offsets over the 310 real listings, and every one matched. A signed-out search now makes
+          sorts and offsets over the 310 real listings, and every one matched. A signed out search now makes
           zero requests.
         </p>
         <Code file="haethon/app/api/hackathons/catalog/route.ts" lang="ts">{`
@@ -392,7 +392,7 @@ export function GET() {
           The last pass <Pr n={45} /> was about money rather than speed: rebuilding the catalog every
           minute kept the database awake, so it now rebuilds every ten minutes (or right away after an
           edit) and Neon gets to suspend when nobody's writing. I also closed one PR without merging it{' '}
-          <Pr n={33} />. Lazy-loading the search dropdowns saved 1.3 KB and made no measurable difference,
+          <Pr n={33} />. Lazy loading the search dropdowns saved 1.3 KB and made no measurable difference,
           and the variant that did help the first paint made the first tap take 7 seconds.
         </p>
       </Section>
@@ -402,7 +402,7 @@ export function GET() {
           Organizers upload cover images anywhere from 9 KB to 15 MB, and the catalog was showing the
           originals. Generating 640 and 1280 px WebP thumbnails after each upload <Pr n={32} /> cut the
           covers on a first desktop visit from 7.8 MB to 609 KB, and the largest paint from 6.3 seconds to
-          0.58. Writing the thumbnail uses a compare-and-set, so an image replaced mid-generation doesn't get
+          0.58. Writing the thumbnail uses a compare and set, so an image replaced midgeneration doesn't get
           the old one's thumbnail. Along the way I found imports had been silently dropping every cover over
           4 MB <Pr n={35} />.
         </p>
@@ -440,12 +440,12 @@ export function GET() {
           event at a time with Approve, Reject and Merge buttons. Each button press arrives as a request
           signed with Ed25519 and goes through the same review code as the website, so deciding in either
           place settles both. Anyone in the server can suggest an event with <C>/add-hackathon</C>, which
-          walks them through the website's form in a few Discord pop-ups.
+          walks them through the website's form in a few Discord popups.
         </p>
         <Figure
           image={MEDIA.discordReview}
           alt="A Discord review card for a submitted hackathon with Approve, Reject and Merge buttons"
-          caption="One card at a time, with how many more are waiting. The message is rendered by the app's own review-card code; the event and submitter are sample data."
+          caption="One card at a time, with how many more are waiting. The message is rendered by the app's own review card code; the event and submitter are sample data."
         />
         <p>
           The trickiest bug was rate limits. Discord allows two renames of a channel per ten minutes, and
@@ -465,7 +465,7 @@ export function shouldRejectRateLimit(data: Pick<RateLimitData, "retryAfter" | "
 }
 `}</Code>
         <p>
-          Channel jobs live in a Postgres table <Pr n={42} />. A transaction-level advisory lock makes sure
+          Channel jobs live in a Postgres table <Pr n={42} />. A transaction level advisory lock makes sure
           only one worker runs across every deployment, jobs abandoned for 90 seconds get picked up again,
           and Vercel Queue wakes the worker at the time Discord says to retry.
         </p>
@@ -477,14 +477,14 @@ export function shouldRejectRateLimit(data: Pick<RateLimitData, "retryAfter" | "
           three levels of proof.
         </p>
         <p>
-          The strongest is an organizer check-in code: nine characters from an alphabet with no lookalike
+          The strongest is an organizer check in code: nine characters from an alphabet with no lookalike
           letters, valid from the event's start until 30 days after it ends. Wrong guesses are rate limited,
           and the error is the same whether the code is wrong or the event has no code at all, so you can't
           probe for which events use them.
         </p>
         <Figure
           image={MEDIA.organizerCheckin}
-          alt="The organizer console's check-in tab showing a large check-in code for attendees"
+          alt="The organizer console's check in tab showing a large check in code for attendees"
           caption="The organizer console, with sample data. Attendees enter the code from their own profile."
         />
         <p>
@@ -502,15 +502,15 @@ if (!parsed.bio?.toLowerCase().includes(profile.devpostVerificationCode.toLowerC
 }
 `}</Code>
         <p>
-          Everything else is self-reported, but checked. You can't claim two in-person events on the same
-          day, or more than 5 in-person and 12 total in 30 days. An admin queue flags patterns like a burst
-          of back-filled claims in your first week. Profiles show whether each event is verified or
-          self-reported.
+          Everything else is self reported, but checked. You can't claim two in person events on the same
+          day, or more than 5 in person and 12 total in 30 days. An admin queue flags patterns like a burst
+          of backfilled claims in your first week. Profiles show whether each event is verified or
+          self reported.
         </p>
         <Figure
           image={MEDIA.profile}
-          alt="A hacker profile with stats and a table of attended events, each marked verified, self-reported or winner"
-          caption="A hacker profile, filled with a made-up hacker for the screenshot. Verified, self-reported and winning events are marked separately."
+          alt="A hacker profile with stats and a table of attended events, each marked verified, self reported or winner"
+          caption="A hacker profile, filled with a made up hacker for the screenshot. Verified, self reported and winning events are marked separately."
         />
         <p>
           My favourite bug lived here <Pr n={47} />. A Devpost import failed with{' '}

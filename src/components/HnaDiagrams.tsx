@@ -164,7 +164,7 @@ export function IngestionDiagram() {
       ))}
 
       <Node x={172} y={76} w={122} title="Normalize" lines={['one import schema']} />
-      <Node x={318} y={76} w={132} title="Dedupe" lines={['union-find, 1-day', 'cross-feed window']} />
+      <Node x={318} y={76} w={132} title="Dedupe" lines={['union find, 1 day', 'cross feed window']} />
       <Node x={474} y={76} w={132} title="Enrich" lines={['AI, quotes checked', '$5 / month budget']} />
       <Node x={630} y={76} w={108} title="Ledger" lines={['new or changed', 'events only']} />
       <Arrow points={[[294, 105], [318, 105]]} />
@@ -209,8 +209,8 @@ export function CatalogFiles() {
         ))}
       </ul>
       <figcaption className="mt-3 text-sm leading-6 text-neutral-500">
-        Sizes at 310 hackathons, brotli-compressed as Vercel serves them. A tab that has seen no change
-        costs 110 bytes a minute; when a fingerprint moves, it re-downloads only that file.
+        Sizes at 310 hackathons, brotli compressed as Vercel serves them. A tab that has seen no change
+        costs 110 bytes a minute; when a fingerprint moves, it redownloads only that file.
       </figcaption>
     </figure>
   )

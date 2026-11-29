@@ -81,7 +81,7 @@ function Lesson({ title, children }: { title: string; children: ReactNode }) {
 function TibbyPage() {
   useEffect(() => {
     const previous = document.title
-    document.title = 'Tibby — James Cao'
+    document.title = 'Tibby James Cao'
     return () => {
       document.title = previous
     }
@@ -110,7 +110,7 @@ function TibbyPage() {
 
       <div className="mt-10 space-y-5 text-base leading-7">
         <p>
-          Double-press the side button and say “reply to Sarah and tell her 3 works.” A cursor starts
+          Double press the side button and say “reply to Sarah and tell her 3 works.” A cursor starts
           moving on the phone and does it the way you would: it opens Gmail, finds Sarah’s email, taps
           Reply, types, and asks before it sends. The whole time, Tibby tells you in your earbuds what
           it’s doing.
@@ -129,7 +129,7 @@ function TibbyPage() {
           <PhoneClip
             src={weatherRun}
             poster={weatherPoster}
-            label="Real run: Tibby opens Chrome, taps through its first-run screens and searches for today's weather."
+            label="Real run: Tibby opens Chrome, taps through its first run screens and searches for today's weather."
           />
           <PhoneClip
             src={addContact}
@@ -140,7 +140,7 @@ function TibbyPage() {
         <figcaption className="mt-4 text-sm leading-6 text-neutral-500">
           Left, a real run on the Android emulator: asked “what’s the weather like today?”, Tibby
           (<C>gpt-6-luna</C>, with one escalation to <C>gpt-6.1-terra</C>; 4 model calls) opens
-          Chrome, gets past first-run screens nobody scripted, and searches. The emulator has no
+          Chrome, gets past first run screens nobody scripted, and searches. The emulator has no
           weather app, so a search is the right call. Right, the cursor on its own: Hands driven by a
           script through the hub, no model, filling in a contact. Location blurred.
         </figcaption>
@@ -148,7 +148,7 @@ function TibbyPage() {
 
       <Section id="background" title="Background">
         <p>
-          Tibby started as a four-person build with an unusual rule. Each of us owned one part of the
+          Tibby started as a four person build with an unusual rule. Each of us owned one part of the
           app, and each part was mostly written by its own coding agent. One shared file,{' '}
           <C>CONTRACT.md</C>, defined every message the parts could send each other. Each agent built
           and tested its part alone, against fakes of the other three, then wrote down what it
@@ -177,7 +177,7 @@ function TibbyPage() {
           </li>
           <li>
             <span className="text-neutral-900">Mind</span> is the brain. It works out what a request
-            means, splits it into sub-goals, and drives the phone one checked step at a time.
+            means, splits it into subgoals, and drives the phone one checked step at a time.
           </li>
           <li>
             <span className="text-neutral-900">Mouth</span> is Tibby’s voice, on OpenAI Realtime. It
@@ -192,7 +192,7 @@ function TibbyPage() {
         </ul>
         <Diagram
           label="Architecture: the Mind, the Mouth and the Caller are WebSocket clients of a hub inside Hands, on the phone. Hands holds the accessibility service, the cursor overlay and the notification listener. The Mind calls OpenAI's Responses API, the Mouth streams audio with OpenAI Realtime, the Caller places calls through GPT-Live and Twilio, and an optional laptop dashboard watches the hub."
-          caption="One app, four parts, one hub. Separate sockets are what let four people build at the same time, each against stand-ins for the others."
+          caption="One app, four parts, one hub. Separate sockets are what let four people build at the same time, each against stand ins for the others."
         >
           <ArchitectureDiagram />
         </Diagram>
@@ -204,7 +204,7 @@ function TibbyPage() {
             width: 2400,
             height: 1350,
           }}
-          alt="Tibby's dashboard mid-task: the conversation on the left, the plan with steps one to three ticked and step three, open Sarah's email, active, a mock of the phone showing the Gmail inbox, and a log of taps and screen reads."
+          alt="Tibby's dashboard midtask: the conversation on the left, the plan with steps one to three ticked and step three, open Sarah's email, active, a mock of the phone showing the Gmail inbox, and a log of taps and screen reads."
           caption="Stage’s dashboard replaying the scripted demo story: the conversation, the plan with a reason for every step, a mock of the phone, and how soon each tap lands after Tibby starts saying it."
         />
       </Section>
@@ -224,7 +224,7 @@ function TibbyPage() {
           pay for a model call when code can’t do the job.</strong>
         </p>
         <Diagram
-          label="The Mind's ladder: shortcut, then recipe, then the executor model, then escalation to a larger model with a screenshot. Shortcuts and recipes cost no model calls. Every sub-goal ends with a check in code."
+          label="The Mind's ladder: shortcut, then recipe, then the executor model, then escalation to a larger model with a screenshot. Shortcuts and recipes cost no model calls. Every subgoal ends with a check in code."
           caption="Each rung runs only when the one before it can’t do the job."
         >
           <LadderDiagram />
@@ -264,14 +264,14 @@ function TibbyPage() {
             { label: 'First action, replying to Sarah', before: '6.3 s', after: '0.7 s' },
             { label: 'Model calls for that reply', before: '9', after: '4, or 1 when repeated' },
             { label: '“Email Hamza saying I’m late”', before: '~9 step calls', after: '0 calls, 1.8 s' },
-            { label: '“Stop”, mid-task', before: '0.3 s', after: '0.15 s' },
+            { label: '“Stop”, midtask', before: '0.3 s', after: '0.15 s' },
             { label: 'Cursor glide, fast mode', before: '580–930 ms', after: '≈ 280 ms' },
           ]}
         />
 
         <SubHeading>On real models</SubHeading>
         <p>
-          Those before-and-after numbers come from a simulation, so here’s what was measured with real
+          Those before and after numbers come from a simulation, so here’s what was measured with real
           model calls. The router decides where a request goes. We ran{' '}
           <TextLink href={pr(14)}>23 requests</TextLink> against <C>gpt-6-luna</C>, against app lists
           with and without a weather app, a food app and a recorder. It got <C>19/23</C> on the first
@@ -315,7 +315,7 @@ function TibbyPage() {
 
       <Section id="real-phone" title="What a real phone does to a demo">
         <Lesson title="Room chatter cancelled everything.">
-          On the first real-phone run, every scrap of speech the mic caught started a new decision,
+          On the first real phone run, every scrap of speech the mic caught started a new decision,
           which cancelled the running task. Nothing got past “press home,” and narration queued up
           to play minutes late. Now it’s one command per press, and a stale line is dropped instead of
           spoken late.
@@ -324,7 +324,7 @@ function TibbyPage() {
           One UI freezes JavaScript timers for apps in the background, so the mic cap and the idle
           sleep fired <C>19–47 s</C> late. Every timer{' '}
           <TextLink href={pr(11)}>now runs off a native 250 ms tick</TextLink>. On the S21 the
-          12-second mic cap now fires at <C>12.0–12.2 s</C>.
+          12 second mic cap now fires at <C>12.0–12.2 s</C>.
         </Lesson>
         <Lesson title="Tibby talked to itself.">
           The voice model’s automatic replies answered background noise, and its own echo (“Hey there!
@@ -362,16 +362,16 @@ function TibbyPage() {
             emails never do.
           </li>
           <li>
-            <TextLink href={pr(6)}>Unlocking a PIN-locked phone by voice</TextLink> needs your phrase
+            <TextLink href={pr(6)}>Unlocking a PIN locked phone by voice</TextLink> needs your phrase
             and your trusted earbuds. The PIN is encrypted with an Android Keystore key, the phrase is
             stored only as a salted hash, and Tibby tries once.
           </li>
-          <li>Saying “stop” cuts Tibby off mid-sentence, hides the cursor and cancels the task.</li>
+          <li>Saying “stop” cuts Tibby off midsentence, hides the cursor and cancels the task.</li>
         </ul>
       </Section>
 
       <Section id="next" title="What’s next">
-        <Lesson title="Real end-to-end numbers.">
+        <Lesson title="Real end to end numbers.">
           The ladder’s speedup above is simulated. The next benchmark is the full demo on the S21 with
           real models, including the time from the end of a request to Tibby’s first word, which
           hasn’t been measured on OpenAI Realtime yet.

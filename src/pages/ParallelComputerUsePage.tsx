@@ -114,7 +114,7 @@ function ParallelComputerUsePage() {
       <Prose>
         <p>
           Computer use is slow, but the computer isn't what's slow. Most of every step is the model
-          looking at a screenshot and deciding what to do. This is the write-up of phase 1: the
+          looking at a screenshot and deciding what to do. This is the write up of phase 1: the
           scheduler, the daemon and the tools agents call. All of it runs end to end, with 266
           tests, against simulated pages. Nothing drives my real Chrome yet. That needs two
           experiments on the machine first, which I cover at the end.
@@ -124,9 +124,9 @@ function ParallelComputerUsePage() {
       <H2 id="background">Background</H2>
       <Prose>
         <p>
-          A computer-use step goes: take a screenshot, have the model decide (3–8 s), click (well
+          A computer use step goes: take a screenshot, have the model decide (3–8 s), click (well
           under a second), wait for the page to settle. With one agent, the screen sits idle almost
-          the whole time. I wanted several agents working in my own signed-in browser and Mac apps
+          the whole time. I wanted several agents working in my own signed in browser and Mac apps
           at once. Sometimes that's the same job fanned out over many items, like opening four
           invoices and reading each total. Sometimes it's unrelated tasks side by side.
         </p>
@@ -152,7 +152,7 @@ function ParallelComputerUsePage() {
       <Prose>
         <p>
           The premise held up: the screen really is free most of the time. The interesting part was
-          everything the one-sentence version leaves out.
+          everything the one sentence version leaves out.
         </p>
       </Prose>
 
@@ -162,7 +162,7 @@ function ParallelComputerUsePage() {
         <p>
           <Strong>MCP servers aren't shared.</Strong> A stdio MCP server is one process per agent
           session, so four Claude Code sessions run four copies. There's still only one cursor and
-          one Chrome. Whatever owns the screen has to be a separate, long-lived daemon. The MCP
+          one Chrome. Whatever owns the screen has to be a separate, long lived daemon. The MCP
           server each session starts becomes a thin shim that forwards to it.
         </p>
         <p>
@@ -190,7 +190,7 @@ function ParallelComputerUsePage() {
           Each agent session starts its own small MCP shim. Every shim connects over a Unix socket
           to one daemon, and the first shim to run starts it. The daemon owns everything the
           machine has only one of: the cursor, the frontmost window, the Chrome connection. It
-          reaches Chrome through my own extension, via a native-messaging host, and reaches Mac
+          reaches Chrome through my own extension, via a native messaging host, and reaches Mac
           apps through a small Swift helper built on Accessibility and ScreenCaptureKit.
         </p>
       </Prose>
@@ -230,7 +230,7 @@ function ParallelComputerUsePage() {
         <p>
           Instead, only the daemon ever reserves the screen, for one click or one screenshot, with
           a hard deadline: 3 s for an act and 2 s for a screenshot. These reservations are called
-          leases. No tool takes or returns one, so an agent that dies mid-thought holds nothing.
+          leases. No tool takes or returns one, so an agent that dies midthought holds nothing.
           When an agent's answer arrives, its act call becomes a ticket in the scheduler. Tickets
           are granted in arrival order. A ticket arrives the moment its agent stops thinking, so
           arrival order is completion order, the idea I started with.
@@ -241,7 +241,7 @@ function ParallelComputerUsePage() {
         </p>
       </Prose>
 
-      <Figure caption="Two agents sharing one Chrome window's active-tab slot, from the worked example in the design doc. The slot is held for tenths of a second, not for the thinking.">
+      <Figure caption="Two agents sharing one Chrome window's active tab slot, from the worked example in the design doc. The slot is held for tenths of a second, not for the thinking.">
         <LeaseTimeline />
       </Figure>
 
@@ -264,13 +264,13 @@ function ParallelComputerUsePage() {
           ['8', '8.1x', '6.6x', '4.3x'],
           ['12', '12.1x', '7.5x', '4.3x'],
         ]}
-        caption="Simulated speedup over one agent (discrete-event, inference 3–8 s, settle 0.5–1.5 s). Holding the screen while the page settles flattens at 4.3x; releasing it nearly doubles the ceiling at 12 agents."
+        caption="Simulated speedup over one agent (discrete event, inference 3–8 s, settle 0.5–1.5 s). Holding the screen while the page settles flattens at 4.3x; releasing it nearly doubles the ceiling at 12 agents."
       />
 
       <H2 id="declaring-exclusivity">Declaring what has to be exclusive</H2>
       <Prose>
         <p>
-          To survive the background-tab question, the scheduler doesn't know what a tab or a window
+          To survive the background tab question, the scheduler doesn't know what a tab or a window
           is. It schedules sets of opaque keys:
         </p>
       </Prose>
@@ -306,9 +306,9 @@ function ParallelComputerUsePage() {
       <H2 id="staleness">Never click on a screen the model didn't see</H2>
       <Prose>
         <p>
-          Time-sharing adds a new failure. The model decided from a screenshot that's now five
+          Time sharing adds a new failure. The model decided from a screenshot that's now five
           seconds old, and in that time a toast may have slid over the button or the list may have
-          re-sorted. So every view has an id, and every act cites the view it was decided from, in{' '}
+          resorted. So every view has an id, and every act cites the view it was decided from, in{' '}
           <C>seen</C>. Then two checks run:
         </p>
         <ol className="list-decimal space-y-2 pl-5">
@@ -373,11 +373,11 @@ function ParallelComputerUsePage() {
             can't reach cookies, storage, the network or script evaluation.
           </li>
           <li>
-            Each surface is limited to the site it started on. Browser-internal pages are denied,
+            Each surface is limited to the site it started on. Browser internal pages are denied,
             and so are apps like System Settings, Keychain Access and password managers.
           </li>
           <li>
-            Every action goes into a journal with the agent's one-line note, the outcome, and the
+            Every action goes into a journal with the agent's one line note, the outcome, and the
             view ids before and after.
           </li>
         </ul>
@@ -445,8 +445,8 @@ function ParallelComputerUsePage() {
           </li>
           <li>
             <Strong>Parallel vs taking turns:</Strong> one scenario, run with fully parallel
-            surfaces and with take-turns surfaces, must give the agent identical results that differ
-            only in timing. That test is what keeps the Chrome question a one-function change.
+            surfaces and with take turns surfaces, must give the agent identical results that differ
+            only in timing. That test is what keeps the Chrome question a one function change.
           </li>
           <li>
             <Strong>End to end:</Strong> four MCP sessions over real sockets share one daemon.
@@ -474,12 +474,12 @@ function ParallelComputerUsePage() {
           <li>
             <Strong>S1, Chrome:</Strong> do synthetic clicks and screenshots work on a background
             tab, on the active tab of a covered window, or only in the frontmost window? The kit is
-            an extension, a native-messaging relay and a probe page that counts clicks, run 200
+            an extension, a native messaging relay and a probe page that counts clicks, run 200
             times per placement.
           </li>
           <li>
             <Strong>S2, Mac:</Strong> in Notes, Finder, Numbers, Mail and an Electron app, do
-            Accessibility presses, value setting, per-app key events and window capture work while
+            Accessibility presses, value setting, per app key events and window capture work while
             the app is in the background? The Swift helper runs the matrix and never sends a mouse
             event, so the cursor never moves.
           </li>
@@ -487,7 +487,7 @@ function ParallelComputerUsePage() {
         <p>
           Then comes phase 2: the real Chrome backend, with its placement picked from S1's report,
           and the Mac window backend, with routes picked from S2's. After that, the daemon backs off
-          when I touch the keyboard or mouse, and there's a pause and a menu-bar status item.
+          when I touch the keyboard or mouse, and there's a pause and a menu bar status item.
         </p>
       </Prose>
 
