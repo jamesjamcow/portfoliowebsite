@@ -57,17 +57,20 @@ function App() {
 
         <section className="mx-auto mt-10 max-w-[36rem] space-y-5 text-base leading-7">
           <p>
-            My work at Hack Canada has made me value persistent agents like Grokbot and Dot, so
-            I've been building more of them and testing what they can do.
+            My experience at Hack Canada made me value more persistent agents like Grokbot and Dot,
+            so I've been building a lot more in that direction and really seeing what we're able to
+            do with newer models in terms of the overall work that I like doing.
           </p>
           <p>
-            In terms of the work I like to do, I've always been drawn to software-focused products,
-            while understanding the marketing, sales, finance, and logistics side at a high level.
+            I think I've been really interested in software-focused products that require or utilize
+            an understanding of marketing, sales, and finance alongside technical decisions. My
+            overarching belief in the things I build is that I have to first develop or use that
+            product, or be in that sector for a very long time, in order to develop almost like an
+            instinct or a taste for how that product functions.
           </p>
           <p>
-            My side passion has always been robotics, which you can see in the projects below. I
-            believe that to build a great product, you have to be a great user in that space
-            yourself. That's how you develop the instinct and taste that others won't have.
+            P.S. My past passion has been robotics lately. As you can see in the products below, I
+            find building something physical also super exciting as well.
           </p>
         </section>
       </div>
