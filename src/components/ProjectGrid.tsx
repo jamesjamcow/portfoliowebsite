@@ -1,17 +1,33 @@
+import Link from './Link'
+import type { Route } from '../router'
+
 type Project = {
   title: string
   year: string
   description: string
+  /** An external link; '#' while it's a placeholder. Ignored when `to` is set. */
   href: string
+  /** A write-up page on this site. */
+  to?: Route
 }
 
 // Links (href) and screenshots are placeholders until they're ready.
 const PROJECTS: Project[] = [
   { title: 'Tibby', year: '2027', description: 'Computer use but on phones', href: '#' },
+  {
+    title: 'Parallel Computer Use',
+    year: '2026',
+    description: 'Several AI agents sharing one Mac at the same time',
+    href: '#',
+    to: '/parallel-computer-use',
+  },
   { title: 'HNA', year: '2026', description: 'The most comprehensive list of hackathons across North America', href: '#' },
   { title: 'Hack Canada', year: '2026', description: "Canada's fastest-growing hackathon", href: '#' },
   { title: 'Polaroid machine', year: '2026', description: 'A very fast pen plotter', href: '#' },
 ]
+
+const TITLE_LINK_CLASS =
+  'underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-neutral-500'
 
 // 'compact' sits in the landing page's text column; 'large' is the wide projects page grid.
 const SIZE_CLASSES = {
@@ -41,12 +57,15 @@ function ProjectGrid({ size = 'compact' }: { size?: keyof typeof SIZE_CLASSES })
           {/* Placeholder image: light brown with a black-to-white glow at the top (see index.css). */}
           <div aria-hidden className="project-placeholder aspect-video rounded-lg" />
           <p className={`text-neutral-900 transition-[font-size,line-height,margin] ${SIZE_TRANSITION} ${classes.title}`}>
-            <a
-              href={project.href}
-              className="underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-neutral-500"
-            >
-              {project.title}
-            </a>{' '}
+            {project.to ? (
+              <Link to={project.to} className={TITLE_LINK_CLASS}>
+                {project.title}
+              </Link>
+            ) : (
+              <a href={project.href} className={TITLE_LINK_CLASS}>
+                {project.title}
+              </a>
+            )}{' '}
             — {project.year}
           </p>
           <p

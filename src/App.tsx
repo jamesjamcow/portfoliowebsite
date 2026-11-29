@@ -1,5 +1,6 @@
 import CommunityPage from './pages/CommunityPage'
 import HomePage from './pages/HomePage'
+import ParallelComputerUsePage from './pages/ParallelComputerUsePage'
 import ProjectsPage from './pages/ProjectsPage'
 import Link from './components/Link'
 import { useRoute, type Route } from './router'
@@ -49,6 +50,8 @@ function App() {
           <CommunityPage />
         ) : route === '/projects' ? (
           <ProjectsPage />
+        ) : route === '/parallel-computer-use' ? (
+          <ParallelComputerUsePage />
         ) : (
           <HomePage />
         )}

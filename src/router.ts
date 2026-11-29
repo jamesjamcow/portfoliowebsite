@@ -2,12 +2,12 @@ import { useSyncExternalStore } from 'react'
 
 /**
  * A tiny history-based router for the site's handful of pages, so there's no router
- * dependency. Routes are written without the deploy base ('/', '/community', '/projects'); the base
+ * dependency. Routes are written without the deploy base ('/', '/community', '/projects', ...); the base
  * ('/portfoliowebsite' on GitHub Pages, '' at a domain root) is added and stripped here.
  */
-export type Route = '/' | '/community' | '/projects'
+export type Route = '/' | '/community' | '/projects' | '/parallel-computer-use'
 
-const ROUTES: Route[] = ['/', '/community', '/projects']
+const ROUTES: Route[] = ['/', '/community', '/projects', '/parallel-computer-use']
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 function readRoute(): Route {
