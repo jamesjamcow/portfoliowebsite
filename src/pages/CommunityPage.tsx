@@ -12,13 +12,11 @@ function CommunityPage() {
 
   return (
     <>
-      {/* Placeholder copy until the real write-up is ready. */}
       <section className="mt-11 text-base leading-7">
         <p>
-          Most of what I've learned came from the people around me. Running Hack Canada meant
-          spending a year with organizers, sponsors and hundreds of hackers, and it changed how I
-          think about building things: the best projects I've seen started as a conversation between
-          people who cared about the same problem.
+          I've met some of my best friends at events. I think putting some of the coolest people I
+          know in the same room is the best way to get an interesting conversation going. I've loved
+          hosting events, and I always will.
         </p>
       </section>
 

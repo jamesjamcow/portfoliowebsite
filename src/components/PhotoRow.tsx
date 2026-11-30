@@ -172,9 +172,9 @@ function EdgeBlur() {
  * column. The page root clips the horizontal overflow (`overflow-x-clip` in App), since
  * 100vw includes the vertical scrollbar.
  *
- * Only a "port" is shown (`.photo-port` in index.css): nothing left of the column, sharp
- * photos up to 1.15 photo widths from the column's left edge, then a blur and fade out to
- * the right edge of the window. The outer `@container` is the column, so `cqw` units in the
+ * Only a "port" is shown (`.photo-port` in index.css): nothing left of the column, the
+ * active photo sharp, then from the next photo's left edge a blur and fade out to the right
+ * edge of the window. The outer `@container` is the column, so `cqw` units in the
  * CSS measure photo widths. The port wrapper uses the same full-bleed margin/padding pair as
  * the scroller, so the scroller's percentages still resolve against the column. Its
  * vertical padding leaves room for the scroller's focus outline, which the mask would
