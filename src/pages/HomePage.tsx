@@ -42,16 +42,11 @@ function HomePage() {
 
       <section className="mt-14 space-y-5 text-base leading-7">
         <p>
-          Hack Canada got me on persistent agents like Grokbot and Dot, so I've been building in that
-          direction, testing how much of the work I enjoy (and very not enjoy) the newer models can
-          take on.
-        </p>
-        <p>
           I'm drawn to software where product technical decisions require a high level understanding
           of marketing, sales, and finance. I also believe taste is earned: I need to use a product,
           or spend time in its sector, before I have an instinct for how it should work.
         </p>
-        <p>P.S. Lately that's meant robotics too.</p>
+        <p>Here are my favourite projects I've worked on so far.</p>
       </section>
 
       <section aria-label="Projects" className="mt-10">

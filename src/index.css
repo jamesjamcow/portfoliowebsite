@@ -74,8 +74,9 @@ body {
  * photo wide; PhotoRow makes the column the container):
  *   - left of the column (the active photo's left edge): hidden, so the row only overflows
  *     to the right
- *   - up to 1.15 photos from that edge: sharp
- *   - from there to the window edge: blurs progressively (the EdgeBlur layers in PhotoRow)
+ *   - the active photo itself: sharp
+ *   - from the next photo's left edge (one photo plus the row's 0.75rem gap) to the window
+ *     edge: blurs progressively (the EdgeBlur layers in PhotoRow)
  *     and fades out to the page, reaching fully transparent at the window edge.
  *
  * The mask also makes this element the backdrop root, so the blur layers only blur the
@@ -83,7 +84,7 @@ body {
  */
 .photo-port {
   --port-left: calc(50% - 50cqw);
-  --port-right: calc(50% + 65cqw);
+  --port-right: calc(50% + 50cqw + 0.75rem);
   --port-fade: linear-gradient(
     to right,
     transparent var(--port-left),

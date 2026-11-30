@@ -1,8 +1,4 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
-import hackCanada800Avif from '../assets/photos/hack-canada-800.avif'
-import hackCanada800Webp from '../assets/photos/hack-canada-800.webp'
-import hackCanada1400Avif from '../assets/photos/hack-canada-1400.avif'
-import hackCanada1400Webp from '../assets/photos/hack-canada-1400.webp'
 import hackaiStan800Avif from '../assets/photos/hackai-stan-800.avif'
 import hackaiStan800Webp from '../assets/photos/hackai-stan-800.webp'
 import hackaiStan1400Avif from '../assets/photos/hackai-stan-1400.avif'
@@ -27,23 +23,9 @@ type Community = {
   links: { label: string; href: string; external?: boolean }[]
 }
 
-// Events I've hosted. Hack Canada leads; the rest are newest first. None has a writeup yet, so
+// Events I've hosted, newest first. None has a writeup yet, so
 // each links to its event page.
 const COMMUNITIES: Community[] = [
-  {
-    name: 'Hack Canada',
-    role: 'Founder',
-    year: '2026',
-    description:
-      "One of Canada's largest hackathons. I founded it and ran it end to end: sponsors, venue, judging and a few hundred hackers.",
-    tone: 'rgb(168 97 63)',
-    photo: {
-      avif: [hackCanada800Avif, hackCanada1400Avif],
-      webp: [hackCanada800Webp, hackCanada1400Webp],
-      alt: 'The Hack Canada team posing together',
-    },
-    links: [{ label: 'hackcanada.org ↗', href: 'https://hackcanada.org', external: true }],
-  },
   {
     name: 'z fellows x waterloo',
     role: 'Cohost',
