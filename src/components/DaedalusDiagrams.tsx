@@ -111,7 +111,7 @@ export function JourneyDiagram() {
   return (
     <div
       role="group"
-      aria-label="A hacker's path. Before the event: account, application, decision, then an RSVP for accepted hackers, then a QR code. On the weekend: check in at the door, then meals and snacks, which need that check in. Challenges, profile visits and the shop are optional and don't need it."
+      aria-label="A hacker's path. Before the event: account, application, decision, then an RSVP for accepted hackers, then a QR code. On the weekend: the door check in comes first for meals, snacks and the two extra scans. Challenges, profile visits and the shop are optional and don't need it."
       className="space-y-3"
     >
       <Lane label="Before the event">
@@ -129,19 +129,19 @@ export function JourneyDiagram() {
       <Lane label="Event weekend">
         <div className="grid gap-4 md:grid-cols-[2fr_3fr] md:gap-5">
           <div>
-            <p className="mb-1.5 text-xs text-neutral-500">required, in this order:</p>
+            <p className="mb-1.5 text-xs text-neutral-500">door check in comes first:</p>
             <ol className="grid gap-1.5 sm:grid-cols-[1fr_auto_1fr] sm:gap-1">
               <li>
                 <StepCard step={{ title: 'Check in', detail: 'the first scan at the door', key: true }} />
               </li>
               <Arrow li />
               <li>
-                <StepCard step={{ title: 'Meals and snacks', detail: '11 scan events; refused without a check in' }} />
+                <StepCard step={{ title: 'Meals, snacks and extras', detail: '13 scan types; refused without a check in' }} />
               </li>
             </ol>
           </div>
           <div>
-            <p className="mb-1.5 text-xs text-neutral-500">optional, any time, no check in needed:</p>
+            <p className="mb-1.5 text-xs text-neutral-500">optional, no door check in needed:</p>
             <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
               {POINTS.map((step) => (
                 <li key={step.title}>

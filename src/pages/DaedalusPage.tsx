@@ -156,7 +156,7 @@ function DaedalusPage() {
         </Fig>
         <p>
           Sohel Shekh, our VP of Backend, built and ran Daedalus. He opened 74 of its 88 pull requests and merged
-          nearly every deploy. Everything went through a <C>staging</C> branch first, which is why 40 of those PRs
+          nearly every deploy. Most changes went through a <C>staging</C> branch first, which is why 40 of those PRs
           are titled “Staging” and have no description.
         </p>
         <p>
@@ -181,7 +181,7 @@ function DaedalusPage() {
         </p>
         <Fig
           wide
-          caption="Solid boxes are the path everyone takes. Dashed ones are optional ways to earn and spend points. Only meals and snacks need the door check in: the scanner refuses a meal for someone who hasn’t checked in."
+          caption="Solid boxes are the main path. Dashed ones are optional ways to earn and spend points. Meals, snacks and the two extra scans need the door check in first: the scanner refuses a meal for someone who hasn’t checked in. Challenges, profiles and the shop don’t."
         >
           <JourneyDiagram />
         </Fig>
