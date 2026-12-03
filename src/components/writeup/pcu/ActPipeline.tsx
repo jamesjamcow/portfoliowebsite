@@ -10,7 +10,7 @@ import { Choice, Panel } from '../Prose'
 const STEPS: { title: string; detail: string }[] = [
   { title: '`seen` is the latest view', detail: 'A string comparison. No screen access yet.' },
   { title: 'Plan against that view', detail: 'Resolve the ref (e4 for Details, e9 for Send) to the element the model saw.' },
-  { title: 'Policy check', detail: 'Commit words, allowed origins, denied apps.' },
+  { title: 'Policy check', detail: 'Commit words, allowed sites, blocked addresses.' },
   { title: 'Wait for the screen', detail: 'Only the keys this surface needs; up to 30\u00a0s in line. Once granted, getting ready, checking and clicking share 3\u00a0s.' },
   { title: 'Verify, live', detail: 'Same element, same role and name, nothing on top of its centre.' },
   { title: 'Send the input', detail: 'At most once. Never retried.' },

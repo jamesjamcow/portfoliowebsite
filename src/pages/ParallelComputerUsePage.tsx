@@ -177,7 +177,7 @@ function ParallelComputerUsePage() {
           { value: '4', label: 'tools an agent sees' },
           { value: '3.7x', label: 'four agents vs one, simulated' },
           { value: '0.9 s', label: 'of a ~7 s step needs the screen' },
-          { value: '266', label: 'tests, on a virtual clock' },
+          { value: '266', label: 'tests, about 2 s to run' },
         ]}
       />
 
@@ -585,8 +585,8 @@ function ParallelComputerUsePage() {
       <Prose>
         <p>
           With nothing real attached yet, the tests carry phase 1. All time goes through an injected clock, and
-          the tests use a virtual one they can fast forward. So the 266 tests across 23 files finish in about
-          2 s and never flake on timing.
+          the scheduler and step tests use a virtual one they can fast forward, so timing can’t make them flaky.
+          The 266 tests across 23 files finish in about 2 s.
         </p>
       </Prose>
       <ul className="mt-6 grid gap-3 sm:grid-cols-2">
