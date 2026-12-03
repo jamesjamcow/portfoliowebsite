@@ -150,8 +150,8 @@ const STEPS: Step[] = [
     body: (
       <>
         After each step, plain code compares the screen with the check from the plan: which app is in
-        front, whether a label is showing, what a field holds. Code only trusts checks it can prove
-        itself. When a check is weak (say it only shows that Gmail is open, or the planner model
+        front, whether a label is showing, what a field holds. Code decides on its own only when its
+        check really proves the step. When a check is weak (say it only shows that Gmail is open, or the planner model
         wrote it, as for this reply), a quick model check looks at the screen instead. A model just
         saying “done” isn’t evidence.
       </>
@@ -202,6 +202,8 @@ const CLOUD: { id: Part; name: string; under: Part }[] = [
   { id: 'realtime', name: 'OpenAI Realtime', under: 'mouth' },
   { id: 'responses', name: 'OpenAI Responses', under: 'mind' },
 ]
+
+const PARTS_AND_CLOUD: { id: Part; name: string }[] = [...PARTS, ...CLOUD]
 
 const activeBox = 'border-[rgb(154_79_28/0.55)] bg-[rgb(196_162_122/0.28)] text-neutral-900'
 const idleBox = 'border-neutral-900/10 bg-white/70 text-neutral-500'
@@ -269,6 +271,12 @@ export function RequestWalkthrough() {
 
       <div className="mt-5">
         <PartsMap active={step.active} />
+        <p className="sr-only">
+          Parts used in this step: {PARTS_AND_CLOUD.filter((part) => step.active.includes(part.id))
+            .map((part) => part.name)
+            .join(', ')}
+          .
+        </p>
       </div>
 
       {/* The controls sit above the step, so they stay put while its height changes. */}
@@ -357,7 +365,7 @@ const STATIONS: { id: Station; name: string; what: string; cost: string }[] = [
     id: 'recipe',
     name: 'Saved recipe',
     what: 'A step that worked before, saved with how to find each control again and replayed in code, each action checked.',
-    cost: 'no model call',
+    cost: 'no executor call',
   },
   {
     id: 'executor',
@@ -433,7 +441,7 @@ export function LadderExplorer() {
   const working = STATIONS.filter((station) => example.path[station.id] === 'handled')
 
   return (
-    <Panel caption="Simulated: the real Mind on a pretend phone that moves at real phone speed, with assumed model latencies (router 0.7 s, executor 0.9 s). Totals include 0.8 s for each spoken yes before a send or a call. “First action” is when the Mind sent it, before the cursor glides. Model calls are the Mind’s. None of these needed the last rung; the real weather run at the top of this page used it once.">
+    <Panel caption="Simulated: the real Mind on a pretend phone that moves at real phone speed, with assumed model latencies (router 0.7 s, executor 0.9 s). Totals include 0.8 s for each spoken yes before a send or a call. “First action” is when the Mind sent it, before the cursor glides. Model calls are the Mind’s, recorded before the planner’s own checks started getting a model check, so a replayed recipe could now add one. None of these needed the last rung; the real weather run at the top of this page used it once.">
       <p className="text-sm font-medium text-neutral-900">Try a request</p>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Example requests">
         {EXAMPLES.map((entry, entryIndex) => (

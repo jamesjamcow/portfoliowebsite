@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { C } from './Writeup'
 
 /**
@@ -48,7 +48,8 @@ function Mark({
     setBelow((anchor ?? mark).getBoundingClientRect().top < TIP_ROOM)
   }
 
-  useEffect(() => {
+  // A layout effect, so the listeners are in place before the page can paint or scroll.
+  useLayoutEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setDismissed(true)
