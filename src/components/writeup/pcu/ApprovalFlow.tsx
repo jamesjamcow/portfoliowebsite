@@ -16,7 +16,7 @@ const STEPS: { who: string; what: string }[] = [
 
 const ENDINGS = [
   'I dismiss it, or it times out: rejected, nothing clicked.',
-  'The screen changed, or 10 minutes passed: the approval goes stale, nothing clicked.',
+  'The target no longer passes the live check, something else was sent to that surface, or 10 minutes passed: the approval goes stale, nothing clicked.',
 ]
 
 // src/daemon/policy.ts, DEFAULT_POLICY.commitVocabulary

@@ -14,7 +14,7 @@ const STEPS: { title: string; detail: string }[] = [
   { title: 'Wait for the screen', detail: 'Only the keys this surface needs; up to 30\u00a0s in line. Once granted, getting ready, checking and clicking share 3\u00a0s.' },
   { title: 'Verify, live', detail: 'Same element, same role and name, nothing on top of its centre.' },
   { title: 'Send the input', detail: 'At most once. Never retried.' },
-  { title: 'Settle, then look', detail: 'The page settles without holding the screen, then a fresh view.' },
+  { title: 'Settle, then look', detail: 'The lease relaxes: it keeps the screen only until someone else needs it. Then a fresh view.' },
 ]
 
 /** Index of 'Send the input': a call that stops before it sent nothing. */

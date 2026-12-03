@@ -127,7 +127,11 @@ function LeaseTimeline() {
 
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-neutral-600">
         <span className="flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-4 rounded-[2px] bg-neutral-900" /> firm: exclusive, has a deadline
+          <span
+            className="inline-block h-2.5 w-4 rounded-[2px]"
+            style={{ background: `linear-gradient(90deg, ${COLOR[1]} 50%, ${COLOR[3]} 50%)` }}
+          />{' '}
+          firm (colour is the holder): exclusive, has a deadline
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-4 rounded-[2px]" style={relaxedFill(COLOR[1])} /> relaxed: kept

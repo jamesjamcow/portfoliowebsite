@@ -105,6 +105,7 @@ function ThreadQueue() {
       </ol>
 
       <p className="mt-3 border-t border-neutral-900/10 pt-3 text-sm leading-6 text-neutral-600" aria-live="polite">
+        <span className="sr-only">Order: {queue.map((t) => t.thread).join(', ')}. </span>
         {queue.every((t) => now - t.arrivedAt < AGING_S)
           ? 'Nobody has waited 5 s yet, so the newest thread goes first.'
           : queue.every((t) => now - t.arrivedAt >= AGING_S)

@@ -465,8 +465,9 @@ function ParallelComputerUsePage() {
 
       <Prose>
         <p>
-          The check is enforced by the types, not by good intentions. A backend can only send input with a{' '}
-          <C>VerifiedTarget</C>, and only <C>verify</C> can make one, tied to the lease it was checked under.
+          The check is built into the types and checked again at run time. A backend’s <C>deliver</C> only
+          accepts a <C>VerifiedTarget</C>, which only <C>verify</C> is meant to make, and right before sending the
+          daemon confirms the target came from this exact plan and the lease it holds right now.
           Input is sent at most once and never retried. When the daemon can’t tell whether a click landed, it says
           so (<C>delivered: "unknown"</C>) and the agent has to look again before acting.
         </p>
@@ -475,7 +476,7 @@ function ParallelComputerUsePage() {
           model didn’t see.
         </p>
       </Prose>
-      <ShowCode summary="The type that makes verify before input unskippable" file="src/core/contracts.ts">
+      <ShowCode summary="The types behind verify before input" file="src/core/contracts.ts">
         {VERIFIED}
       </ShowCode>
 
@@ -653,7 +654,7 @@ function ParallelComputerUsePage() {
           ],
           [
             'Turn rules into types.',
-            '“Verify before input” is a type that can’t be built any other way, not a comment. The repo’s invariants are written so that weakening one counts as a design change, not a fix.',
+            '“Verify before input” is a type that sending input demands, backed by a run time check, not a comment. The repo’s invariants are written so that weakening one counts as a design change, not a fix.',
           ],
           [
             'Simulate before building.',
