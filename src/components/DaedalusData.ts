@@ -26,7 +26,7 @@ export const PHASES = [
 // phase above. `changed` marks the ones flipped for "During event" while the event was running.
 // The other settings, such as qrCodeDisplay and qrCodeCheckIns, are defined but never read.
 export const FEATURES: { label: string; on: boolean[]; changed?: string }[] = [
-  { label: 'Make an account', on: [false, true, true, true, false], changed: 'Fri 4:49 pm' },
+  { label: 'Public sign ups', on: [false, true, true, true, false], changed: 'Fri 4:49 pm' },
   { label: 'Sign in with Google or GitHub', on: [false, true, true, true, true] },
   { label: 'Save and submit an application', on: [false, true, false, false, false] },
   { label: 'RSVP', on: [false, true, true, true, false], changed: 'Fri 5:23 pm' },

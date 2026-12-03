@@ -31,7 +31,7 @@ export function PhaseExplorer() {
             className={`${BUTTON} flex flex-col items-center px-1 py-2 leading-tight ${i === index ? BUTTON_ON : BUTTON_IDLE}`}
           >
             <span className="text-[12px] font-medium sm:text-[13px]">{p.short}</span>
-            <span className={`mt-0.5 text-[10px] tabular-nums sm:text-[11px] ${i === index ? 'text-white/75' : 'text-neutral-500'}`}>
+            <span className={`mt-0.5 hidden text-[11px] tabular-nums sm:block ${i === index ? 'text-white/75' : 'text-neutral-500'}`}>
               {p.when}
             </span>
           </button>
@@ -40,6 +40,7 @@ export function PhaseExplorer() {
 
       <p className="mt-4 text-sm text-neutral-600" aria-live="polite">
         <span className="font-medium text-neutral-900">{phase.name}</span>{' '}
+        <span className="tabular-nums">{phase.when}</span>{' '}
         <code className="font-mono text-[12px] text-neutral-500">{phase.id}</code>
       </p>
       <ul className="mt-2 divide-y divide-neutral-900/[0.07]">
@@ -200,35 +201,37 @@ export function LockRace() {
         ))}
       </div>
 
-      <div className="mt-4 grid grid-cols-[1.5rem_1fr_1fr] gap-x-2 gap-y-1.5 text-[13px] leading-5" aria-live="polite">
-        <span />
-        <span className="text-[11px] font-medium tracking-wider text-neutral-500 uppercase">Volunteer A</span>
-        <span className="text-[11px] font-medium tracking-wider text-neutral-500 uppercase">Volunteer B</span>
-        {beats.map((beat, i) => (
-          <div key={`${mode}${i}`} className="contents">
-            <span className="pt-2 text-xs text-neutral-500 tabular-nums">{i + 1}</span>
-            {(['a', 'b'] as const).map((who) => {
-              const text = beat[who]
-              const waiting = beat.wait === who && !text
-              return (
-                <span
-                  key={who}
-                  className={`rounded-md px-2.5 py-2 ${text ? 'border border-neutral-900/10 bg-white text-neutral-800' : waiting ? 'border border-dashed border-neutral-900/25 text-neutral-500' : ''}`}
-                >
-                  {text ?? (waiting ? 'waiting…' : '')}
-                </span>
-              )
-            })}
-          </div>
-        ))}
-      </div>
+      <div aria-live="polite">
+        <div className="mt-4 grid grid-cols-[1.5rem_1fr_1fr] gap-x-2 gap-y-1.5 text-[13px] leading-5">
+          <span />
+          <span className="text-[11px] font-medium tracking-wider text-neutral-500 uppercase">Volunteer A</span>
+          <span className="text-[11px] font-medium tracking-wider text-neutral-500 uppercase">Volunteer B</span>
+          {beats.map((beat, i) => (
+            <div key={`${mode}${i}`} className="contents">
+              <span className="pt-2 text-xs text-neutral-500 tabular-nums">{i + 1}</span>
+              {(['a', 'b'] as const).map((who) => {
+                const text = beat[who]
+                const waiting = beat.wait === who && !text
+                return (
+                  <span
+                    key={who}
+                    className={`rounded-md px-2.5 py-2 ${text ? 'border border-neutral-900/10 bg-white text-neutral-800' : waiting ? 'border border-dashed border-neutral-900/25 text-neutral-500' : ''}`}
+                  >
+                    {text ?? (waiting ? 'waiting…' : '')}
+                  </span>
+                )
+              })}
+            </div>
+          ))}
+        </div>
 
-      <p
-        className="mt-4 rounded-md px-3 py-2 text-sm leading-6"
-        style={{ background: good ? 'rgb(196 162 122 / 0.2)' : 'rgb(0 0 0 / 0.05)', color: good ? 'rgb(64 48 32)' : 'rgb(64 64 64)' }}
-      >
-        {result}
-      </p>
+        <p
+          className="mt-4 rounded-md px-3 py-2 text-sm leading-6"
+          style={{ background: good ? 'rgb(196 162 122 / 0.2)' : 'rgb(0 0 0 / 0.05)', color: good ? 'rgb(64 48 32)' : 'rgb(64 64 64)' }}
+        >
+          {result}
+        </p>
+      </div>
     </div>
   )
 }
@@ -312,7 +315,7 @@ export function PointsSandbox() {
 
       <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
         <button type="button" onClick={challenge} className={`${BUTTON} ${BUTTON_IDLE}`}>
-          Finish a challenge
+          Finish another challenge
         </button>
         <button type="button" onClick={visit} className={`${BUTTON} ${BUTTON_IDLE}`}>
           Visit a new profile
@@ -331,7 +334,7 @@ export function PointsSandbox() {
       <div className="mt-3 border-t border-neutral-900/10 pt-3">
         <div className="flex items-baseline justify-between text-[11px] font-medium tracking-wider text-neutral-500 uppercase">
           <span>Ledger, newest first</span>
-          <button type="button" onClick={reset} className="normal-case tracking-normal text-neutral-500 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-800">
+          <button type="button" onClick={reset} className="normal-case tracking-normal text-neutral-500 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900">
             reset
           </button>
         </div>

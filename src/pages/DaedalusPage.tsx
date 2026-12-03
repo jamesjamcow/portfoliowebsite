@@ -68,7 +68,8 @@ const LESSONS: { title: string; body: ReactNode }[] = [
       <>
         The challenge route relies on a lock and a unique rule. Check ins rely on a duplicate check written in
         JavaScript, and the shop and the points cap read the hacker’s balance without locking it. A unique rule on{' '}
-        <C>(userId, eventName)</C> and a lock on <C>userBalance</C> would close both gaps, so the portal wouldn’t
+        <C>(userId, eventName)</C> and making changes to each hacker’s balance take turns (including the first
+        one, before a balance row exists) would close both gaps, so the portal wouldn’t
         depend on volunteers never double scanning.
       </>
     ),
@@ -164,8 +165,8 @@ function DaedalusPage() {
           19 <Pr n={1} />, patched the React Server Components vulnerability (CVE-2025-66478) in December{' '}
           <Pr n={6} />, and built the first versions of challenges <Pr n={11} /> and the shop <Pr n={40} />.
           Rehatpreet Kaur added Google and GitHub sign in <Pr n={20} />.{' '}
-          <TextLink href="https://github.com/naman-sonawane">Naman Sonawane</TextLink> built most of the 2027
-          application and team screens and the new account emails <Pr n={65} /> <Pr n={67} />.
+          <TextLink href="https://github.com/naman-sonawane">Naman Sonawane</TextLink> polished the 2027
+          application flow and redesigned the team pages and account emails <Pr n={65} /> <Pr n={67} />.
         </p>
         <p>
           My job was the product: what each phase of the season showed, what the application asked, and what we
@@ -296,8 +297,8 @@ export function resolvePhase(input: {
 
       <Section id="weekend" title="Event weekend">
         <p>
-          Applications opened on February 5. The month after that was a run of small launches, each its own
-          deploy:
+          Applications opened on February 5. Over the next month, features reached the live site one merge at a
+          time:
         </p>
         <Fig>
           <LaunchMonth />
@@ -309,8 +310,9 @@ export function resolvePhase(input: {
           caption="The schedule (sample data). It moved from a static file into the database in January, and since March 2 anyone with the link can open it."
         />
         <p>
-          Hack Canada 2026 ran from Friday, March 6 at 4 pm to Sunday, March 8 at 4 pm. The biggest PR of event week
-          merged four hours before doors opened, and production kept changing through the weekend:
+          Hack Canada 2026 ran from Friday, March 6 at 4 pm to Sunday, March 8 at 4 pm. A PR adding the shop, points
+          history and profile rewards merged four hours before doors opened, and production kept changing
+          through the weekend:
         </p>
         <Fig
           wide
@@ -444,7 +446,7 @@ return await db.transaction(async (tx) => {
           The day after the setup PR merged, <Pr n={66} /> used that to delete columns we no longer collected. Fewer columns meant less
           personal data to protect.
         </p>
-        <Fig caption="Left, the old way. Right, the nine migration files on main today. Below, the personal data columns dropped in #66.">
+        <Fig caption="First the old way, then the nine migration files on main today, then the personal data columns dropped in #66.">
           <MigrationsDiagram />
         </Fig>
 

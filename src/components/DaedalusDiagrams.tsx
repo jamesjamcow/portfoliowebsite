@@ -221,41 +221,43 @@ export function ArchitectureDiagram() {
 /** Every phase at once, as a grid of dots (the table view of the phase explorer). */
 export function PhaseMatrix() {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[34rem] text-sm leading-6">
-        <thead className="text-xs text-neutral-500">
-          <tr className="border-b border-neutral-900/15">
-            <th scope="col" className="py-2 pr-2 text-left font-normal">
-              Feature
-            </th>
-            {PHASES.map((phase) => (
-              <th key={phase.id} scope="col" className="px-1 py-2 text-center font-normal">
-                {phase.name}
+    <div className="pb-2">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[34rem] text-sm leading-6">
+          <thead className="text-xs text-neutral-500">
+            <tr className="border-b border-neutral-900/15">
+              <th scope="col" className="py-2 pr-2 text-left font-normal">
+                Feature
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {FEATURES.map((row) => (
-            <tr key={row.label} className="border-b border-neutral-900/[0.07]">
-              <th scope="row" className="py-1.5 pr-2 text-left font-normal text-neutral-700">
-                {row.label}
-                {row.changed && <span className="text-neutral-500"> *</span>}
-              </th>
-              {row.on.map((on, i) => (
-                <td key={i} className="text-center">
-                  <span
-                    role="img"
-                    aria-label={on ? 'on' : 'off'}
-                    className="inline-block size-2.5 rounded-full"
-                    style={on ? { background: BROWN } : { boxShadow: 'inset 0 0 0 1px rgb(0 0 0 / 0.2)' }}
-                  />
-                </td>
+              {PHASES.map((phase) => (
+                <th key={phase.id} scope="col" className="px-1 py-2 text-center font-normal">
+                  {phase.name}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {FEATURES.map((row) => (
+              <tr key={row.label} className="border-b border-neutral-900/[0.07]">
+                <th scope="row" className="py-1.5 pr-2 text-left font-normal text-neutral-700">
+                  {row.label}
+                  {row.changed && <span className="text-neutral-500"> *</span>}
+                </th>
+                {row.on.map((on, i) => (
+                  <td key={i} className="text-center">
+                    <span
+                      role="img"
+                      aria-label={on ? 'on' : 'off'}
+                      className="inline-block size-2.5 rounded-full"
+                      style={on ? { background: BROWN } : { boxShadow: 'inset 0 0 0 1px rgb(0 0 0 / 0.2)' }}
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="mt-2 text-xs text-neutral-500">* turned on for the event phase while the event was running</p>
     </div>
   )
@@ -304,12 +306,12 @@ export function DaylightSaving() {
 
 /* Launch month and the weekend --------------------------------------------------------------- */
 
-// Commit times on the repo (Eastern).
+// When each feature reached main (squash merges, Eastern), not when it was committed on a branch.
 const LAUNCHES = [
   { date: 'Feb 5', what: 'Applications open', detail: 'the commit at 2:21 pm is titled “APPS ARE LIVE”' },
-  { date: 'Mar 1', what: 'Schedule live', detail: 'then three hotfixes in four minutes that night' },
-  { date: 'Mar 3', what: 'QR codes live', detail: 'with a button to email yourself a copy' },
-  { date: 'Mar 5', what: 'Profiles live', detail: 'skills and conversation starters' },
+  { date: 'Mar 1', what: 'Schedule live', detail: 'with a hotfix straight to main that night' },
+  { date: 'Mar 2', what: 'Schedule public', detail: 'anyone with the link can open it' },
+  { date: 'Mar 5', what: 'QR codes and profiles', detail: 'email yourself a copy; skills and conversation starters' },
 ]
 
 export function LaunchMonth() {
@@ -331,7 +333,7 @@ export function LaunchMonth() {
 // Every change lands before that, so wall clock and elapsed hours agree for the markers.
 type Change = { h: number; when: string; what: string; pr?: number; row?: number }
 const CHANGES: Change[] = [
-  { h: 0.27, when: 'Fri 12:16 pm', what: 'The shop, points history, profile visit rewards, and a scanner that asks what you’re scanning for. The biggest PR of event week.', pr: 57 },
+  { h: 0.27, when: 'Fri 12:16 pm', what: 'The shop, points history, profile visit rewards, and a scanner that asks what you’re scanning for.', pr: 57 },
   { h: 4.82, when: 'Fri 4:49 pm', what: 'Sign ups allowed during the event. The phase table had closed them when doors opened.', pr: 58 },
   { h: 5.38, when: 'Fri 5:23 pm', what: 'RSVP reopened during the event too.', pr: 59, row: 1 },
   { h: 11.87, when: 'Fri 11:52 pm', what: 'Every challenge now pays up to 5 points, and only while your balance is under 250. A Devpost card on the dashboard.', pr: 61, row: 1 },
@@ -417,7 +419,7 @@ const MIGRATIONS = [
 
 const DROPPED = ['pronouns', 'phone number', 'gender', 'race', 'major', 'graduation year']
 
-/** Before and after for schema changes, plus the columns the first migration was used to drop. */
+/** Before and after for schema changes, plus the personal data columns #66 dropped. */
 export function MigrationsDiagram() {
   return (
     <div className="grid gap-3 sm:grid-cols-2 sm:items-start">
