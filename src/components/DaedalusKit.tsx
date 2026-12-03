@@ -13,6 +13,7 @@ export function Pr({ n }: { n: number }) {
   return (
     <a
       href={prHref(n)}
+      aria-label={`Pull request ${n}`}
       target="_blank"
       rel="noreferrer"
       className="text-neutral-500 underline decoration-neutral-300 underline-offset-4 transition-colors hover:text-neutral-700"
@@ -91,9 +92,10 @@ export function Stats({ items }: { items: { value: string; label: string }[] }) 
   return (
     <dl className="my-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-neutral-900/10 bg-neutral-900/10 sm:grid-cols-4">
       {items.map(({ value, label }) => (
-        <div key={label} className="bg-[rgb(253_251_248)] px-4 py-4">
-          <dd className="font-serif text-2xl font-medium text-neutral-900 tabular-nums">{value}</dd>
+        // The term comes first in the DOM for screen readers; flex-col-reverse shows the number on top.
+        <div key={label} className="flex flex-col-reverse bg-[rgb(253_251_248)] px-4 py-4">
           <dt className="mt-1 text-xs leading-5 text-neutral-500">{label}</dt>
+          <dd className="font-serif text-2xl font-medium text-neutral-900 tabular-nums">{value}</dd>
         </div>
       ))}
     </dl>
@@ -107,7 +109,7 @@ export function MoreCode({ summary, children }: { summary: string; children: Rea
       <summary className="flex cursor-pointer items-center gap-2 px-4 py-3 text-sm text-neutral-600 transition-colors select-none hover:text-neutral-900">
         <span
           aria-hidden
-          className="inline-block text-neutral-400 transition-transform group-open:rotate-90 motion-reduce:transition-none"
+          className="inline-block text-neutral-500 transition-transform group-open:rotate-90 motion-reduce:transition-none"
         >
           ›
         </span>

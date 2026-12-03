@@ -31,44 +31,43 @@ export function PhaseExplorer() {
             className={`${BUTTON} flex flex-col items-center px-1 py-2 leading-tight ${i === index ? BUTTON_ON : BUTTON_IDLE}`}
           >
             <span className="text-[12px] font-medium sm:text-[13px]">{p.short}</span>
-            <span className={`mt-0.5 text-[10px] tabular-nums sm:text-[11px] ${i === index ? 'text-white/70' : 'text-neutral-400'}`}>
+            <span className={`mt-0.5 text-[10px] tabular-nums sm:text-[11px] ${i === index ? 'text-white/75' : 'text-neutral-500'}`}>
               {p.when}
             </span>
           </button>
         ))}
       </div>
 
-      <p className="mt-4 text-sm text-neutral-500">
+      <p className="mt-4 text-sm text-neutral-600" aria-live="polite">
         <span className="font-medium text-neutral-900">{phase.name}</span>{' '}
-        <code className="font-mono text-[12px] text-neutral-400">{phase.id}</code>
+        <code className="font-mono text-[12px] text-neutral-500">{phase.id}</code>
       </p>
-      <ul className="mt-2 divide-y divide-neutral-900/[0.07]" aria-live="polite">
+      <ul className="mt-2 divide-y divide-neutral-900/[0.07]">
         {FEATURES.map((feature) => {
           const on = feature.on[index]
           const before = index > 0 ? feature.on[index - 1] : on
           const flipped = on !== before
           return (
             <li key={feature.label} className="flex items-center justify-between gap-3 py-1.5 text-sm">
-              <span className={on ? 'text-neutral-800' : 'text-neutral-400'}>
+              <span className={on ? 'text-neutral-900' : 'text-neutral-500'}>
                 {feature.label}
                 {flipped && (
-                  <span className="ml-2 rounded-full px-1.5 py-px text-[10px] font-medium tracking-wide uppercase" style={{ background: 'rgb(196 162 122 / 0.3)', color: BROWN }}>
+                  <span className="ml-2 rounded-full px-1.5 py-px text-[10px] font-medium tracking-wide uppercase" style={{ background: 'rgb(196 162 122 / 0.3)', color: 'rgb(100 70 40)' }}>
                     {on ? 'now on' : 'now off'}
                   </span>
                 )}
                 {feature.changed && index === 3 && (
-                  <span className="block text-xs text-neutral-400">turned on mid event, {feature.changed}</span>
+                  <span className="block text-xs text-neutral-500">turned on mid event, {feature.changed}</span>
                 )}
               </span>
-              <span
-                className="relative inline-flex h-4 w-7 shrink-0 rounded-full transition-colors motion-reduce:transition-none"
-                style={{ background: on ? BROWN : 'rgb(0 0 0 / 0.12)' }}
-              >
+              {/* A static state label, not a control: a dot plus the word. */}
+              <span className={`flex w-10 shrink-0 items-center justify-end gap-1.5 text-xs ${on ? 'text-neutral-900' : 'text-neutral-500'}`}>
                 <span
-                  className="absolute top-0.5 size-3 rounded-full bg-white shadow transition-[left] motion-reduce:transition-none"
-                  style={{ left: on ? 14 : 2 }}
+                  aria-hidden
+                  className="inline-block size-2.5 rounded-full"
+                  style={on ? { background: BROWN } : { boxShadow: 'inset 0 0 0 1.5px rgb(0 0 0 / 0.35)' }}
                 />
-                <span className="sr-only">{on ? 'on' : 'off'}</span>
+                {on ? 'on' : 'off'}
               </span>
             </li>
           )
@@ -81,14 +80,15 @@ export function PhaseExplorer() {
 /* Who decides the phase ---------------------------------------------------------------------- */
 
 const SOURCES = [
-  { key: 'cookie', name: 'Preview cookie', where: 'a developer’s own browser; ignored on the live site', phase: 'during event' },
-  { key: 'env', name: 'Deploy setting', where: 'FORCE_HACKATHON_PHASE on Vercel', phase: 'pre event' },
-  { key: 'db', name: 'Database override', where: 'the phase column of the eventConfig row (2027)', phase: 'post event' },
+  { key: 'cookie', name: 'Preview cookie (2027)', where: 'a developer’s laptop only; ignored on the live site', phase: 'during event' },
+  { key: 'env', name: 'Deploy setting', where: 'a setting on the Vercel deploy', phase: 'pre event' },
+  { key: 'db', name: 'Database override (2027)', where: 'the phase column of the eventConfig row', phase: 'post event' },
 ] as const
 
 /**
- * The order resolvePhase() checks things in (config/phases.ts). Switch overrides on and off:
- * the highest one that's set wins, and the calendar dates only count when nothing else is set.
+ * The order resolvePhase() checks things in (config/phases.ts, since the 2027 rebuild). Switch
+ * overrides on and off: the highest valid one that's set wins, and the calendar dates only count
+ * when nothing else is set. In 2026 only the deploy setting could override the dates.
  */
 export function PhaseLadder() {
   const [set, setSet] = useState<Record<string, boolean>>({ cookie: false, env: false, db: true })
@@ -111,15 +111,15 @@ export function PhaseLadder() {
                   background: wins ? 'rgb(196 162 122 / 0.2)' : 'rgb(255 255 255 / 0.7)',
                 }}
               >
-                <span className="w-4 text-xs text-neutral-400 tabular-nums">{i + 1}</span>
+                <span className="w-4 text-xs text-neutral-500 tabular-nums">{i + 1}</span>
                 <span className="min-w-0 flex-1">
-                  <span className={`block text-sm font-medium ${ignored || !isSet ? 'text-neutral-400' : 'text-neutral-900'}`}>
+                  <span className={`block text-sm font-medium ${ignored || !isSet ? 'text-neutral-500' : 'text-neutral-900'}`}>
                     {source.name}
                     {isSet && <span className="font-normal text-neutral-500">: {source.phase}</span>}
                   </span>
-                  <span className="block text-xs leading-5 text-neutral-500 [overflow-wrap:anywhere]">{source.where}</span>
+                  <span className="block text-xs leading-5 text-neutral-500">{source.where}</span>
                 </span>
-                <span className="w-12 shrink-0 text-right text-[10px] font-medium tracking-wide uppercase sm:w-14 sm:text-[11px]" style={{ color: wins ? BROWN : 'rgb(163 163 163)' }}>
+                <span className="w-12 shrink-0 text-right text-[10px] font-medium tracking-wide uppercase sm:w-14 sm:text-[11px]" style={{ color: wins ? 'rgb(100 70 40)' : 'rgb(115 115 115)' }}>
                   {wins ? 'wins' : ignored ? 'ignored' : isSet ? '' : 'not set'}
                 </span>
                 {source.key === 'dates' ? (
@@ -206,14 +206,14 @@ export function LockRace() {
         <span className="text-[11px] font-medium tracking-wider text-neutral-500 uppercase">Volunteer B</span>
         {beats.map((beat, i) => (
           <div key={`${mode}${i}`} className="contents">
-            <span className="pt-2 text-xs text-neutral-400 tabular-nums">{i + 1}</span>
+            <span className="pt-2 text-xs text-neutral-500 tabular-nums">{i + 1}</span>
             {(['a', 'b'] as const).map((who) => {
               const text = beat[who]
               const waiting = beat.wait === who && !text
               return (
                 <span
                   key={who}
-                  className={`rounded-md px-2.5 py-2 ${text ? 'border border-neutral-900/10 bg-white text-neutral-800' : waiting ? 'border border-dashed border-neutral-900/25 text-neutral-400' : ''}`}
+                  className={`rounded-md px-2.5 py-2 ${text ? 'border border-neutral-900/10 bg-white text-neutral-800' : waiting ? 'border border-dashed border-neutral-900/25 text-neutral-500' : ''}`}
                 >
                   {text ?? (waiting ? 'waiting…' : '')}
                 </span>
@@ -239,7 +239,7 @@ const CAP = 250
 const PER_CHALLENGE = 5
 const VISITS_PER_POINT = 4
 const PRIZE = 50 // An example price for the sandbox, not a real shop item.
-const START = [{ id: 0, what: 'Earlier challenges (48 × 5)', points: 240 }]
+const START = [{ id: 0, what: 'Starting balance (made up)', points: 240 }]
 
 type Row = { id: number; what: string; points: number }
 
@@ -279,7 +279,7 @@ export function PointsSandbox() {
   const reset = () => {
     setRows(START)
     setVisits(0)
-    setMessage('Back to 240.')
+    setMessage('Back to the made up starting balance of 240.')
   }
 
   const scale = Math.max(300, balance + 20)
@@ -340,7 +340,7 @@ export function PointsSandbox() {
             </li>
           ))}
           {rows.length > shown.length && (
-            <li className="py-1 text-xs text-neutral-400">and {rows.length - shown.length} earlier {rows.length - shown.length === 1 ? 'row' : 'rows'}</li>
+            <li className="py-1 text-xs text-neutral-500">and {rows.length - shown.length} earlier {rows.length - shown.length === 1 ? 'row' : 'rows'}</li>
           )}
           <li className="flex justify-between pt-1.5 font-medium text-neutral-900">
             <span>Sum of every row</span>

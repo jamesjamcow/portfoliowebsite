@@ -21,17 +21,15 @@ export const PHASES = [
   { id: 'post-event', name: 'Post event', short: 'After', when: 'from Mar 8' },
 ] as const
 
-// Copied from config/phases.ts on main: 10 of its 18 switches, in plain words, one value per
+// From config/phases.ts on main: every on and off setting that code anywhere in the repo reads
+// (7 of the 18; saving and submitting share a row because their values match), one value per
 // phase above. `changed` marks the ones flipped for "During event" while the event was running.
+// The other settings, such as qrCodeDisplay and qrCodeCheckIns, are defined but never read.
 export const FEATURES: { label: string; on: boolean[]; changed?: string }[] = [
   { label: 'Make an account', on: [false, true, true, true, false], changed: 'Fri 4:49 pm' },
+  { label: 'Sign in with Google or GitHub', on: [false, true, true, true, true] },
   { label: 'Save and submit an application', on: [false, true, false, false, false] },
   { label: 'RSVP', on: [false, true, true, true, false], changed: 'Fri 5:23 pm' },
-  { label: 'See your application status', on: [true, true, true, true, false], changed: 'Fri 5:23 pm' },
-  { label: 'Edit your profile', on: [false, true, true, true, false] },
-  { label: 'Show your QR code', on: [false, false, true, true, false] },
-  { label: 'Hacker package', on: [false, false, true, true, false] },
-  { label: 'Volunteers scan QR codes', on: [false, false, false, true, false] },
-  { label: 'Countdown', on: [true, true, true, false, false] },
-  { label: 'Projects and wrap up', on: [false, false, false, false, true] },
+  { label: 'Countdown on the dashboard', on: [true, true, true, false, false] },
+  { label: 'Projects card on the dashboard', on: [false, false, false, false, true] },
 ]

@@ -55,7 +55,7 @@ export function CommitShare() {
 type Step = { title: string; detail: string; key?: boolean }
 
 const BEFORE: Step[] = [
-  { title: 'Account', detail: 'email and a code, or Google or GitHub' },
+  { title: 'Account', detail: 'email, password and a code, or Google or GitHub' },
   { title: 'Application', detail: 'Quick, Normal or Team; résumé to S3' },
   { title: 'Decision', detail: 'accepted, waitlisted or rejected' },
   { title: 'RSVP', detail: 'emergency contact, dietary needs' },
@@ -87,7 +87,7 @@ function StepCard({ step, dashed = false }: { step: Step; dashed?: boolean }) {
 /** Arrow between steps: points down on phones and right from `sm` up. */
 function Arrow() {
   return (
-    <span aria-hidden className="flex items-center justify-center text-neutral-400 sm:px-0.5">
+    <span aria-hidden className="flex items-center justify-center self-center text-neutral-500 sm:px-0.5">
       <span className="sm:hidden">↓</span>
       <span className="hidden sm:inline">→</span>
     </span>
@@ -108,7 +108,7 @@ export function JourneyDiagram() {
   return (
     <div
       role="group"
-      aria-label="A hacker's path. Before the event: account, application, decision, RSVP, then a QR code. On the weekend: check in first, then meals and snacks, challenges, profile visits and the shop in any order."
+      aria-label="A hacker's path. Before the event: account, application, decision, RSVP, then a QR code. On the weekend: check in at the door, which meals and snacks require; then meals and snacks, challenges, profile visits and the shop in any order."
       className="space-y-3"
     >
       <Lane label="Before the event">
@@ -125,10 +125,10 @@ export function JourneyDiagram() {
       </Lane>
       <Lane label="Event weekend">
         <div className="grid gap-3 sm:grid-cols-[11rem_1fr] sm:items-center">
-          <StepCard step={{ title: 'Check in', detail: 'first scan at the door; it unlocks every other scan', key: true }} />
+          <StepCard step={{ title: 'Check in', detail: 'first scan at the door; meals and snacks need it first', key: true }} />
           <div>
             <p className="mb-1.5 text-xs text-neutral-500">then, in any order:</p>
-            <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-1.5 md:grid-cols-4">
               {DURING.map((step) => (
                 <li key={step.title}>
                   <StepCard step={step} dashed={step.title !== 'Meals and snacks'} />
@@ -178,7 +178,7 @@ export function ArchitectureDiagram() {
     <div
       role="group"
       aria-label="Hackers' browsers and volunteers' phones talk to one Next.js app on Vercel. The app stores everything in Neon Postgres, puts résumés in S3 and sends email through SES."
-      className={`${PANEL} grid items-center gap-3 sm:grid-cols-[1fr_auto_1.2fr_auto_1fr]`}
+      className={`${PANEL} grid gap-3 sm:grid-cols-[1fr_auto_1.2fr_auto_1fr] sm:items-start`}
     >
       <Column label="People">
         <Box title="Hackers" lines={['any browser']} />
@@ -189,7 +189,7 @@ export function ArchitectureDiagram() {
         <Box
           strong
           title="Next.js on Vercel"
-          lines={['the pages people see', '42 route handlers (the API)', 'Auth.js for sign in']}
+          lines={['the pages people see', '42 API routes', 'Auth.js for sign in']}
         />
       </Column>
       <Arrow />
@@ -226,7 +226,7 @@ export function PhaseMatrix() {
             <tr key={row.label} className="border-b border-neutral-900/[0.07]">
               <th scope="row" className="py-1.5 pr-2 text-left font-normal text-neutral-700">
                 {row.label}
-                {row.changed && <span className="text-neutral-400"> *</span>}
+                {row.changed && <span className="text-neutral-500"> *</span>}
               </th>
               {row.on.map((on, i) => (
                 <td key={i} className="text-center">
@@ -318,7 +318,7 @@ const CHANGES: Change[] = [
   { h: 0.27, when: 'Fri 12:16 pm', what: 'The shop, points history, profile visit rewards, and a scanner that asks what you’re scanning for. The biggest PR of event week.', pr: 57 },
   { h: 4.82, when: 'Fri 4:49 pm', what: 'Sign ups allowed during the event. The phase table had closed them when doors opened.', pr: 58 },
   { h: 5.38, when: 'Fri 5:23 pm', what: 'RSVP and application status turned on during the event too.', pr: 59, row: 1 },
-  { h: 11.87, when: 'Fri 11:52 pm', what: 'Every challenge flattened to 5 points, paid only while your balance is under 250. A Devpost card on the dashboard.', pr: 61 },
+  { h: 11.87, when: 'Fri 11:52 pm', what: 'Every challenge now pays up to 5 points, and only while your balance is under 250. A Devpost card on the dashboard.', pr: 61, row: 1 },
   { h: 23.68, when: 'Sat 11:41 am', what: 'Points manager: organizers find a hacker and add or remove up to 500 points, with an optional reason.', pr: 62 },
   { h: 28.42, when: 'Sat 4:25 pm', what: 'Shop taken out of the navigation.' },
 ]
@@ -404,12 +404,12 @@ const DROPPED = ['pronouns', 'phone number', 'gender', 'race', 'major', 'graduat
 /** Before and after for schema changes, plus the columns the first migration was used to drop. */
 export function MigrationsDiagram() {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2 sm:items-start">
       <div className={PANEL}>
         <p className="text-[11px] font-medium tracking-wider text-neutral-500 uppercase">2026: drizzle-kit push</p>
         <div className="mt-3 flex items-center gap-2 text-sm text-neutral-700">
           <span className="rounded-md border border-neutral-900/15 bg-white px-2 py-1">schema in code</span>
-          <span aria-hidden className="text-neutral-400">→</span>
+          <span aria-hidden className="text-neutral-500">→</span>
           <span className="rounded-md border border-neutral-900/15 bg-white px-2 py-1">live database</span>
         </div>
         <p className="mt-3 text-sm leading-6 text-neutral-600">
@@ -465,12 +465,12 @@ const TRACKS = [
   },
 ]
 
-/** The three application tracks side by side: what each one asks for and its tradeoff. */
+/** The three application tracks side by side: what each one asks for, and its card's own pitch. */
 export function TrackCompare() {
   return (
     <ol className="grid gap-2 sm:grid-cols-3">
-      {TRACKS.map((track, i) => (
-        <li key={track.name} className={`${PANEL} flex flex-col`}>
+      {TRACKS.map((track) => (
+        <li key={track.name} className={PANEL}>
           <p className="font-serif text-base font-medium text-neutral-900">{track.name}</p>
           <ul className="mt-2 space-y-1 text-sm text-neutral-700">
             {track.asks.map((ask, j) => (
@@ -485,16 +485,6 @@ export function TrackCompare() {
             ))}
           </ul>
           <p className="mt-3 border-t border-neutral-900/10 pt-2 text-xs leading-5 text-neutral-500">“{track.pitch}”</p>
-          <div aria-hidden className="mt-auto flex gap-1 pt-3">
-            {[0, 1, 2].map((bar) => (
-              <span
-                key={bar}
-                className="h-1.5 flex-1 rounded-full"
-                style={{ background: bar <= i ? BROWN : 'rgb(0 0 0 / 0.08)' }}
-              />
-            ))}
-          </div>
-          <p className="mt-1 text-[11px] text-neutral-400">{['most competitive', 'better chance', 'best chance'][i]}</p>
         </li>
       ))}
     </ol>

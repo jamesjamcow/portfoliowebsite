@@ -54,7 +54,7 @@ const MY_PRS: { n: number; merged: boolean; title: string; what: string }[] = [
   { n: 76, merged: true, title: 'Rebrand and sign in layout', what: 'New badge logo and favicon everywhere, beach artwork, and sign in that fits the window.' },
   { n: 74, merged: true, title: 'Track picker', what: 'New beaver art per card; hovering scales one card instead of resizing its neighbours.' },
   { n: 77, merged: true, title: 'Track copy', what: 'Each card states its tradeoff up front.' },
-  { n: 81, merged: false, title: 'Application integrity', what: 'Revision numbers, row locks and 35 race tests. Closed without merging.' },
+  { n: 81, merged: false, title: 'Application integrity', what: 'Revision numbers, row locks and 35 tests. Closed without merging.' },
 ]
 
 const LESSONS: { title: string; body: ReactNode }[] = [
@@ -66,8 +66,8 @@ const LESSONS: { title: string; body: ReactNode }[] = [
     title: 'Put the rules in the database',
     body: (
       <>
-        The challenge route relies on a lock and a unique rule. Check ins rely on a check in JavaScript, and the
-        shop and the points cap read the hacker’s balance without locking it. A unique rule on{' '}
+        The challenge route relies on a lock and a unique rule. Check ins rely on a duplicate check written in
+        JavaScript, and the shop and the points cap read the hacker’s balance without locking it. A unique rule on{' '}
         <C>(userId, eventName)</C> and a lock on <C>userBalance</C> would close both gaps, so the portal wouldn’t
         depend on volunteers never double scanning.
       </>
@@ -107,7 +107,7 @@ function DaedalusPage() {
         <dl className="mt-8 grid gap-x-6 gap-y-3 text-sm leading-6 sm:grid-cols-[7rem_1fr]">
           {META.map(({ label, value }) => (
             <div key={label} className="contents">
-              <dt className="text-neutral-400">{label}</dt>
+              <dt className="text-neutral-500">{label}</dt>
               <dd className="-mt-3 text-neutral-700 sm:mt-0">{value}</dd>
             </div>
           ))}
@@ -209,32 +209,31 @@ function DaedalusPage() {
 
       <Section id="built" title="How it’s put together">
         <p>
-          Under the hood it’s one Next.js app on Vercel. The same app serves the pages hackers see, the 42 route
-          handlers that make up its API, and the scanner page volunteers open on their phones. Everything that needs
-          remembering, from accounts to scans to points, lives in one Postgres database on Neon.
+          Under the hood it’s one Next.js app on Vercel. The same app serves the pages hackers see, its 42 API
+          routes, and the scanner page volunteers open on their phones. Everything that needs remembering, from
+          accounts to scans to points, lives in one Postgres database on Neon.
         </p>
         <Fig wide>
           <ArchitectureDiagram />
         </Fig>
         <p>
-          Auth.js handles sign in and sessions, résumés go to S3, and the emails (verification codes, password
-          resets, QR codes, reminders) are React Email templates sent through SES. Because a volunteer’s scan and a
-          hacker’s dashboard read the same rows, there’s nothing to keep in sync between them.
+          The emails are React Email templates sent through SES. Because a volunteer’s scan and a hacker’s
+          dashboard read the same rows, there’s nothing to keep in sync between them.
         </p>
       </Section>
 
       <Section id="phases" title="One switchboard for the whole season">
         <p>
           The portal behaves differently across the season. Before applications open you can only look around.
-          Then you can apply. In the days before the event your QR code appears, and on the weekend the scanner
-          turns on. All of that comes from one file, <C>config/phases.ts</C>: five phases, and a table of 18
-          on and off switches for each one.
+          Then sign ups and applications open. Applications close before the event, and once it ends a projects
+          card takes the countdown’s place. All of that comes from one file, <C>config/phases.ts</C>: five
+          phases, and a table of 18 settings for each one.
         </p>
         <Aside>
           It works like a theatre’s cue sheet. Nobody flips lights one by one during the show; the crew moves to
           the next cue, and the sheet says what’s on.
         </Aside>
-        <Fig caption="10 of the 18 switches as they are on main, with the 2026 dates. Pick a phase to see what it turns on.">
+        <Fig caption="Every on and off setting the code actually reads, as it is on main, with the 2026 dates. Pick a phase to see what it turns on. The table defines more, such as ones for QR codes and the scanner, but nothing in the repo reads them.">
           <PhaseExplorer />
         </Fig>
         <MoreCode summary="Show all five phases as one table">
@@ -243,11 +242,13 @@ function DaedalusPage() {
 
         <SubHeading>Who decides which phase it is</SubHeading>
         <p>
-          Every page asks for the current phase, and the answer comes from a short list checked from the top. The
-          first thing that’s set wins, and the calendar dates only count when nothing above them is set. That let
-          the team force a phase on a deploy, or preview one on a laptop, without touching the dates.
+          Since the 2027 rebuild, every page asks for the current phase and gets its answer from a short list
+          checked from the top. The first valid thing that’s set wins, and the calendar dates only count when
+          nothing above them is set. That lets the team force a phase on a deploy, or preview one on a laptop,
+          without touching the dates. In 2026 the list was shorter: only the deploy setting could override the
+          dates.
         </p>
-        <Fig caption="The order resolvePhase checks, top to bottom. Switch the overrides to see which one decides. The example phases are made up.">
+        <Fig caption="The order resolvePhase checks, top to bottom. Switch the overrides to see which one decides. The example phases are made up. On a developer’s laptop the preview defaults to applications open.">
           <PhaseLadder />
         </Fig>
         <MoreCode summary="Read the code: resolvePhase in config/phases.ts">
@@ -330,11 +331,11 @@ export function resolvePhase(input: {
         />
       </Section>
 
-      <Section id="points" title="Points nobody can spend twice">
+      <Section id="points" title="Earning and spending points">
         <p>
-          Points are the one part of Daedalus where timing really matters. Some challenges only pay out to the
-          first few people who finish them, and volunteers scan at the same time all over the venue. If two
-          volunteers scan two hackers for a challenge’s last spot at the same instant, only one can get it.
+          Points are where timing matters most in Daedalus. Some challenges only pay out to the first few people
+          who finish them, and volunteers scan at the same time all over the venue. If two volunteers scan two
+          hackers for a challenge’s last spot at the same instant, only one should get it.
         </p>
         <Aside>
           The fix is a lock, which works like the one key to a café’s washroom. Whoever holds it goes in; everyone
@@ -345,7 +346,9 @@ export function resolvePhase(input: {
         </Fig>
         <p>
           A second guard sits in the database itself: a unique rule on <C>(userId, challengeId)</C> means the same
-          hacker can never be paid twice for the same challenge, even if a volunteer scans them twice.
+          hacker can never be paid twice for the same challenge, even if a volunteer scans them twice. What
+          neither guard covers is the hacker’s balance itself, which is read without a lock (more on that{' '}
+          <TextLink href="#differently">at the end</TextLink>).
         </p>
         <MoreCode summary="Read the code: the challenge route’s transaction">
           <Code file="daedalus/app/api/challenges/submit/route.ts" lang="ts">{`
@@ -386,7 +389,7 @@ return await db.transaction(async (tx) => {
         </p>
         <p>
           At 11:52 pm on Friday, <Pr n={61} /> changed the rules. Until then each challenge paid whatever its own
-          points column said. After it, every challenge paid 5, and only while your balance was under 250. The cap
+          points column said. After it, every challenge paid up to 5, and only while your balance was under 250. The cap
           looks at your current balance, not what you’ve earned in total, so spending points in the shop makes room
           to earn more. Try it:
         </p>
@@ -438,7 +441,7 @@ return await db.transaction(async (tx) => {
           Until then the schema was applied with <C>drizzle-kit push</C>, which reshapes the live database to match
           the code and leaves no record of what it did. The first commit of the rebuild switched to generated SQL
           migrations checked into the repo, so that “schema changes are reviewed SQL instead of untracked drops.”
-          The next PR <Pr n={66} /> used that to delete columns we no longer collected. Fewer columns meant less
+          A day later, <Pr n={66} /> used that to delete columns we no longer collected. Fewer columns meant less
           personal data to protect.
         </p>
         <Fig caption="Left, the old way. Right, the nine migration files on main today. Below, the personal data columns dropped in #66.">
@@ -447,8 +450,8 @@ return await db.transaction(async (tx) => {
 
         <SubHeading>Three ways to apply</SubHeading>
         <p>
-          The single application became three tracks. Each one asks for a bit more than the last and, in return,
-          gives you a better chance.
+          The single application became three tracks. Each one asks for a bit more than the last, and its card
+          says what you get for it.
         </p>
         <Fig caption="What each track asks for, with the line from its card. A team application needs 2 to 4 people.">
           <TrackCompare />
@@ -536,8 +539,8 @@ return await db.transaction(async (tx) => {
           After launch I opened one more PR <Pr n={81} />, about application integrity. A late autosave could
           overwrite answers that had already been submitted. Replacing a résumé could delete the file a saved draft
           still pointed to. Team answers were last write wins, and the custom auth endpoints didn’t check where
-          requests came from. The PR added revision numbers, row locks and 35 tests that race real Postgres
-          requests. We closed it without merging in November, so those fixes aren’t in production.
+          requests came from. The PR added revision numbers, row locks and 35 tests, including ones that race
+          real Postgres requests. We closed it without merging in November, so those fixes aren’t in production.
         </p>
       </Section>
 
