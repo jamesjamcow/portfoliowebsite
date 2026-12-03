@@ -187,7 +187,7 @@ function TibbyPage() {
           it’s doing.
         </p>
         <p>
-          ChatGPT’s voice mode can talk to you about your email. It can’t open Gmail and answer it.{' '}
+          ChatGPT’s voice mode on your phone can talk to you about your email. It can’t open Gmail and answer it.{' '}
           <strong className="font-medium text-neutral-900">Tibby is computer use for phones</strong>:
           it reads what’s on the screen and taps, types and swipes through the apps you already have.
           Most of the week went into making it fast enough that asking beats doing it yourself.
@@ -318,7 +318,7 @@ function TibbyPage() {
         <p>
           The rebuild also moved the Mind from Claude Opus to OpenAI’s small <C>gpt-6-luna</C> for
           planning and picking taps, and keeps the larger <C>gpt-6.1-terra</C> for the screenshot
-          rung. Luna was listed at $0.10 per million input tokens and Terra at $1, so the expensive
+          rung (and, by default, for naming taught skills). Luna was listed at $0.10 per million input tokens and Terra at $1, so while driving the phone the expensive
           model only comes in when the cheap one has missed twice in a row or can’t
           read the screen.
         </p>
@@ -338,7 +338,7 @@ function TibbyPage() {
           <TextLink href={pr(4)}>teach Tibby</TextLink>: say you’re going to show it something, do
           it on the phone yourself, and say “done.” The accessibility service records your taps,
           typing and scrolls, along with exactly which button each tap landed on. Code turns that
-          into a skill, with a check after every step. One model call then names the skill and works
+          into a skill, with checks along the way wherever the screen allows. One model call then names the skill and works
           out which values were only examples, so a contact you taught with one name can be added
           later with any other.
         </p>
@@ -357,8 +357,8 @@ function TibbyPage() {
         <p>
           Pixels is as fast as anything until the layout moves, and it can’t tell when it has
           failed. Guided always got there, but took about twice as long. Hybrid runs the script and
-          calls in the model only when the script can’t go on, so it got all eight at the script’s
-          speed. That’s the one we built. Its one cost shows in the last row: when the script fails,
+          calls in the model only when the script can’t go on. It passed all eight and matched the
+          script’s 2.2&nbsp;s median, so it’s the default Tibby runs. Its one cost shows in the last row: when the script fails,
           the failed attempt is paid for first, so Hybrid took <C>5.0&nbsp;s</C> where Guided took{' '}
           <C>4.3&nbsp;s</C>.
         </p>
@@ -399,8 +399,9 @@ function TibbyPage() {
             }
             fix={
               <>
-                Every timer <TextLink href={pr(11)}>now runs off a native 250 ms tick</TextLink>, which
-                keeps firing in the background.
+                A <TextLink href={pr(11)}>native 250 ms tick</TextLink> now fires any timer that’s
+                overdue, as a backup to React Native’s own timers, and it keeps ticking in the
+                background.
               </>
             }
           >
@@ -493,7 +494,7 @@ function TibbyPage() {
           </li>
         </ul>
         <p>
-          Thanks to Hamza, Wajeeh and James for building Hands, Mouth and Stage, and for a week of
+          Thanks to Hamza, Wajeeh and James H for building Hands, Mouth and Stage, and for a week of
           watching a cursor slowly learn to use a phone.
         </p>
       </Section>

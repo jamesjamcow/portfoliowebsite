@@ -28,7 +28,7 @@ function Frame({ from, to, children }: { from: string; to: string; children: str
         {from} <span aria-hidden>→</span>
         <span className="sr-only">to</span> {to}
       </p>
-      {/* Long lines wrap on phones, where sideways scrolling would hide the end of the line. */}
+      {/* Frames are broken to fit a phone; the rare longer line wraps instead of scrolling. */}
       <pre className="overflow-x-auto rounded-md bg-[rgb(250_247_242)] px-3 py-2 font-mono text-[11.5px] leading-[1.6] whitespace-pre-wrap text-neutral-800 ring-1 ring-neutral-900/[0.08] [overflow-wrap:anywhere] sm:whitespace-pre">
         <code>{children}</code>
       </pre>
@@ -109,11 +109,11 @@ const STEPS: Step[] = [
       </>
     ),
     frames: [
-      { from: 'Mind', to: 'Hands', json: '{"type":"screen","to":"hands","id":"m1"}' },
+      { from: 'Mind', to: 'Hands', json: '{"type":"screen","to":"hands",\n "id":"m1"}' },
       {
         from: 'Hands',
         to: 'Mind',
-        json: '{"type":"screen_result","re":"m1",\n "app":"com.google.android.gm",\n "nodes":[{"n":0,"text":"Reply","cls":"Button",\n   "bounds":[840,2100,1040,2220],"tap":true}, …]}',
+        json: '{"type":"screen_result","re":"m1",\n "app":"com.google.android.gm",\n "nodes":[{"n":0,"text":"Reply",\n   "cls":"Button","tap":true,\n   "bounds":[840,2100,1040,2220]}, …]}',
       },
     ],
   },
@@ -146,11 +146,11 @@ const STEPS: Step[] = [
       </>
     ),
     frames: [
-      { from: 'Hands', to: 'Mind', json: '{"type":"act_result","re":"m2","ok":true,\n "screen":{…}}' },
+      { from: 'Hands', to: 'Mind', json: '{"type":"act_result","re":"m2",\n "ok":true,"screen":{…}}' },
       {
         from: 'Mind',
         to: 'Mouth',
-        json: '{"type":"progress","to":"mouth","task":"t1",\n "text":"Writing the reply.","priority":"when_idle"}',
+        json: '{"type":"progress","to":"mouth",\n "task":"t1",\n "text":"Writing the reply.",\n "priority":"when_idle"}',
       },
     ],
   },
@@ -181,9 +181,9 @@ const STEPS: Step[] = [
       {
         from: 'Mind',
         to: 'Mouth',
-        json: '{"type":"confirm_request","to":"mouth","id":"m7",\n "summary":"Reply to Sarah: \\"3 works\\"",\n "risk":"irreversible"}',
+        json: '{"type":"confirm_request",\n "to":"mouth","id":"m7",\n "summary":"Reply to Sarah: \\"3 works\\"",\n "risk":"irreversible"}',
       },
-      { from: 'Mouth', to: 'Mind', json: '{"type":"confirm_reply","re":"m7","ok":true,\n "heard":"yeah go ahead"}' },
+      { from: 'Mouth', to: 'Mind', json: '{"type":"confirm_reply","re":"m7",\n "ok":true,"heard":"yeah go ahead"}' },
     ],
   },
   {
@@ -437,9 +437,10 @@ const OUTCOME_LABEL: Record<Outcome, string> = {
 export function LadderExplorer() {
   const [index, setIndex] = useState(2)
   const example = EXAMPLES[index]
+  const working = STATIONS.filter((station) => example.path[station.id] === 'handled')
 
   return (
-    <Panel caption="Simulated: the real Mind on a pretend phone that moves at real phone speed, with assumed model latencies (router 0.7 s, executor 0.9 s). Totals include 0.8 s for your spoken yes before a send. “First action” is when the Mind sent it, before the cursor glides. Model calls are the Mind’s. None of these needed the top rung; the real weather run at the top of this page used it once.">
+    <Panel caption="Simulated: the real Mind on a pretend phone that moves at real phone speed, with assumed model latencies (router 0.7 s, executor 0.9 s). Totals include 0.8 s for your spoken yes before a send. “First action” is when the Mind sent it, before the cursor glides. Model calls are the Mind’s. None of these needed the last rung; the real weather run at the top of this page used it once.">
       <p className="text-sm font-medium text-neutral-900">Try a request</p>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Example requests">
         {EXAMPLES.map((entry, entryIndex) => (
@@ -460,10 +461,8 @@ export function LadderExplorer() {
       </div>
 
       <p aria-live="polite" className="sr-only">
-        {STATIONS.filter((station) => example.path[station.id] === 'handled')
-          .map((station) => station.name)
-          .join(' and ')}{' '}
-        do the work. Done in {example.total}, {example.calls} model calls.
+        {working.map((station) => station.name).join(' and ')} {working.length === 1 ? 'does' : 'do'} the
+        work. Done in {example.total}, {example.calls} model {example.calls === '1' ? 'call' : 'calls'}.
       </p>
 
       <ol className="mt-6 space-y-2">

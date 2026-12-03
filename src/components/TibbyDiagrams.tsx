@@ -23,7 +23,7 @@ export function AtAGlance() {
     },
     {
       value: '46 / 46',
-      label: 'requests sent to the right app or search, up from 19 of 23',
+      label: 'routing checks passed (23 requests, run twice), up from 19 of 23',
       source: 'real model',
     },
   ]
@@ -33,7 +33,7 @@ export function AtAGlance() {
         <div key={stat.value} className="rounded-xl border border-neutral-900/10 bg-white/60 px-4 py-4">
           <dt className="font-serif text-2xl font-medium text-neutral-900 tabular-nums">{stat.value}</dt>
           <dd className="mt-1 text-sm leading-5 text-neutral-600">{stat.label}</dd>
-          <dd className="mt-2 text-[11px] tracking-wide text-neutral-400 uppercase">{stat.source}</dd>
+          <dd className="mt-2 text-[11px] tracking-wide text-neutral-500 uppercase">{stat.source}</dd>
         </div>
       ))}
     </dl>
@@ -50,7 +50,7 @@ const BUILDERS = [
 /** Four people, four agents, one contract in the middle. */
 export function BuildSetup() {
   return (
-    <Panel caption="Each part was built in its own test app against stand ins for the other three, and each agent kept its own STATUS.md. Only Hamza’s part, Hands, was tested on the real phone during the build.">
+    <Panel caption="Each part was built and tested on its own against stand ins for the other three, and each agent kept its own STATUS.md. Only Hamza’s part, Hands, was tested on the real phone during the build.">
       <div className="grid gap-3 sm:grid-cols-2">
         {BUILDERS.map((builder) => (
           <div key={builder.part} className="rounded-lg border border-neutral-900/10 bg-white/80 px-3.5 py-3">
@@ -229,7 +229,7 @@ function Column({ n, title, children }: { n: number; title: string; children: Re
 /** What leaves the phone when you text someone from your address book. */
 export function ContactsPrivacy() {
   return (
-    <Panel caption="The address book entry is the example from the project’s protocol notes. A plain “text Priya I’m late” is matched in code and needs no model call at all. When a request does go to the router, it gets the names of people you just mentioned, never their numbers or emails. What’s on screen during a task is still sent as usual, so a number showing there is too.">
+    <Panel caption="The address book entry is the example from the project’s protocol notes. A plain “text Priya I’m late” is matched in code and needs no Mind model call. When a request does go to the router, it gets the names of people you just mentioned, never their numbers or emails. What’s on screen during a task is still sent as usual, so a number showing there is too.">
       <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)]">
         <div className="rounded-lg bg-white/80 p-3.5 text-sm ring-1 ring-neutral-900/[0.08]">
           <p className="text-xs tracking-wide text-neutral-400 uppercase">On the phone</p>

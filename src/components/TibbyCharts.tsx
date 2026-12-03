@@ -165,10 +165,10 @@ export function SpeedChart() {
             <tr key={row.task} className="border-b border-neutral-900/10 align-top">
               <th scope="row" className="py-2 pr-4 font-normal text-neutral-700">{row.task}</th>
               <td className="py-2 pr-4 text-right">
-                {row.before.total} s<span className="block text-xs text-neutral-400">{row.before.detail}</span>
+                {row.before.total} s<span className="block text-xs text-neutral-500">{row.before.detail}</span>
               </td>
               <td className="py-2 text-right text-neutral-900">
-                {row.after.total} s<span className="block text-xs text-neutral-400">{row.after.detail}</span>
+                {row.after.total} s<span className="block text-xs text-neutral-500">{row.after.detail}</span>
               </td>
             </tr>
           ))}
@@ -352,13 +352,13 @@ const ROUTER_RUNS: { label: string; detail: string; right: number; total: number
 export function RouterChart() {
   return (
     <figure className="mt-6">
-      <p className="text-sm font-medium text-neutral-900">Requests the router sent to the right place</p>
+      <p className="text-sm font-medium text-neutral-900">Routing checks passed</p>
       <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-neutral-600">
         <span className="flex items-center gap-1.5">
-          <Swatch color={AFTER} /> Right app or search
+          <Swatch color={AFTER} /> Passed: right app, search or answer
         </span>
         <span className="flex items-center gap-1.5">
-          <Swatch color={AFTER} hollow /> Wrong
+          <Swatch color={AFTER} hollow /> Failed
         </span>
       </div>
       <div className="mt-4 space-y-4">
@@ -371,7 +371,7 @@ export function RouterChart() {
             <div className="flex items-center gap-3">
               <div
                 role="img"
-                aria-label={`${run.label}: ${run.right} of ${run.total} right`}
+                aria-label={`${run.label}: ${run.right} of ${run.total} passed`}
                 className="flex max-w-[342px] flex-wrap gap-[3px]"
               >
                 {Array.from({ length: run.total }, (_, index) => (
