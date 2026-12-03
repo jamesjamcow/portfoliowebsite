@@ -238,7 +238,7 @@ export function ContactsPrivacy() {
           <p className="mt-0.5 font-mono text-[12px] text-neutral-600">+14165550101</p>
           <p className="font-mono text-[12px] text-neutral-600">priya@example.com</p>
         </div>
-        <span aria-hidden className="text-center text-neutral-400">
+        <span aria-hidden className="text-center text-neutral-500">
           <span className="sm:hidden">↓</span>
           <span className="hidden sm:inline">→</span>
         </span>

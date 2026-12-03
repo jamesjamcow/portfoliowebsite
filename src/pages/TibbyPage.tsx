@@ -162,16 +162,16 @@ function TibbyPage() {
       <Toc entries={TOC} />
 
       <header className="mt-11">
-        <Link to="/projects" className="text-sm text-neutral-500 transition-colors hover:text-neutral-900">
+        <Link to="/projects" className="text-sm text-neutral-700 transition-colors hover:text-neutral-900">
           ← Projects
         </Link>
         <h1 className="mt-6 font-serif text-3xl font-medium text-neutral-900">Tibby</h1>
-        <p className="mt-2 text-base text-neutral-500">A voice assistant that uses your Android phone for you.</p>
+        <p className="mt-2 text-base text-neutral-600">A voice assistant that uses your Android phone for you.</p>
 
         <dl className="mt-8 grid gap-x-6 gap-y-3 border-y border-neutral-900/10 py-5 text-sm leading-6 sm:grid-cols-[7rem_minmax(0,1fr)]">
           {META.map(({ label, value }) => (
             <div key={label} className="contents">
-              <dt className="text-neutral-500">{label}</dt>
+              <dt className="text-neutral-600">{label}</dt>
               <dd className="-mt-3 text-neutral-700 sm:mt-0">{value}</dd>
             </div>
           ))}
@@ -482,7 +482,7 @@ function TibbyPage() {
           </li>
           <li>
             <span className="font-medium text-neutral-900">Seeing what you see.</span>{' '}
-            <TextLink href={pr(15)}>An open pull request</TextLink> gives the router all the text on
+            <TextLink href={pr(15)}>An open pull request</TextLink> gives the router the visible text on
             your screen, plus one look at a screenshot when it needs one. In testing, “find me a place
             to get some of this food” over a photo of ramen got to Maps results in about{' '}
             <C>6&nbsp;s</C>.

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { C } from './Writeup'
 
 /**
@@ -13,14 +13,55 @@ import { C } from './Writeup'
 const BEFORE = '#d9a066'
 const AFTER = '#9a4f1c'
 
-/** A tooltip for one mark, shown while the mark is hovered or focused, placed against its nearest positioned ancestor. */
-function Tip({ children }: { children: ReactNode }) {
+/**
+ * One focusable chart mark with a tooltip, placed against the mark's nearest positioned
+ * ancestor. The tooltip shows on hover or keyboard focus, stays open while the pointer is on it
+ * (its bottom padding bridges the gap to the mark), and Escape closes it.
+ */
+function Mark({
+  label,
+  tip,
+  className,
+  style,
+  children,
+}: {
+  label: string
+  tip: ReactNode
+  className: string
+  style: CSSProperties
+  children?: ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
+
   return (
     <span
-      role="tooltip"
-      className="pointer-events-none absolute bottom-full left-0 z-10 mb-2 hidden w-max max-w-64 rounded-md bg-neutral-900 px-2.5 py-1.5 text-xs leading-5 font-normal text-white shadow-lg group-hover:block group-focus-visible:block"
+      tabIndex={0}
+      role="img"
+      aria-label={label}
+      className={className}
+      style={style}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onFocus={(event) => setOpen(event.currentTarget.matches(':focus-visible'))}
+      onBlur={() => setOpen(false)}
     >
       {children}
+      {open && (
+        <span className="absolute bottom-full left-0 z-10 w-max max-w-64 pb-2">
+          <span className="block rounded-md bg-neutral-900 px-2.5 py-1.5 text-xs leading-5 font-normal text-white shadow-lg">
+            {tip}
+          </span>
+        </span>
+      )}
     </span>
   )
 }
@@ -76,21 +117,20 @@ const SPEED_TICKS = [0, 5, 10, 15, 20, 25]
 function SpeedBar({ label, color, total, detail }: { label: string; color: string; total: number; detail: string }) {
   return (
     <div className="flex items-center gap-2">
-      <span
-        tabIndex={0}
-        role="img"
-        aria-label={`${label}: ${total} seconds, ${detail}`}
-        className="group relative block h-3.5 shrink-0 rounded-r-[4px] outline-offset-2"
+      <Mark
+        label={`${label}: ${total} seconds, ${detail}`}
+        className="relative block h-3.5 shrink-0 rounded-r-[4px] outline-offset-2"
         style={{ width: `${(total / SPEED_MAX) * 100}%`, background: color }}
-      >
-        <Tip>
-          <span className="font-medium">
-            {label}: {total} s
-          </span>
-          <br />
-          {detail}
-        </Tip>
-      </span>
+        tip={
+          <>
+            <span className="font-medium">
+              {label}: {total} s
+            </span>
+            <br />
+            {detail}
+          </>
+        }
+      />
       <span className="text-xs whitespace-nowrap text-neutral-700 tabular-nums">{total} s</span>
     </div>
   )
@@ -260,27 +300,27 @@ export function TeachChart() {
               {/* The strip, not each square, anchors the tooltips, so they stay on a phone's screen. */}
               <div className="relative col-span-2 row-start-2 flex gap-1 sm:col-span-1 sm:col-start-2 sm:row-start-1">
                 {strategy.results.map((result, index) => (
-                  <span
+                  <Mark
                     key={TEACH_CASES[index]}
-                    tabIndex={0}
-                    role="img"
-                    aria-label={`${strategy.name}, ${TEACH_CASES[index]}: ${describe(result)}`}
-                    className="group flex size-6 items-center justify-center rounded-[4px] text-[11px] leading-none outline-offset-2"
+                    label={`${strategy.name}, ${TEACH_CASES[index]}: ${describe(result)}`}
+                    className="flex size-6 items-center justify-center rounded-[4px] text-[11px] leading-none outline-offset-2"
                     style={
                       result.ok
                         ? { background: AFTER, color: 'white' }
                         : { boxShadow: `inset 0 0 0 1.5px ${AFTER}`, color: AFTER }
                     }
+                    tip={
+                      <>
+                        <span className="font-medium">
+                          {index + 1}. {TEACH_CASES[index]}
+                        </span>
+                        <br />
+                        {strategy.name}: {describe(result)}
+                      </>
+                    }
                   >
                     {result.ok ? index + 1 : '×'}
-                    <Tip>
-                      <span className="font-medium">
-                        {index + 1}. {TEACH_CASES[index]}
-                      </span>
-                      <br />
-                      {strategy.name}: {describe(result)}
-                    </Tip>
-                  </span>
+                  </Mark>
                 ))}
               </div>
               <p className="col-start-2 row-start-1 text-right text-sm whitespace-nowrap text-neutral-900 tabular-nums sm:col-start-3">
