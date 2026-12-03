@@ -103,7 +103,7 @@ function AnnotatedView() {
                     onMouseLeave={() => setActive(null)}
                     onFocus={() => setActive(o.ref)}
                     onBlur={() => setActive(null)}
-                    onClick={() => setActive(active === o.ref ? null : o.ref)}
+                    onClick={() => setActive(o.ref)}
                     aria-pressed={active === o.ref}
                     className={`-mx-1 block w-[calc(100%+0.5rem)] truncate rounded px-1 text-left transition-colors ${
                       active === o.ref ? 'bg-[rgb(196_162_122/0.35)] text-white' : 'hover:bg-white/10'

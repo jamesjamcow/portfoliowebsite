@@ -200,7 +200,8 @@ function ParallelComputerUsePage() {
       <Prose>
         <p>
           A computer use step goes: take a screenshot, have the model decide, click, wait for the page to settle,
-          take the next screenshot. Drawn to scale, the step is almost all thinking.
+          take the next screenshot. Drawn to scale, the step is mostly thinking, and the screen is almost always
+          free.
         </p>
       </Prose>
 
@@ -230,8 +231,9 @@ function ParallelComputerUsePage() {
         wide
         caption={
           <>
-            Agents taking turns for one screen, simulated with the timings above. Pick a number of agents. Each
-            run uses the same random think times, so agent 1’s lane never changes.
+            Agents taking turns for one screen over a short 24 s sample, with the timings above. Pick a number of
+            agents. Each agent draws the same think times at every count, so the differences come only from waiting
+            for the screen. A sample this short gives rough ratios; the chart further down is the long run.
           </>
         }
       >
@@ -262,8 +264,9 @@ function ParallelComputerUsePage() {
         </p>
         <p>
           The daemon owns everything the machine has only one of: the cursor, the front window, the Chrome
-          connection. It reaches Chrome through my own extension and reaches Mac apps through a small Swift helper
-          built on Accessibility (the macOS API screen readers use) and ScreenCaptureKit.
+          connection. Today it drives simulated pages. In phase 2 it reaches Chrome through my own extension and
+          Mac apps through a small Swift helper built on Accessibility (the macOS API screen readers use) and
+          ScreenCaptureKit. Both already exist as test kits.
         </p>
       </Prose>
 
@@ -324,14 +327,16 @@ function ParallelComputerUsePage() {
 
       <Prose>
         <p>
-          When an agent’s answer arrives, its act call becomes a <Strong>ticket</Strong> in the scheduler. Tickets
-          are served in arrival order, and a ticket arrives the moment its agent stops thinking, so arrival order
-          is completion order: the idea I started with.
+          When an agent’s answer arrives, its act call becomes a <Strong>ticket</Strong> in the scheduler. A
+          ticket arrives the moment its agent stops thinking, so serving tickets in arrival order hands out the
+          screen in completion order: the idea I started with. That was the whole rule at first; section 8 adds a
+          preference for newer threads.
         </p>
         <p>
           One small trick matters a lot. After a click, the agent’s lease <Strong>relaxes</Strong>: it keeps the
-          screen only until someone else asks for it. If nobody is waiting, the page settles in place and the
-          screenshot needs no tab switch. If someone is waiting, they get the screen at once.
+          screen only until someone else needs it. If nobody does, the page settles in place and the screenshot
+          needs no tab switch. As soon as another request that needs the same screen is next in line, the relaxed
+          lease gives way and that request runs.
         </p>
       </Prose>
 
@@ -342,8 +347,8 @@ function ParallelComputerUsePage() {
       <Prose>
         <p>
           Is releasing the screen during the settle worth the extra rule? I simulated it before building anything.
-          Holding the screen while the page settles caps out at 4.3x no matter how many agents you add. Releasing
-          it keeps climbing.
+          With 3–8 s of thinking, holding the screen while the page settles caps out at 4.3x no matter how many
+          agents you add. Releasing it keeps climbing, to 7.5x at 12 agents.
         </p>
       </Prose>
 
@@ -440,8 +445,10 @@ function ParallelComputerUsePage() {
             view the daemon gave out for this surface.
           </li>
           <li>
-            <Strong>Is the target still there?</Strong> Right before the click, with the screen reserved, check
-            that the same element is still at that spot, with the same role and name, and still on top.
+            <Strong>Is the target still there?</Strong> Right before the click, with the screen reserved, find the
+            element the agent named. It must still exist with the same role and name, and nothing may sit on top of
+            it where it is now. If it only moved, the click follows it. If the agent clicked a raw pixel instead of
+            a ref, whatever is at that pixel must still be the same element.
           </li>
         </ol>
         <p>
@@ -474,10 +481,11 @@ function ParallelComputerUsePage() {
       <Section id="safety" />
       <Prose>
         <p>
-          My agents follow a standing rule: draft, never send. The daemon enforces it with a plain word list, no
-          model involved. A click counts as a <Strong>commit</Strong> when its target’s name contains one of the
-          words below, or when it’s Enter inside a form that has such a button. The daemon doesn’t perform a
-          commit. It saves it and asks me.
+          My agents follow a standing rule: draft, never send. The daemon backs it up with a plain word list, no
+          model involved. A click counts as a <Strong>commit</Strong> when the name of what it clicks contains one
+          of the words below as a whole word. Pressing Enter in a text field counts too when a button with one of
+          those words is anywhere in view, since the daemon can’t tell which form a field belongs to. The daemon
+          doesn’t perform a commit. It saves it and asks me.
         </p>
       </Prose>
 
@@ -486,12 +494,19 @@ function ParallelComputerUsePage() {
       </Figure>
 
       <Prose>
+        <p>
+          It’s a rough net on purpose. It will sometimes stop a harmless click, and it can miss an icon button with
+          no label. I took that over a gate with a model in it.
+        </p>
+      </Prose>
+
+      <Prose>
         <p>The rest keeps the blast radius small:</p>
         <ul className="list-disc space-y-2 pl-5">
           <li>
             <Strong>My tabs stay mine.</Strong> The extension only touches tabs it created, kept in its own window
             and a named tab group. It passes through a short allowlist of DevTools commands and can’t reach
-            cookies, storage, the network or script evaluation.
+            cookies, storage or the network, or run scripts on real pages.
           </li>
           <li>
             <Strong>Each surface stays on its site.</Strong> By default a surface is limited to the site it
@@ -555,8 +570,9 @@ function ParallelComputerUsePage() {
       <Prose>
         <p>
           Review caught two more holes in the same area. A replacement could itself be taken while the victim was
-          still being closed, and the idle cleanup could collect a pledged victim. All five cases have tests that
-          fail against the old code and pass now.
+          still being closed, and the idle cleanup could collect a pledged victim. Each of these cases, plus a
+          cancelled open whose tab finished opening anyway, has a test that fails against the old code and passes
+          now.
         </p>
       </Prose>
 
@@ -566,7 +582,7 @@ function ParallelComputerUsePage() {
         <p>
           With nothing real attached yet, the tests carry phase 1. All time goes through an injected clock, and
           the tests use a virtual one they can fast forward. So the 266 tests across 23 files finish in about
-          2.4 s and never flake on timing.
+          2 s and never flake on timing.
         </p>
       </Prose>
       <ul className="mt-6 grid gap-3 sm:grid-cols-2">

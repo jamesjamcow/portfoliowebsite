@@ -1,8 +1,10 @@
+import { Panel } from '../Prose'
 
 /**
  * Figure: the failure that time sharing adds, in two frames. The model decided to click Details
  * from a screenshot; by the time its turn comes, a banner covers the link. The live hit test
- * catches it, so nothing is sent (design.md decision 4, "Staleness is two checks").
+ * catches it, so nothing is sent (design.md decision 4, "Staleness is two checks"). Had the
+ * link merely moved, the check would follow it to its new spot; only something on top stops it.
  * A drawing, not a capture: the page is the simulated one from phase 1.
  */
 
@@ -32,7 +34,7 @@ function Screen({ banner }: { banner: boolean }) {
 
 function StaleStory() {
   return (
-    <div className="grid items-center gap-3 rounded-xl border border-neutral-900/10 bg-white/55 p-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:p-5">
+    <Panel className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
       <div>
         <div className="mb-1.5 flex items-baseline justify-between text-xs">
           <span className="text-neutral-900">What the model saw</span>
@@ -59,7 +61,7 @@ function StaleStory() {
           The banner now sits on top of Details. A click there would hit the banner.
         </p>
       </div>
-    </div>
+    </Panel>
   )
 }
 

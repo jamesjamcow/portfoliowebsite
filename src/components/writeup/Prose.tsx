@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 
 /**
  * Building blocks for the Parallel Computer Use write-up (the only page that imports this file).
@@ -114,37 +114,59 @@ export function Panel({ children, className = '' }: { children: ReactNode; class
   return <div className={`rounded-xl border border-neutral-900/10 bg-white/55 p-4 sm:p-5 ${className}`}>{children}</div>
 }
 
-/** A row of segmented buttons that pick one option. Used by the interactive figures. */
+/**
+ * Pick one option. Native radio inputs (visually hidden) carry the semantics, so the group is one
+ * tab stop and the arrow keys move the selection; the labels carry the look. `pills` is a row of
+ * rounded chips, `segmented` a single tray with the chosen option raised.
+ */
 export function Choice<T extends string | number>({
   label,
   options,
   value,
   onChange,
+  variant = 'pills',
 }: {
   label: string
   options: { value: T; label: ReactNode }[]
   value: T
   onChange: (value: T) => void
+  variant?: 'pills' | 'segmented'
 }) {
+  const name = useId()
+  const segmented = variant === 'segmented'
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
-      {options.map((o) => (
-        <button
-          key={String(o.value)}
-          type="button"
-          role="radio"
-          aria-checked={o.value === value}
-          onClick={() => onChange(o.value)}
-          className={`rounded-full border px-3 py-1 text-sm transition-colors ${
-            o.value === value
-              ? 'border-neutral-900 bg-neutral-900 text-white'
-              : 'border-neutral-900/15 text-neutral-700 hover:border-neutral-900/40'
-          }`}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
+    <fieldset className={segmented ? 'flex gap-1 rounded-lg bg-neutral-900/[0.05] p-1' : 'flex flex-wrap gap-1.5'}>
+      <legend className="sr-only">{label}</legend>
+      {options.map((o) => {
+        const on = o.value === value
+        return (
+          <label key={String(o.value)} className="relative cursor-pointer">
+            <input
+              type="radio"
+              name={name}
+              checked={on}
+              onChange={() => onChange(o.value)}
+              className="peer absolute inset-0 cursor-pointer opacity-0"
+            />
+            <span
+              className={`block text-sm transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[rgb(150_110_70)] motion-reduce:transition-none ${
+                segmented
+                  ? `min-w-9 rounded-md px-3 py-1 text-center tabular-nums ${
+                      on ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-600 hover:text-neutral-900'
+                    }`
+                  : `rounded-full border px-3 py-1 ${
+                      on
+                        ? 'border-neutral-900 bg-neutral-900 text-white'
+                        : 'border-neutral-900/15 text-neutral-700 hover:border-neutral-900/40'
+                    }`
+              }`}
+            >
+              {o.label}
+            </span>
+          </label>
+        )
+      })}
+    </fieldset>
   )
 }
 

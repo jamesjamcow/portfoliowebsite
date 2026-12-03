@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Choice, Panel } from '../Prose'
 
 /**
  * Interactive figure: N agents sharing one screen, taking turns.
@@ -6,7 +7,7 @@ import { useMemo, useState } from 'react'
  * A small discrete-event simulation with the write-up's timings: think 3-8 s, click 0.5 s on
  * the screen, settle 0.5-1.5 s off the screen, screenshot 0.4 s on the screen. The screen
  * serves requests in the order they arrive (completion order), one at a time. A seeded RNG
- * gives each agent the same think times whatever N is, so lane 1 never changes.
+ * gives each agent the same think times whatever N is, so lanes differ only by waiting.
  */
 
 const WINDOW_S = 24
@@ -110,32 +111,19 @@ function ThinkTimeline() {
   const solo = useMemo(() => simulate(1), [])
 
   return (
-    <div className="rounded-xl border border-neutral-900/10 bg-white/55 p-4 sm:p-5">
+    <Panel>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span id="pcu-agent-count" className="text-sm text-neutral-600">
+          <span aria-hidden className="text-sm text-neutral-600">
             Agents
           </span>
-          <div
-            role="radiogroup"
-            aria-labelledby="pcu-agent-count"
-            className="flex gap-1 rounded-lg bg-neutral-900/[0.05] p-1"
-          >
-            {COUNTS.map((count) => (
-              <button
-                key={count}
-                type="button"
-                role="radio"
-                aria-checked={n === count}
-                onClick={() => setN(count)}
-                className={`min-w-9 rounded-md px-3 py-1 text-sm tabular-nums transition-colors ${
-                  n === count ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-600 hover:text-neutral-900'
-                }`}
-              >
-                {count}
-              </button>
-            ))}
-          </div>
+          <Choice
+            label="Number of agents"
+            variant="segmented"
+            value={n}
+            onChange={setN}
+            options={COUNTS.map((count) => ({ value: count, label: count }))}
+          />
         </div>
         <p className="text-sm tabular-nums text-neutral-600" aria-live="polite">
           <span className="text-neutral-900">{run.steps}</span> steps in {WINDOW_S} s
@@ -183,7 +171,7 @@ function ThinkTimeline() {
           </li>
         ))}
       </ul>
-    </div>
+    </Panel>
   )
 }
 

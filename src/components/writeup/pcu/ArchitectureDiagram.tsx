@@ -4,18 +4,44 @@ import { Panel } from '../Prose'
 /**
  * Figure: how the processes connect (README "How it works", design.md "Processes"). Agent
  * sessions on the left each start their own MCP shim; every shim talks to the one daemon; the
- * daemon is the only thing that touches Chrome and the Mac. Plain HTML so it reflows: three
- * columns on wide screens, stacked on phones.
+ * daemon is the only thing that drives a surface. Today that's the simulated pages
+ * (src/daemon/main.ts wires in the fake backend); the Chrome extension and the Swift helper exist
+ * as spike kits and become backends in phase 2. Plain HTML so it reflows: three columns on wide
+ * screens, stacked on phones.
  */
 
-function Box({ title, sub, strong = false }: { title: string; sub?: ReactNode; strong?: boolean }) {
+function Box({
+  title,
+  sub,
+  tag,
+  strong = false,
+  later = false,
+}: {
+  title: string
+  sub?: ReactNode
+  tag?: string
+  strong?: boolean
+  /** Not wired in yet: drawn dashed. */
+  later?: boolean
+}) {
   return (
     <div
       className={`rounded-lg border px-3 py-2 text-sm leading-5 ${
-        strong ? 'border-neutral-900/25 bg-white/90' : 'border-neutral-900/10 bg-white/60'
+        later
+          ? 'border-dashed border-neutral-900/25 bg-white/40'
+          : strong
+            ? 'border-neutral-900/25 bg-white/90'
+            : 'border-neutral-900/10 bg-white/60'
       }`}
     >
-      <div className="text-neutral-900">{title}</div>
+      <div className="flex items-baseline justify-between gap-2 text-neutral-900">
+        {title}
+        {tag && (
+          <span className={`shrink-0 text-[10px] tracking-wide uppercase ${later ? 'text-neutral-400' : 'text-[rgb(150_110_70)]'}`}>
+            {tag}
+          </span>
+        )}
+      </div>
       {sub && <div className="mt-0.5 text-xs leading-4 text-neutral-500">{sub}</div>}
     </div>
   )
@@ -51,7 +77,7 @@ function ArchitectureDiagram() {
     <Panel>
       <div
         role="img"
-        aria-label="Three agent sessions each run an MCP shim. All shims connect over a Unix socket to one daemon, which contains the scheduler, steps, registry and policy modules. The daemon alone drives the Chrome extension and the Swift Mac helper."
+        aria-label="Three agent sessions each run an MCP shim. All shims connect over a Unix socket to one daemon, which contains the scheduler, steps, registry and policy modules. The daemon alone drives the surfaces: simulated pages today, and in phase 2 the Chrome extension and the Swift Mac helper."
         className="grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.35fr)_auto_minmax(0,1fr)]"
       >
         <div>
@@ -84,10 +110,11 @@ function ArchitectureDiagram() {
         <Wire label="drives" />
 
         <div>
-          <Count>The real machine</Count>
+          <Count>What it drives</Count>
           <div className="space-y-2">
-            <Box strong title="Chrome extension" sub="my real profile · only tabs it opened" />
-            <Box strong title="mac-helper (Swift)" sub="Accessibility · ScreenCaptureKit" />
+            <Box strong title="Simulated pages" tag="today" sub="the whole protocol, nothing real" />
+            <Box later title="Chrome extension" tag="phase 2" sub="my real profile · only tabs it opened" />
+            <Box later title="mac-helper (Swift)" tag="phase 2" sub="Accessibility · ScreenCaptureKit" />
           </div>
         </div>
       </div>

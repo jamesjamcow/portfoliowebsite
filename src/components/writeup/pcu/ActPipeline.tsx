@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Choice } from '../Prose'
+import { Choice, Panel } from '../Prose'
 
 /**
  * Interactive figure: what the daemon does with one surface_act call. Pick a scenario and
  * the steps light up as passed, failed (where the call stops) or skipped. The results shown
- * are the daemon's real wording, trimmed.
+ * use the daemon's wording (src/daemon/steps.ts), trimmed; the ok result elides the view body.
  */
 
 const STEPS: { title: string; detail: string }[] = [
@@ -12,7 +12,7 @@ const STEPS: { title: string; detail: string }[] = [
   { title: 'Plan against that view', detail: 'Resolve e9 to the element the model actually saw.' },
   { title: 'Policy check', detail: 'Commit words, allowed origins, denied apps.' },
   { title: 'Wait for the screen', detail: 'Only the keys this surface needs, with a 3 s deadline.' },
-  { title: 'Verify, live', detail: 'Same element, same role and name, still on top at its centre.' },
+  { title: 'Verify, live', detail: 'Same element, same role and name, nothing on top of it where it is now.' },
   { title: 'Send the input', detail: 'At most once. Never retried.' },
   { title: 'Settle, then look', detail: 'The page settles without holding the screen, then a fresh view.' },
 ]
@@ -33,7 +33,7 @@ const SCENARIOS: Scenario[] = [
     id: 'ok',
     label: 'Click “Details”',
     stopsAt: STEPS.length,
-    result: 'status: ok\nview: 8b84dcf2.1.3\ntitle: Order 1042 · Details',
+    result: 'status: ok\nview: 8b84dcf2.1.3\n(the next view: image and outline)',
   },
   {
     id: 'old',
@@ -79,17 +79,17 @@ function ActPipeline() {
   const scenario = SCENARIOS.find((s) => s.id === id) ?? SCENARIOS[0]!
 
   return (
-    <div className="rounded-xl border border-neutral-900/10 bg-white/55 p-4 sm:p-5">
+    <Panel>
       <Choice label="Scenario" value={id} onChange={setId} options={SCENARIOS.map((s) => ({ value: s.id, label: s.label }))} />
 
-      <div className="mt-5 grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]">
+      <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]">
         <ol className="space-y-1">
           {STEPS.map((step, i) => {
             const state = i < scenario.stopsAt ? 'pass' : i === scenario.stopsAt ? 'stop' : 'skip'
             return (
               <li
                 key={step.title}
-                className={`grid grid-cols-[1.5rem_1fr] gap-2 rounded-md px-2 py-1.5 transition-[opacity,background-color] duration-300 ${
+                className={`grid grid-cols-[1.5rem_1fr] gap-2 rounded-md px-2 py-1.5 transition-[opacity,background-color] duration-300 motion-reduce:transition-none ${
                   state === 'stop' ? 'bg-[rgb(196_162_122/0.25)]' : ''
                 } ${state === 'skip' ? 'opacity-35' : ''}`}
               >
@@ -119,11 +119,11 @@ function ActPipeline() {
           })}
         </ol>
 
-        <div className="self-start">
+        <div className="min-w-0 self-start">
           <div className="mb-1.5 text-xs text-neutral-500">What the agent gets back</div>
           <pre
             aria-live="polite"
-            className="overflow-x-auto rounded-lg bg-neutral-900 p-3.5 font-mono text-[12px] leading-5 text-neutral-100"
+            className="rounded-lg bg-neutral-900 p-3.5 font-mono text-[12px] leading-5 break-words whitespace-pre-wrap text-neutral-100"
           >
             {scenario.result}
           </pre>
@@ -134,7 +134,7 @@ function ActPipeline() {
           </p>
         </div>
       </div>
-    </div>
+    </Panel>
   )
 }
 

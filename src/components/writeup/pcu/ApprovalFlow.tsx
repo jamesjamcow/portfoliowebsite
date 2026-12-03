@@ -1,3 +1,5 @@
+import { Panel } from '../Prose'
+
 /**
  * Figure: what happens to a click on something that sends (design.md "Safety", README "Safety").
  * Five steps from the agent's click to the daemon's own click, with the two ways it ends early.
@@ -47,7 +49,7 @@ const WHO_STYLE: Record<string, string> = {
 
 function ApprovalFlow() {
   return (
-    <div className="rounded-xl border border-neutral-900/10 bg-white/55 p-4 sm:p-5">
+    <Panel>
       <ol className="relative space-y-3">
         {/* The spine joining the steps. */}
         <span aria-hidden className="absolute top-3 bottom-3 left-[1.875rem] w-px bg-neutral-900/10" />
@@ -79,7 +81,7 @@ function ApprovalFlow() {
           ))}
         </ul>
       </div>
-    </div>
+    </Panel>
   )
 }
 

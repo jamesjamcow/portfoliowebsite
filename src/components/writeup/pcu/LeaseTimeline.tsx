@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Panel } from '../Prose'
 
 /**
  * Figure: two agents taking turns for one window's active-tab slot, from the design doc's
@@ -73,7 +74,7 @@ function LeaseTimeline() {
   const [at, setAt] = useState(0) // index into EVENTS
   const cursor = `${(EVENTS[at]![0] / END_S) * 100}%`
   return (
-    <div className="rounded-xl border border-neutral-900/10 bg-white/55 p-4 sm:p-5">
+    <Panel>
       <div className="relative space-y-2">
         {ROWS.map((row) => (
           <div key={row.name} className="flex items-center gap-3">
@@ -141,7 +142,7 @@ function LeaseTimeline() {
               aria-pressed={i === at}
               onClick={() => setAt(i)}
               onMouseEnter={() => setAt(i)}
-              className={`grid w-full grid-cols-[2.75rem_1fr] gap-2 rounded-md px-2 py-1.5 text-left transition-colors ${
+              className={`grid w-full grid-cols-[2.75rem_1fr] gap-2 rounded-md px-2 py-1.5 text-left transition-colors motion-reduce:transition-none ${
                 i === at ? 'bg-[rgb(196_162_122/0.22)] text-neutral-900' : 'hover:bg-neutral-900/[0.03]'
               }`}
             >
@@ -151,7 +152,7 @@ function LeaseTimeline() {
           </li>
         ))}
       </ol>
-    </div>
+    </Panel>
   )
 }
 
