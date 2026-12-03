@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 /**
  * HTML charts and small interactive figures for the HNA write-up. They're built from divs
@@ -52,6 +52,46 @@ function Mark({ result }: { result: 'pass' | 'fail' | 'skip' }) {
   )
 }
 
+const RESULT_LABEL: Record<'pass' | 'fail' | 'skip', string> = { pass: 'Passes:', fail: 'Fails:', skip: 'Not reached:' }
+
+/**
+ * A row of pill buttons where one is pressed: the picker the interactive figures share. Each
+ * pill is a toggle button (aria-pressed), so it works with Tab and Enter like any button.
+ */
+export function PillGroup({
+  label,
+  options,
+  value,
+  onChange,
+  className = '',
+}: {
+  label: string
+  options: { key: string; label: string }[]
+  value: string
+  onChange: (key: string) => void
+  className?: string
+}) {
+  return (
+    <div role="group" aria-label={label} className={`flex flex-wrap gap-1.5 ${className}`}>
+      {options.map((option) => (
+        <button
+          key={option.key}
+          type="button"
+          aria-pressed={option.key === value}
+          onClick={() => onChange(option.key)}
+          className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
+            option.key === value
+              ? 'border-neutral-900 bg-neutral-900 text-white'
+              : 'border-neutral-900/15 text-neutral-600 hover:border-neutral-900/40'
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function Swatch({ color }: { color: string }) {
   return <span aria-hidden className="inline-block size-2.5 shrink-0 rounded-[3px]" style={{ background: color }} />
 }
@@ -74,7 +114,7 @@ const PARTS = [
   {
     name: 'Discord',
     kind: 'The community',
-    job: 'Every event gets its own channel, opened, archived and reused by the website. Moderators approve new events with buttons.',
+    job: 'Every event I approve gets its own channel, opened, archived and reused by the website. Moderators approve events with buttons.',
   },
 ]
 
@@ -113,7 +153,7 @@ export function SystemOverview() {
 
 // `git log --date=short` on haethon's main branch, bucketed into weeks starting Monday.
 // The last week is partial: the newest commit is from December 2.
-const WEEKS: { start: string; commits: number }[] = [
+const WEEKS: { start: string; commits: number; back?: true }[] = [
   { start: 'Jun 29', commits: 9 },
   { start: 'Jul 6', commits: 33 },
   { start: 'Jul 13', commits: 30 },
@@ -134,11 +174,11 @@ const WEEKS: { start: string; commits: number }[] = [
   { start: 'Oct 26', commits: 0 },
   { start: 'Nov 2', commits: 0 },
   { start: 'Nov 9', commits: 0 },
-  { start: 'Nov 16', commits: 14 },
-  { start: 'Nov 23', commits: 106 },
-  { start: 'Nov 30', commits: 17 },
+  { start: 'Nov 16', commits: 14, back: true },
+  { start: 'Nov 23', commits: 106, back: true },
+  { start: 'Nov 30', commits: 17, back: true },
 ]
-const WEEK_MAX = 106
+const WEEK_MAX = Math.max(...WEEKS.map((week) => week.commits))
 
 /** Commits per week, with the three phases of the project labelled underneath. */
 export function CommitChart() {
@@ -156,7 +196,8 @@ export function CommitChart() {
       }
     >
       <div className={`${CARD} px-4 pt-4 pb-3`}>
-        <p aria-live="polite" className="h-5 text-xs text-neutral-500 tabular-nums">
+        {/* Visual readout only: each bar already carries its count as its accessible name. */}
+        <p aria-hidden className="h-5 text-xs text-neutral-500 tabular-nums">
           {shown ? (
             <>
               Week of {shown.start}: <span className="text-neutral-900">{shown.commits} commits</span>
@@ -185,7 +226,7 @@ export function CommitChart() {
                   week.commits
                     ? {
                         height: `${Math.max(3, (week.commits / WEEK_MAX) * 100)}%`,
-                        background: active === index ? AFTER : index > 19 ? AFTER : BEFORE,
+                        background: week.back ? AFTER : BEFORE,
                         opacity: active === null || active === index ? 1 : 0.55,
                       }
                     : undefined
@@ -200,7 +241,7 @@ export function CommitChart() {
             July: build
           </span>
           <span className="col-span-14 border-t-2 border-dashed border-neutral-300 pt-1 text-center text-neutral-500">
-            15 weeks, no commits
+            15 weeks between commits
           </span>
           <span className="col-span-3 border-t-2 pt-1 text-right text-neutral-700" style={{ borderColor: AFTER }}>
             Cut
@@ -232,20 +273,23 @@ function words(name: string) {
 }
 
 type Listing = { feed: string; name: string; date: string; place: string }
-type Check = { label: string; pass: boolean; note: string }
+type Verdict = 'pass' | 'fail' | 'skip'
+type Check = { label: string; result: Verdict; note: string }
 type Pair = { key: string; a: Listing; b: Listing; checks: Check[]; same: boolean; result: string }
 
-// Every pair is a case from hackathonCrawler/tests/test_dedupe.py (the dates and places are the
-// tests' sample values). Distances are the haversine distance between the tests' coordinates.
+// Every pair is an in person case from hackathonCrawler/tests/test_dedupe.py (dates and places
+// are the tests' sample values). Checks are listed in the order dedupe() runs them: the date
+// gate first, then the name, then the place. The distance is the haversine distance between
+// the test's coordinates.
 const PAIRS: Pair[] = [
   {
     key: 'spartahack',
     a: { feed: 'MLH', name: 'SpartaHack', date: 'Sep 12', place: 'East Lansing' },
     b: { feed: 'Devpost', name: 'SpartaHack 12', date: 'Sep 12', place: 'East Lansing' },
     checks: [
-      { label: 'Name', pass: true, note: 'Both reduce to the single word “spartahack”. The edition number is ignored.' },
-      { label: 'Date', pass: true, note: 'Same start day.' },
-      { label: 'Place', pass: true, note: 'Same city.' },
+      { label: 'Date', result: 'pass', note: 'Same start day.' },
+      { label: 'Name', result: 'pass', note: 'Both reduce to the single word “spartahack”. The edition number is ignored.' },
+      { label: 'Place', result: 'pass', note: 'Same city.' },
     ],
     same: true,
     result: 'Merged. MLH’s record wins, and Devpost’s fills in what MLH left blank: a $5,000 prize and a one line description.',
@@ -255,9 +299,9 @@ const PAIRS: Pair[] = [
     a: { feed: 'Cerebral Valley', name: 'Festiverse 2026: The World’s Biggest Festival Hackathon', date: 'Sep 12', place: 'San Francisco' },
     b: { feed: 'Luma', name: 'Festiverse 2026: The World’s Biggest Festival Hackathon ($300K+ in Prizes)', date: 'Sep 12', place: 'San Francisco' },
     checks: [
-      { label: 'Name', pass: true, note: 'Every word of the shorter name is in the longer one, and there are at least three of them (here, five).' },
-      { label: 'Date', pass: true, note: 'Same start day.' },
-      { label: 'Place', pass: true, note: 'Same city.' },
+      { label: 'Date', result: 'pass', note: 'Same start day.' },
+      { label: 'Name', result: 'pass', note: 'Every word of the shorter name is in the longer one, and there are at least three of them (here, five).' },
+      { label: 'Place', result: 'pass', note: 'Same city.' },
     ],
     same: true,
     result: 'Merged into one event.',
@@ -267,9 +311,9 @@ const PAIRS: Pair[] = [
     a: { feed: 'Luma', name: 'Agents Hackathon', date: 'Sep 12', place: 'London' },
     b: { feed: 'Luma', name: 'Agents Hackathon London Edition', date: 'Sep 12', place: 'London' },
     checks: [
-      { label: 'Name', pass: false, note: 'The shorter name has one meaningful word, “agents”. A subset match needs three, so a vague name can’t swallow a specific one.' },
-      { label: 'Date', pass: true, note: 'Same start day.' },
-      { label: 'Place', pass: true, note: 'Same city.' },
+      { label: 'Date', result: 'pass', note: 'Same start day.' },
+      { label: 'Name', result: 'fail', note: 'The shorter name has one meaningful word, “agents”. Matching a name inside a longer one needs at least three shared words, so a vague name can’t swallow a specific one.' },
+      { label: 'Place', result: 'skip', note: 'Not reached.' },
     ],
     same: false,
     result: 'Kept as two events.',
@@ -279,45 +323,21 @@ const PAIRS: Pair[] = [
     a: { feed: 'Luma', name: 'Bay-Valley Hacks', date: 'Sep 12', place: 'Mountain House, CA' },
     b: { feed: 'Hack Club', name: 'Bay-Valley Hacks', date: 'Sep 12', place: 'Dublin, CA' },
     checks: [
-      { label: 'Name', pass: true, note: 'Identical words.' },
-      { label: 'Date', pass: true, note: 'Same start day.' },
-      { label: 'Place', pass: true, note: 'Different towns, but 35 km apart. Anything within 100 km counts as the same place.' },
+      { label: 'Date', result: 'pass', note: 'Same start day.' },
+      { label: 'Name', result: 'pass', note: 'Identical words.' },
+      { label: 'Place', result: 'pass', note: 'Different towns, but 35 km apart. Anything within 100 km counts as the same place.' },
     ],
     same: true,
     result: 'Merged. Hack Club only lists high school events, so the merged event keeps its “high schoolers only” flag.',
-  },
-  {
-    key: 'cosmo',
-    a: { feed: 'Hack Club', name: 'Cosmo Hacks', date: 'Dec 18', place: 'Online' },
-    b: { feed: 'Devpost', name: 'Cosmo Hacks 2026', date: 'Dec 19', place: 'Online' },
-    checks: [
-      { label: 'Name', pass: true, note: 'Both reduce to “cosmo”.' },
-      { label: 'Date', pass: true, note: 'A day apart, which is allowed between different sites: Devpost lists the submission window, Hack Club the event day.' },
-      { label: 'Place', pass: true, note: 'Both online.' },
-    ],
-    same: true,
-    result: 'Merged into one event.',
   },
   {
     key: 'hack-night',
     a: { feed: 'Luma', name: 'Hack Night', date: 'Dec 1', place: 'San Francisco' },
     b: { feed: 'Luma', name: 'Hack Night', date: 'Dec 2', place: 'San Francisco' },
     checks: [
-      { label: 'Name', pass: true, note: 'Identical words.' },
-      { label: 'Date', pass: false, note: 'A day apart on the same site means two separate nights, so the one day allowance doesn’t apply.' },
-      { label: 'Place', pass: true, note: 'Same city.' },
-    ],
-    same: false,
-    result: 'Kept as two events.',
-  },
-  {
-    key: 'global-ai',
-    a: { feed: 'Luma', name: 'Global AI Hackathon', date: 'Dec 5', place: 'San Francisco' },
-    b: { feed: 'Devpost', name: 'Global AI Hackathon', date: 'Dec 5', place: 'Online' },
-    checks: [
-      { label: 'Name', pass: true, note: 'Identical words.' },
-      { label: 'Date', pass: true, note: 'Same start day.' },
-      { label: 'Place', pass: false, note: 'One is in person and one is online. That’s usually a global online round plus a local edition.' },
+      { label: 'Date', result: 'fail', note: 'A day apart is allowed between different sites, because Devpost lists the submission window and Hack Club the event day. On the same site it means two separate nights.' },
+      { label: 'Name', result: 'skip', note: 'Not reached.' },
+      { label: 'Place', result: 'skip', note: 'Not reached.' },
     ],
     same: false,
     result: 'Kept as two events.',
@@ -332,10 +352,12 @@ function ListingCard({ listing }: { listing: Listing }) {
       <p className="mt-1 text-xs text-neutral-500">
         {listing.date} · {listing.place}
       </p>
-      <p className="mt-2 flex flex-wrap gap-1" aria-label="Words that count">
+      <p className="mt-2 flex flex-wrap gap-1">
+        <span className="sr-only">Words that count: </span>
         {words(listing.name).map(({ word, counts }, index) => (
           <span
             key={`${word}${index}`}
+            aria-hidden={!counts}
             className={`rounded px-1.5 py-px font-mono text-[11px] ${
               counts ? 'bg-[rgb(154_79_28/0.12)] text-[rgb(110_56_20)]' : 'text-neutral-400 line-through'
             }`}
@@ -349,19 +371,33 @@ function ListingCard({ listing }: { listing: Listing }) {
 }
 
 /**
- * Pairs of listings the crawler has to decide about. The reader guesses, then sees the three
- * checks the crawler runs and what it decided.
+ * Pairs of listings the crawler has to decide about. The reader guesses, then sees the checks
+ * the crawler runs and what it decided. Focus follows the reveal: to the verdict after a
+ * guess, back to the first guess button after "Next pair".
  */
 export function SameEventQuiz() {
   const [index, setIndex] = useState(0)
   const [guess, setGuess] = useState<boolean | null>(null)
+  const verdictRef = useRef<HTMLParagraphElement>(null)
+  const guessRef = useRef<HTMLButtonElement>(null)
+  const pendingFocus = useRef<'verdict' | 'guess' | null>(null)
   const pair = PAIRS[index]
   const revealed = guess !== null
-  const resultId = useId()
 
-  const choose = (next: number) => {
+  useEffect(() => {
+    const target = pendingFocus.current === 'verdict' ? verdictRef.current : pendingFocus.current === 'guess' ? guessRef.current : null
+    target?.focus()
+    pendingFocus.current = null
+  }, [index, guess])
+
+  const choose = (next: number, focus: boolean) => {
     setIndex(next)
     setGuess(null)
+    if (focus) pendingFocus.current = 'guess'
+  }
+  const answer = (value: boolean) => {
+    setGuess(value)
+    pendingFocus.current = 'verdict'
   }
 
   return (
@@ -370,47 +406,35 @@ export function SameEventQuiz() {
       title="Same event or not? Guess, then see what the crawler decides"
       caption={
         <>
-          Every pair is a case from the crawler's test suite. Highlighted words are the ones the name check
-          compares; struck out words (generic words like “hackathon”, numbers, and words of two letters or
-          fewer) are ignored.
+          Every pair is a case from the crawler's test suite. Highlighted words are the ones the name check compares;
+          struck out words (generic words like “hackathon”, numbers, and words of two letters or fewer) are ignored.
         </>
       }
     >
       <div className={`${CARD} p-3 sm:p-4`}>
-        <div role="tablist" aria-label="Example pairs" className="flex flex-wrap gap-1.5">
-          {PAIRS.map((candidate, candidateIndex) => (
-            <button
-              key={candidate.key}
-              type="button"
-              role="tab"
-              aria-selected={candidateIndex === index}
-              aria-controls={resultId}
-              onClick={() => choose(candidateIndex)}
-              className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
-                candidateIndex === index
-                  ? 'border-neutral-900 bg-neutral-900 text-white'
-                  : 'border-neutral-900/15 text-neutral-600 hover:border-neutral-900/40'
-              }`}
-            >
-              {candidate.a.name.split(/[:(]/)[0].trim()}
-            </button>
-          ))}
+        <PillGroup
+          label="Example pairs"
+          options={PAIRS.map((candidate) => ({ key: candidate.key, label: candidate.a.name.split(/[:(]/)[0].trim() }))}
+          value={pair.key}
+          onChange={(key) => choose(PAIRS.findIndex((candidate) => candidate.key === key), false)}
+        />
+
+        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+          <ListingCard listing={pair.a} />
+          <ListingCard listing={pair.b} />
         </div>
 
-        <div id={resultId} role="tabpanel" className="mt-4">
-          <div className="grid gap-2 sm:grid-cols-2">
-            <ListingCard listing={pair.a} />
-            <ListingCard listing={pair.b} />
-          </div>
-
+        {/* Always mounted, so screen readers announce the verdict when it appears inside. */}
+        <div aria-live="polite" className="mt-4">
           {!revealed ? (
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="mr-1 text-sm text-neutral-700">Your call:</span>
               {[true, false].map((value) => (
                 <button
                   key={String(value)}
+                  ref={value ? guessRef : undefined}
                   type="button"
-                  onClick={() => setGuess(value)}
+                  onClick={() => answer(value)}
                   className="rounded-md border border-neutral-900/15 bg-white px-3 py-1.5 text-sm text-neutral-800 transition-colors hover:border-neutral-900/40"
                 >
                   {value ? 'Same event' : 'Two events'}
@@ -418,8 +442,8 @@ export function SameEventQuiz() {
               ))}
             </div>
           ) : (
-            <div aria-live="polite" className="mt-4">
-              <p className="text-sm text-neutral-900">
+            <div>
+              <p ref={verdictRef} tabIndex={-1} className="text-sm text-neutral-900 outline-offset-4">
                 <span className="font-medium">{pair.same ? 'Same event.' : 'Two different events.'}</span>{' '}
                 <span className="text-neutral-500">
                   {guess === pair.same ? 'You agreed with the crawler.' : 'The crawler disagrees with you.'}
@@ -427,11 +451,11 @@ export function SameEventQuiz() {
               </p>
               <ul className="mt-3 space-y-2">
                 {pair.checks.map((check) => (
-                  <li key={check.label} className="flex gap-2.5 text-sm leading-6">
-                    <Mark result={check.pass ? 'pass' : 'fail'} />
+                  <li key={check.label} className={`flex gap-2.5 text-sm leading-6 ${check.result === 'skip' ? 'text-neutral-400' : ''}`}>
+                    <Mark result={check.result} />
                     <span>
-                      <span className="font-medium text-neutral-900">{check.label}.</span>{' '}
-                      <span className="sr-only">{check.pass ? 'Passes.' : 'Fails.'}</span>
+                      <span className={`font-medium ${check.result === 'skip' ? '' : 'text-neutral-900'}`}>{check.label}.</span>{' '}
+                      <span className="sr-only">{RESULT_LABEL[check.result]}</span>
                       {check.note}
                     </span>
                   </li>
@@ -440,7 +464,7 @@ export function SameEventQuiz() {
               <p className="mt-3 border-t border-neutral-900/10 pt-3 text-sm leading-6 text-neutral-700">{pair.result}</p>
               <button
                 type="button"
-                onClick={() => choose((index + 1) % PAIRS.length)}
+                onClick={() => choose((index + 1) % PAIRS.length, true)}
                 className="mt-3 text-sm text-neutral-700 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-500"
               >
                 Next pair
@@ -459,7 +483,8 @@ export function SameEventQuiz() {
 
 type Speed = { label: string; before: number; after: number; unit: 'ms' | 's' }
 
-// haethon docs/perf, medians from production builds (PR #27).
+// haethon docs/perf (PR #27). Page timings are medians from production builds; the vote and import
+// rows time the server handler against a test database (docs/perf/4-import-votes-db.md).
 const SPEEDS: Speed[] = [
   { label: 'Homepage click until cards show', before: 763, after: 81, unit: 'ms' },
   { label: 'Search for Canada plus a keyword', before: 110.6, after: 1.5, unit: 'ms' },
@@ -481,8 +506,9 @@ export function SpeedupChart() {
       title="Before and after the speed pass"
       caption={
         <>
-          Medians from production builds, in the repo's docs/perf. Each row is scaled to its own “before”, so
-          bar length shows the share of the wait that's left.
+          Medians from the speed pass reports in the repo's docs/perf. The vote and import rows time the server
+          handler against a test database. Each row is scaled to its own “before”, so bar length shows the share of
+          the wait that's left.
         </>
       }
     >
@@ -616,8 +642,9 @@ export function FeedHealth() {
       caption={
         <>
           From the run report on the crawler's state branch. The tick is each feed's usual count (the median of
-          the seven runs before); the shaded stretch is under half of it, where the run would have failed and
-          emailed me. Devpost looks small because the crawler drops Devpost’s online events (92 that morning).
+          the seven runs before). The thin red track under each bar is the alarm zone: a count that low would have
+          failed the run and emailed me. The crawler keeps only in person events, and Devpost looks small because 92
+          of its listings were online that morning.
         </>
       }
     >
@@ -629,7 +656,7 @@ export function FeedHealth() {
           <span aria-hidden className="inline-block h-3 w-0.5 bg-neutral-900" /> Usual
         </span>
         <span className="flex items-center gap-1.5">
-          <span aria-hidden className="inline-block size-2.5 rounded-[3px] bg-[rgb(176_80_60/0.18)]" /> Alarm zone
+          <span aria-hidden className="inline-block h-1.5 w-3 rounded-full bg-[rgb(176_80_60/0.55)]" /> Alarm zone
         </span>
       </div>
       <ul className="space-y-2.5">
@@ -637,22 +664,21 @@ export function FeedHealth() {
           <li key={feed.name} className="grid grid-cols-[6.5rem_1fr] items-center gap-3 text-sm sm:grid-cols-[8rem_1fr]">
             <span className="truncate text-neutral-800">{feed.name}</span>
             <div className="relative flex items-center gap-2">
-              <div className="relative h-4 flex-1">
-                <span
-                  aria-hidden
-                  className="absolute inset-y-0 left-0 rounded-l-[3px] bg-[rgb(176_80_60/0.18)]"
-                  style={{ width: `${(feed.usual / 2 / FEED_MAX) * 100}%` }}
-                />
-                <span
-                  aria-hidden
-                  className="absolute top-1 bottom-1 left-0 rounded-r-[3px]"
-                  style={{ width: `${(feed.found / FEED_MAX) * 100}%`, background: AFTER }}
-                />
-                <span
-                  aria-hidden
-                  className="absolute -inset-y-0.5 w-0.5 bg-neutral-900"
-                  style={{ left: `${(feed.usual / FEED_MAX) * 100}%` }}
-                />
+              {/* The bar on top, and the alarm zone on its own thin track underneath, on one scale. */}
+              <div aria-hidden className="relative flex-1">
+                <div className="relative h-2.5">
+                  <span
+                    className="absolute inset-y-0 left-0 rounded-r-[3px]"
+                    style={{ width: `${(feed.found / FEED_MAX) * 100}%`, background: AFTER }}
+                  />
+                  <span className="absolute -inset-y-1 w-0.5 bg-neutral-900" style={{ left: `${(feed.usual / FEED_MAX) * 100}%` }} />
+                </div>
+                <div className="mt-1 h-1.5 rounded-full bg-neutral-900/[0.05]">
+                  <span
+                    className="block h-full rounded-full bg-[rgb(176_80_60/0.55)]"
+                    style={{ width: `${(feed.usual / 2 / FEED_MAX) * 100}%` }}
+                  />
+                </div>
               </div>
               <span className="w-8 text-right text-xs text-neutral-700 tabular-nums">{feed.found}</span>
               <span className="sr-only">
@@ -670,17 +696,16 @@ export function FeedHealth() {
 export function RunFunnel() {
   const stages = [
     { value: '376', label: 'usable listings from five feeds' },
-    { value: '307', label: 'events after merging repeats and setting aside a few without dates' },
+    { value: '307', label: 'events after merging 69 listings that were repeats' },
     { value: '47', label: 'sent to the website: 36 new, 11 changed. The other 260 hadn’t changed.' },
   ]
   return (
     <Frame caption="The same December 2 run, from its report. Most mornings, most of the catalog is unchanged, so most of it is never sent.">
       <ol className="grid gap-2 sm:grid-cols-3">
-        {stages.map((stage, index) => (
+        {stages.map((stage) => (
           <li key={stage.value} className={`${CARD} px-4 py-3`}>
             <p className="font-serif text-3xl text-neutral-900 tabular-nums">{stage.value}</p>
             <p className="mt-1 text-sm leading-6">{stage.label}</p>
-            <span className="sr-only">{index < stages.length - 1 ? 'then' : ''}</span>
           </li>
         ))}
       </ol>
@@ -692,13 +717,13 @@ export function RunFunnel() {
 /* The quote check                                                                             */
 /* ------------------------------------------------------------------------------------------ */
 
-type Verdict = 'pass' | 'fail' | 'skip'
 type Answer = { key: string; label: string; page: string; date: string; quote: string; results: Verdict[]; outcome: string }
 
+// The order _checked_deadline() in hackathonCrawler/scraper/enrich.py runs them in.
 const QUOTE_CHECKS = [
-  'The quote appears word for word on a page the crawler sent',
-  'It’s about applications closing, not project submissions or volunteers',
-  'The date is before the event starts, and no more than a year before',
+  'The quote appears on a page the crawler sent (ignoring case, spacing and curly quotes)',
+  'The quote itself is about applications closing, not project submissions, volunteers or judges',
+  'The date is no later than the start day, no more than a year before it, and not before applications open',
   'The quote holds exactly one date, and it’s the date the model answered',
 ]
 
@@ -772,23 +797,12 @@ export function QuoteCheck() {
       caption="The page and answers are from the crawler's tests (MapleHacks 2027 is a made up event that starts January 16). Checks run in order and stop at the first failure."
     >
       <div className={`${CARD} p-3 sm:p-4`}>
-        <div role="group" aria-label="Pick an answer" className="flex flex-wrap gap-1.5">
-          {ANSWERS.map((candidate) => (
-            <button
-              key={candidate.key}
-              type="button"
-              aria-pressed={candidate.key === key}
-              onClick={() => setKey(candidate.key)}
-              className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
-                candidate.key === key
-                  ? 'border-neutral-900 bg-neutral-900 text-white'
-                  : 'border-neutral-900/15 text-neutral-600 hover:border-neutral-900/40'
-              }`}
-            >
-              {candidate.label}
-            </button>
-          ))}
-        </div>
+        <PillGroup
+          label="Pick an answer"
+          options={ANSWERS.map((candidate) => ({ key: candidate.key, label: candidate.label }))}
+          value={key}
+          onChange={setKey}
+        />
 
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           <div className="rounded-lg border border-neutral-900/10 bg-white px-3 py-2.5">
@@ -815,7 +829,7 @@ export function QuoteCheck() {
               <li key={check} className={`flex gap-2.5 text-sm leading-6 ${result === 'skip' ? 'text-neutral-400' : ''}`}>
                 <Mark result={result} />
                 <span>
-                  <span className="sr-only">{result === 'pass' ? 'Passes: ' : result === 'fail' ? 'Fails: ' : 'Not reached: '}</span>
+                  <span className="sr-only">{RESULT_LABEL[result]} </span>
                   {check}
                 </span>
               </li>
@@ -914,7 +928,7 @@ const CATALOG_FILES = [
   { name: 'catalog', kb: 45, size: '45 KB', when: 'right after the page paints', what: 'every listing, without blurbs or votes' },
   { name: 'catalog/votes', kb: 1, size: 'under 1 KB', when: 'right after the catalog', what: 'up and down totals for each event' },
   { name: 'catalog/descriptions', kb: 40, size: '40 KB', when: 'only when a search first needs a blurb', what: 'each event’s blurb' },
-  { name: 'catalog/versions', kb: 0.11, size: 'about 110 B', when: 'every minute while the tab is open', what: 'a fingerprint of the other three' },
+  { name: 'catalog/versions', kb: 0.11, size: 'about 110 B', when: 'every minute while the tab is visible', what: 'a fingerprint of the other three' },
 ]
 
 /** The four static files the catalog ships as, with their sizes drawn to scale. */
@@ -1071,5 +1085,46 @@ export function Takeaway({ children }: { children: ReactNode }) {
     <p className="border-l-2 py-1 pl-4 font-serif text-lg leading-7 text-neutral-800" style={{ borderColor: BEFORE }}>
       {children}
     </p>
+  )
+}
+
+/**
+ * The landing page demo. Unlike Writeup's Clip, it always shows native controls, so a looping
+ * clip can be paused; it autoplays only when the reader hasn't asked for reduced motion.
+ */
+export function DemoClip({
+  src,
+  poster,
+  width,
+  height,
+  label,
+  caption,
+}: {
+  src: string
+  poster: string
+  width: number
+  height: number
+  label: string
+  caption: ReactNode
+}) {
+  const [autoPlay] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  return (
+    <figure className="my-8 lg:-mx-24">
+      <video
+        src={src}
+        poster={poster}
+        width={width}
+        height={height}
+        aria-label={label}
+        autoPlay={autoPlay}
+        controls
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        className="h-auto w-full rounded-lg shadow-[0_1px_2px_rgb(0_0_0/0.12),0_8px_24px_-12px_rgb(0_0_0/0.25)]"
+      />
+      <figcaption className={CAPTION}>{caption}</figcaption>
+    </figure>
   )
 }

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { PillGroup } from './HnaCharts'
 
 /**
  * Diagrams for the HNA write-up. The architecture map is inline SVG on a fixed canvas that
@@ -99,7 +100,7 @@ const JOURNEYS: Journey[] = [
     steps: [
       'Each morning the crawler posts new and changed events, 25 per request, with a shared secret in the header.',
       'The route saves them and replies straight away. Slow work, like checking cover images and making thumbnails, runs after the reply.',
-      'Each newly approved event gets a Discord channel job, which the worker carries out through Discord’s API.',
+      'Events I’ve marked HNA approved, or that inherit approval from last year’s edition, get a Discord channel job, which the worker carries out through Discord’s API.',
       'The catalog files are rebuilt immediately so the new events show up.',
     ],
   },
@@ -188,31 +189,23 @@ export function ArchitectureExplorer() {
   return (
     <figure className="my-8 lg:-mx-12">
       <div className="rounded-xl border border-neutral-900/10 bg-white/50">
-        <div role="group" aria-label="Pick a journey" className="flex flex-wrap gap-1.5 border-b border-neutral-900/10 p-3">
-          {[...JOURNEYS, { key: 'all', label: 'Everything' }].map((option) => (
-            <button
-              key={option.key}
-              type="button"
-              aria-pressed={key === option.key}
-              onClick={() => setKey(option.key)}
-              className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
-                key === option.key
-                  ? 'border-neutral-900 bg-neutral-900 text-white'
-                  : 'border-neutral-900/15 text-neutral-600 hover:border-neutral-900/40'
-              }`}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        <PillGroup
+          label="Pick a journey"
+          className="border-b border-neutral-900/10 p-3"
+          options={[...JOURNEYS, { key: 'all', label: 'Everything' }].map(({ key: option, label }) => ({ key: option, label }))}
+          value={key}
+          onChange={setKey}
+        />
+        <p className="px-4 pt-3 text-xs text-neutral-500 md:hidden">Scroll the map sideways to see all three columns.</p>
 
-        <div className="overflow-x-auto p-4">
+        {/* Focusable so keyboard users can scroll it on narrow screens. */}
+        <div tabIndex={0} aria-label="Architecture map, scrolls sideways" className="overflow-x-auto p-4 outline-offset-[-2px]">
           <svg
             viewBox="0 0 760 394"
             width="100%"
             role="img"
             aria-label="Architecture map. Clients on the left (your browser, the crawler, Discord), Vercel in the middle (a CDN, route handlers and a channel job worker), and services on the right (Neon Postgres, UploadThing, the Discord API)."
-            style={{ minWidth: 620, fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' }}
+            style={{ minWidth: 560, fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif' }}
           >
             <defs>
               <Marker id="hna-arrow" color={LINE} />
@@ -255,7 +248,7 @@ export function ArchitectureExplorer() {
         </div>
       </div>
       <figcaption className={CAPTION}>
-        Pick a journey to light up the parts it touches. On a phone, the map scrolls sideways.
+        Pick a journey to light up the parts it touches.
       </figcaption>
     </figure>
   )
@@ -288,7 +281,7 @@ const CRAWL_STEPS = [
 const OUTCOMES = [
   { title: 'Published', body: 'From a feed I trust, and not a likely repeat of an event already listed.', accent: true },
   { title: 'Waits for a person', body: 'Looks like an event already in the catalog, or came from a feed I don’t trust on its own.' },
-  { title: 'Fix queue', body: 'Couldn’t become an event: no country, unclear dates, or not clearly a hackathon.' },
+  { title: 'Fix queue', body: 'A listing the crawler couldn’t turn into an event, like one with no country or unclear dates.' },
 ]
 
 /** The daily run, top to bottom, then the three ways an event can land on the website. */
@@ -466,22 +459,18 @@ const LANES = [
   {
     name: 'Search',
     finding: 'The SQL took under a millisecond. Two or three back and forth trips to the database per search cost over 100 ms.',
-    result: '110.6 ms → 1.5 ms',
   },
   {
     name: 'Navigation',
     finding: 'The cards were on the page at 96 ms. A 0.7 second entrance animation hid them on every visit.',
-    result: '763 ms → 81 ms',
   },
   {
     name: 'Sitewide efficiency',
     finding: 'Checking who you are hit the database. The app’s user id could come from the session token instead.',
-    result: '27.5 ms → 2 ms',
   },
   {
     name: 'Imports and the database',
-    finding: 'Casting a vote took 5 back and forth trips to the database, and importing one event took 17.',
-    result: '5 and 17 trips → 1 and 2',
+    finding: 'Casting a vote took 5 back and forth trips to the database, and approving one import card took 17.',
   },
 ]
 
@@ -492,13 +481,10 @@ export function ParallelAgents() {
       <div className="rounded-xl border border-neutral-900/10 bg-white/50 p-3 sm:p-4">
         <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {LANES.map((lane, index) => (
-            <li key={lane.name} className={`${STEP} flex flex-col`}>
+            <li key={lane.name} className={STEP}>
               <p className="font-mono text-[11px] text-neutral-400">agent {index + 1}</p>
               <p className="text-sm font-medium text-neutral-900">{lane.name}</p>
-              <p className="mt-1.5 flex-1 text-sm leading-6">{lane.finding}</p>
-              <p className="mt-2 border-t border-neutral-900/10 pt-2 text-xs font-medium text-neutral-900 tabular-nums">
-                {lane.result}
-              </p>
+              <p className="mt-1.5 text-sm leading-6">{lane.finding}</p>
             </li>
           ))}
         </ol>
@@ -508,8 +494,8 @@ export function ParallelAgents() {
         </p>
       </div>
       <figcaption className={CAPTION}>
-        How the speed pass was split. Each agent had to back its change with before and after numbers from a production
-        build.
+        How the speed pass was split, and what each agent found. Each one had to back its change with before and after
+        numbers.
       </figcaption>
     </figure>
   )
@@ -540,7 +526,7 @@ export function NameMatch() {
         <p className={`${STEP} text-sm text-neutral-800`}>Hack the North 2026</p>
       </div>
       <figcaption className={CAPTION}>
-        Before comparing, the sync strips a leading date, the year, an edition number, and then every dash, emoji and
+        Before comparing, the sync strips a leading date, the year and an edition number, then every dash, emoji and
         accent. These three hand made channels and the event all reduce to the same key.
       </figcaption>
     </figure>

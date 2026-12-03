@@ -4,6 +4,7 @@ import {
   CodeAlphabet,
   CommitChart,
   CutList,
+  DemoClip,
   FeedHealth,
   PipelineStages,
   ProofLadder,
@@ -27,7 +28,7 @@ import {
   RateLimitTimeline,
   TriggerTrap,
 } from '../components/HnaDiagrams'
-import { C, Clip, Code, Figure, Section, SubHeading, TextLink, Toc, type TocEntry } from '../components/Writeup'
+import { C, Code, Figure, Section, SubHeading, TextLink, Toc, type TocEntry } from '../components/Writeup'
 import { LANDING_DEMO, MEDIA } from './hna/media'
 
 const REPO = 'https://github.com/Hackathons-North-America/haethon'
@@ -112,8 +113,8 @@ function HnaPage() {
           HNA is the largest database of hackathons in North America, and the community around it has grown
           past 6,000 members. Think of it as a departures board for hackathons. Every morning a crawler
           collects listings from five public sites and merges the repeats. The website shows all of them in one
-          search, tracks what you've applied to, and lets you prove which ones you actually went to. Each event
-          also gets its own Discord channel, which the site opens, archives and reuses by itself.
+          search, tracks what you've applied to, and lets you prove which ones you actually went to. Each event I
+          approve also gets its own Discord channel, which the site opens, archives and reuses by itself.
         </p>
         <p>
           I built all of it: the website (called Haethon in the repo), the crawler that feeds it, and the
@@ -194,8 +195,7 @@ function HnaPage() {
           copy of the catalog driven by a scripted cursor <Pr n={51} />. Its motion is done in JavaScript, because
           a global transition rule in the app kept overriding the CSS transforms.
         </p>
-        <Clip
-          wide
+        <DemoClip
           src={LANDING_DEMO.src}
           poster={LANDING_DEMO.poster}
           width={LANDING_DEMO.width}
@@ -218,7 +218,7 @@ function HnaPage() {
           run a server function. Every function call is billed, and any call that touches the database wakes it up
           (Neon suspends after five idle minutes, and only bills for compute while it's awake).
         </p>
-        <Takeaway>Browsing reads prebuilt files. Only writes run code.</Takeaway>
+        <Takeaway>Browsing reads prebuilt files. Server code runs when you sign in or change something.</Takeaway>
         <ArchitectureExplorer />
         <p>
           <C>/hackathons</C> is fully static and rebuilt at most every ten minutes. Its layout never calls{' '}
@@ -233,6 +233,13 @@ function HnaPage() {
           app's own user id is stored in Clerk's session token, so the busy paths know who you are without asking
           the database. Reading it from there took an auth check from 27.5 ms to 2 ms.
         </p>
+        <Figure
+          wide
+          image={MEDIA.sidePanel}
+          alt="A hackathon's details open in a side panel over the catalog grid"
+          caption="Clicking a card opens its details in a side panel over the grid. Opening the same link directly gives you the full page."
+        />
+
       </Section>
 
       <Section id="ingestion" title="Where events come from">
@@ -299,7 +306,8 @@ export function feedChanges(previous: Record<string, unknown>, incoming: Record<
         <p>
           The hardest part of the crawler is deciding when two listings are the same event. The same hackathon
           shows up on MLH, Luma and Devpost under slightly different names, with start dates a day apart because
-          Devpost lists the submission window and Hack Club lists the event day.
+          Devpost lists the submission window and Hack Club lists the event day. (Online events are dropped before
+          this step; the catalog lists in person events.)
         </p>
         <p>
           The crawler works in two passes. First it links listings that share something exact: a feed id, the same
@@ -333,10 +341,9 @@ for position, left in enumerate(dated):
 `}</Code>
         </ShowCode>
         <p>
-          Several of these rules came from real mistakes. The three word minimum keeps "Agents Hackathon London"
-          from swallowing "Agents Hackathon". The 100 km allowance exists because a venue in Mountain House was
-          also listed as Dublin, CA. And an online round and an in person edition with the same name really are
-          different events.
+          Several of these rules came from real mistakes. The three word minimum keeps "Agents Hackathon" from
+          matching "Agents Hackathon London Edition". The 100 km allowance exists because a venue in Mountain House
+          was also listed as Dublin, CA.
         </p>
       </Section>
 
@@ -354,7 +361,7 @@ for position, left in enumerate(dated):
         </p>
         <p>
           On the December 2 run the crawler made 38 new AI requests (and reused 265 answers from earlier runs),
-          filled 11 deadlines and 16 prize totals, and threw away 18 answers that failed these checks. The budget is
+          filled 11 deadlines and 16 prize totals, and threw away 18 answers that failed checks like these. The budget is
           capped at $5 a month; all of November used about 12 cents. Deadlines are still rare even so: after that
           run, only 7% of US and Canada events had one.
         </p>
@@ -379,8 +386,8 @@ for position, left in enumerate(dated):
         <p>
           The reports were more useful than the fixes, because two findings changed how I thought about the app.
           The database was never the slow part: a search query took under a millisecond, and the time went to two
-          or three trips back and forth to it, one after another. And the slowest click on the site was mostly
-          waiting for an animation:
+          or three trips back and forth to it, one after another. And the most common click, from the homepage
+          to the catalog, was mostly waiting for an animation:
         </p>
         <WaitBreakdown />
         <SpeedupChart />
@@ -404,7 +411,8 @@ for position, left in enumerate(dated):
           The next step <Pr n={31} /> was to ship the whole catalog to the browser as a static file and run the
           same filter function there. I checked the browser's answers against the server's on 114
           combinations (19 sets of filters, 2 sorts, 3 page offsets) over the 310 real listings, and every one
-          matched. A signed out search now makes zero requests.
+          matched. Once the catalog has loaded, a signed out search is answered inside the tab, without waiting on a
+          server.
         </p>
         <ShowCode label="Show the catalog route">
           <Code file="haethon/app/api/hackathons/catalog/route.ts" lang="ts">{`
@@ -423,8 +431,8 @@ export function GET() {
         </ShowCode>
         <p>
           One file turned out to be too big for people who never search, so it became four <Pr n={38} />, split by
-          how often each part changes and how soon it's needed. On a slow 3G connection, the first search now draws
-          in 81 ms instead of 224.
+          how often each part changes and how soon it's needed. On a slow 3G connection, the cards of the first search
+          now draw in 81 ms instead of 224. The tradeoff is that their blurbs fill in later, at about 1.6 seconds.
         </p>
         <CatalogFiles />
         <Figure
@@ -468,12 +476,6 @@ export function GET() {
           A later change <Pr n={44} /> made approval carry over to next year's edition of the same event, and made
           it the thing that decides whether an event gets a Discord channel.
         </p>
-        <Figure
-          wide
-          image={MEDIA.sidePanel}
-          alt="A hackathon's details open in a side panel over the catalog grid"
-          caption="Clicking a card opens its details in a side panel over the grid. Opening the same link directly gives you the full page."
-        />
       </Section>
 
       <Section id="discord" title="Discord runs itself">
@@ -484,13 +486,14 @@ export function GET() {
         <ChannelLifecycle />
         <p>
           Some channels were made by hand before the sync existed, and the sync kept making a second one next to
-          them <Pr n={13} />. Names are now reduced to a simple key before matching. Matching is still exact after
+          them <Pr n={13} />. Names are now reduced to a simple key before matching, and later changes taught that
+          key about unpadded dates <Pr n={58} /> and edition numbers <Pr n={59} />. Matching is still exact after
           that, with no fuzzy guessing, because a wrong match renames someone else's channel.
         </p>
         <NameMatch />
         <p>
-          Moderation moved into Discord as well <Pr n={39} />. A private review channel shows one waiting event at
-          a time with Approve, Reject and Merge buttons. Each button press arrives as a request signed with Ed25519,
+          Moderation moved into Discord as well <Pr n={39} />. A private review channel shows waiting events with
+          Approve, Reject and Merge buttons, one at a time since <Pr n={43} />. Each button press arrives as a request signed with Ed25519,
           and goes through the same review code as the website, so deciding in either place settles both. Anyone in
           the server can suggest an event with <C>/add-hackathon</C>, which walks them through the website's form
           in a few Discord popups.
@@ -515,9 +518,10 @@ export function GET() {
         <RateLimitTimeline />
         <p>
           Now any wait over 5 seconds throws an error instead, and the job is tried again later. Channel jobs live in
-          a Postgres table <Pr n={27} />. A lock held for the length of a database transaction makes sure only one
-          worker runs at a time across every deployment, and jobs abandoned for 90 seconds get picked up again.
-          Vercel Queue wakes the worker at the moment Discord said to retry <Pr n={42} />.
+          a Postgres table <Pr n={27} />. A worker claims a job inside a database transaction that holds a lock, and
+          the job stays marked as running while it works, so a second worker can't start alongside it on any
+          deployment. A job that has been running for 90 seconds counts as abandoned and is picked up again. Vercel
+          Queue wakes the worker at the moment Discord said to retry <Pr n={42} />.
         </p>
         <ShowCode label="Show the rate limit guard">
           <Code file="haethon/lib/discord/rest.ts" lang="ts">{`
@@ -574,8 +578,8 @@ if (!parsed.bio?.toLowerCase().includes(profile.devpostVerificationCode.toLowerC
         <p>
           My favourite bug lived here <Pr n={47} />. A Devpost import failed with{' '}
           <C>invalid input value for enum attendance_source: "system_verified"</C>. Both production databases
-          recorded the migration that adds that value as applied, and neither had it. I applied the SQL by hand and
-          made import retries safe to repeat, because the crash had left half an import behind and a retry would
+          recorded the migration that adds that value as applied, and neither had it. I applied the missing value by hand
+          and made import retries safe to repeat, because the crash had left half an import behind and a retry would
           have duplicated it.
         </p>
       </Section>
