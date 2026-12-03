@@ -306,10 +306,12 @@ export function DaylightSaving() {
 
 /* Launch month and the weekend --------------------------------------------------------------- */
 
-// When each feature reached main (squash merges, Eastern), not when it was committed on a branch.
+// When each feature reached main (Eastern), not when it was committed on a branch. March 1's
+// staging merges (#47 to #49) changed nothing on main; the 10:45 pm hotfix b0e71a4 is what opened
+// the schedule to hackers.
 const LAUNCHES = [
   { date: 'Feb 5', what: 'Applications open', detail: 'the commit at 2:21 pm is titled “APPS ARE LIVE”' },
-  { date: 'Mar 1', what: 'Schedule live', detail: 'with a hotfix straight to main that night' },
+  { date: 'Mar 1', what: 'Schedule open to hackers', detail: 'a 10:45 pm hotfix straight to main removed its “Will be live soon” screen' },
   { date: 'Mar 2', what: 'Schedule public', detail: 'anyone with the link can open it' },
   { date: 'Mar 5', what: 'QR codes and profiles', detail: 'email yourself a copy; skills and conversation starters' },
 ]

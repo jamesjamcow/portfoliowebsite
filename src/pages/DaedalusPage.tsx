@@ -297,8 +297,7 @@ export function resolvePhase(input: {
 
       <Section id="weekend" title="Event weekend">
         <p>
-          Applications opened on February 5. Over the next month, features reached the live site one merge at a
-          time:
+          Applications opened on February 5. Over the next month, features went live on main one at a time:
         </p>
         <Fig>
           <LaunchMonth />

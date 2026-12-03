@@ -201,7 +201,7 @@ export function LockRace() {
         ))}
       </div>
 
-      <div aria-live="polite">
+      <div>
         <div className="mt-4 grid grid-cols-[1.5rem_1fr_1fr] gap-x-2 gap-y-1.5 text-[13px] leading-5">
           <span />
           <span className="text-[11px] font-medium tracking-wider text-neutral-500 uppercase">Volunteer A</span>
@@ -226,6 +226,7 @@ export function LockRace() {
         </div>
 
         <p
+          aria-live="polite"
           className="mt-4 rounded-md px-3 py-2 text-sm leading-6"
           style={{ background: good ? 'rgb(196 162 122 / 0.2)' : 'rgb(0 0 0 / 0.05)', color: good ? 'rgb(64 48 32)' : 'rgb(64 64 64)' }}
         >
