@@ -382,8 +382,8 @@ function ParallelComputerUsePage() {
 
       <Prose>
         <p>
-          A ticket may overtake an earlier one only if they don’t clash. That shrinks the whole Chrome question to
-          one function: whatever the experiment finds, the only thing that changes is what the Chrome backend’s{' '}
+          A ticket can jump ahead of one in front of it in the queue only if they don’t clash. (How the queue is
+          ordered is section 8.) That shrinks the whole Chrome question to one function: whatever the experiment finds, the only thing that changes is what the Chrome backend’s{' '}
           <C>need()</C> returns.
         </p>
       </Prose>
@@ -447,17 +447,18 @@ function ParallelComputerUsePage() {
           <li>
             <Strong>Is the target still there?</Strong> Right before the click, with the screen reserved, find the
             element the agent named. It must still exist with the same role and name, and nothing may sit on top of
-            it where it is now. If it only moved, the click follows it. If the agent clicked a raw pixel instead of
+            its centre where it is now. If it only moved, the click follows it. If the agent clicked a raw pixel instead of
             a ref, whatever is at that pixel must still be the same element.
           </li>
         </ol>
         <p>
-          If either check fails, nothing is sent, and the agent gets <C>stale</C> along with a fresh view to decide
-          from. A ticking clock elsewhere on the page doesn’t make a view stale. Only a changed target does.
+          If either check fails, nothing is sent, and the agent gets <C>stale</C>, normally with a fresh view to
+          decide from. A view is also stale once the page has navigated away. But a ticking clock elsewhere on the
+          page doesn’t make it stale: past the first check, only the target matters.
         </p>
       </Prose>
 
-      <Figure wide caption="Every surface_act goes through these steps in order. Pick a scenario to see where the call stops and what the agent gets back.">
+      <Figure wide caption="What one click goes through, in order. Pick a scenario to see where the call stops and what the agent gets back.">
         <ActPipeline />
       </Figure>
 
@@ -482,9 +483,11 @@ function ParallelComputerUsePage() {
       <Prose>
         <p>
           My agents follow a standing rule: draft, never send. The daemon backs it up with a plain word list, no
-          model involved. A click counts as a <Strong>commit</Strong> when the name of what it clicks contains one
-          of the words below as a whole word. Pressing Enter in a text field counts too when a button with one of
-          those words is anywhere in view, since the daemon can’t tell which form a field belongs to. The daemon
+          model involved. A click counts as a <Strong>commit</Strong> when the name of the button or link it clicks
+          contains one of the words below as a whole word. Clicking into a text field never counts, even one
+          labelled “Send a message”. Enter or Space on a matching control counts too. So does Enter, or typing a new line, in
+          any text field other than a search box, whenever something with one of those words is in view, since the
+          daemon can’t tell which form a field belongs to. The daemon
           doesn’t perform a commit. It saves it and asks me.
         </p>
       </Prose>
@@ -587,7 +590,7 @@ function ParallelComputerUsePage() {
       </Prose>
       <ul className="mt-6 grid gap-3 sm:grid-cols-2">
         {[
-          ['Scheduler properties', 'Random arrivals with 1–16 agents: no two firm leases share a key, no clashing ticket overtakes, every lease ends by its deadline.'],
+          ['Scheduler properties', 'Random arrivals with 1–16 agents: no two firm leases share a key, no ticket jumps a clashing one ahead of it in the queue, every lease ends by its deadline.'],
           ['Staleness', 'The simulated screen changes at random moments between view and act. Input may never land on anything but the element the agent cited.'],
           ['Parallel vs taking turns', 'One scenario, run with fully parallel surfaces and with turn taking ones, must give the agent identical results, differing only in timing. This is what keeps the Chrome question a one function change.'],
           ['End to end', 'Four MCP sessions over real sockets share one daemon.'],

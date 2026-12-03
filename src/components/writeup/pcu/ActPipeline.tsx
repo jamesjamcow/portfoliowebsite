@@ -2,17 +2,17 @@ import { useState } from 'react'
 import { Choice, Panel } from '../Prose'
 
 /**
- * Interactive figure: what the daemon does with one surface_act call. Pick a scenario and
+ * Interactive figure: what the daemon does with one click (a surface_act; `wait` skips to observing). Pick a scenario and
  * the steps light up as passed, failed (where the call stops) or skipped. The results shown
  * use the daemon's wording (src/daemon/steps.ts), trimmed; the ok result elides the view body.
  */
 
 const STEPS: { title: string; detail: string }[] = [
   { title: '`seen` is the latest view', detail: 'A string comparison. No screen access yet.' },
-  { title: 'Plan against that view', detail: 'Resolve e9 to the element the model actually saw.' },
+  { title: 'Plan against that view', detail: 'Resolve the ref (e4 for Details, e9 for Send) to the element the model saw.' },
   { title: 'Policy check', detail: 'Commit words, allowed origins, denied apps.' },
-  { title: 'Wait for the screen', detail: 'Only the keys this surface needs, with a 3 s deadline.' },
-  { title: 'Verify, live', detail: 'Same element, same role and name, nothing on top of it where it is now.' },
+  { title: 'Wait for the screen', detail: 'Only the keys this surface needs. Gives up after 30 s in line.' },
+  { title: 'Verify, live', detail: 'Same element, same role and name, nothing on top of its centre. From here the click has 3 s.' },
   { title: 'Send the input', detail: 'At most once. Never retried.' },
   { title: 'Settle, then look', detail: 'The page settles without holding the screen, then a fresh view.' },
 ]

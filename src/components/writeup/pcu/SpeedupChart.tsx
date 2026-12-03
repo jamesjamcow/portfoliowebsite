@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Choice, Panel } from '../Prose'
 
 /**
@@ -81,6 +81,17 @@ function SpeedupChart() {
   const data = DATA[think]
   const [box, width] = useWidth(560)
   const { W, H, x, y } = geometry(Math.max(280, width))
+
+  /** The agent count nearest the pointer, as an index into AGENTS. */
+  const nearest = (e: PointerEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const n = ((e.clientX - rect.left) / rect.width) * W
+    let best = 0
+    AGENTS.forEach((a, i) => {
+      if (Math.abs(x(a) - n) < Math.abs(x(AGENTS[best]) - n)) best = i
+    })
+    return best
+  }
   const shown = hover ?? AGENTS.length - 1
 
   return (
@@ -115,20 +126,13 @@ function SpeedupChart() {
       <div ref={box} className="relative mt-3">
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="block h-auto w-full touch-none"
+          className="block h-auto w-full touch-pan-y touch-pinch-zoom"
           role="img"
           aria-label={`Speedup over one agent when the model thinks for ${think.replace('-', ' to ')} seconds. At 12 agents: fully parallel ${data.parallel[5]}x, this design ${data.split[5]}x, holding the screen through the settle ${data.hold[5]}x. The table below has every value.`}
-          onPointerLeave={() => setHover(null)}
-          onPointerMove={(e) => {
-            const box = e.currentTarget.getBoundingClientRect()
-            const n = ((e.clientX - box.left) / box.width) * W
-            // Snap to the nearest agent count.
-            let best = 0
-            AGENTS.forEach((a, i) => {
-              if (Math.abs(x(a) - n) < Math.abs(x(AGENTS[best]) - n)) best = i
-            })
-            setHover(best)
-          }}
+          // A mouse reads values on hover; a tap picks the nearest count and keeps it.
+          onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}
+          onPointerMove={(e) => e.pointerType === 'mouse' && setHover(nearest(e))}
+          onPointerDown={(e) => setHover(nearest(e))}
         >
           {/* Grid and axes: recessive. */}
           {[0, 4, 8, 12].map((v) => (
@@ -201,7 +205,7 @@ function SpeedupChart() {
         ))}
       </div>
       <p className="mt-1 text-xs text-neutral-500">
-        At {AGENTS[shown]} agent{AGENTS[shown] === 1 ? '' : 's'}. Hover the chart to read other counts.
+        At {AGENTS[shown]} agent{AGENTS[shown] === 1 ? '' : 's'}. Hover or tap the chart to read other counts.
       </p>
 
       <details className="mt-3 text-sm">
