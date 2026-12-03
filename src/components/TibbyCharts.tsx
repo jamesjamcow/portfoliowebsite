@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { C } from './Writeup'
 
 /**
@@ -39,6 +39,7 @@ function Mark({
   const [focused, setFocused] = useState(false)
   const [dismissed, setDismissed] = useState(false)
   const [below, setBelow] = useState(false)
+  const mark = useRef<HTMLSpanElement>(null)
   const open = (hovered || focused) && !dismissed
 
   // Decided as it opens, from where its anchor sits. Room for three lines of tooltip and the gap.
@@ -52,12 +53,21 @@ function Mark({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setDismissed(true)
     }
+    // A tooltip held open by focus while the page scrolls flips sides as its anchor nears the top.
+    const onScroll = () => {
+      if (mark.current) place(mark.current)
+    }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [open])
 
   return (
     <span
+      ref={mark}
       tabIndex={0}
       role="img"
       aria-label={label}
@@ -370,7 +380,8 @@ export function TeachChart() {
         executor 0.9 s). Teach “add a project” once, change the app as each row says, then ask for a
         new project. A pass means exactly one new project with the right name exists and Tibby said it
         was done. Guided is a best case, since the pretend model follows the demo perfectly. Medians
-        are as the benchmark reports them: with an even count, the upper of the two middle runs.
+        are as the benchmark reports them, over passing runs only: with an even count, the upper of
+        the two middle ones.
       </figcaption>
 
       <TableView>

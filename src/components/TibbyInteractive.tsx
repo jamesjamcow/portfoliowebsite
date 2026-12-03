@@ -146,13 +146,14 @@ const STEPS: Step[] = [
   },
   {
     title: 'Code checks the work',
-    active: ['mind'],
+    active: ['mind', 'responses'],
     body: (
       <>
         After each step, plain code compares the screen with the check from the plan: which app is in
-        front, whether a label is showing, what a field holds. When code can’t prove it (say it
-        can only see that Gmail is open, not that the email is), a quick model check looks at the
-        screen instead. A model just saying “done” isn’t evidence.
+        front, whether a label is showing, what a field holds. Code only trusts checks it can prove
+        itself. When a check is weak (say it only shows that Gmail is open, or the planner model
+        wrote it, as for this reply), a quick model check looks at the screen instead. A model just
+        saying “done” isn’t evidence.
       </>
     ),
   },
@@ -177,13 +178,14 @@ const STEPS: Step[] = [
   },
   {
     title: 'Sent',
-    active: ['hands', 'mind', 'mouth', 'you', 'realtime'],
+    active: ['hands', 'mind', 'responses', 'mouth', 'you', 'realtime'],
     body: (
       <>
-        Hands taps Send, a quick model check confirms on screen that it went (code alone can’t prove
-        a send), and Tibby tells you. In the simulated run charted below, recorded before that check
-        was added, the whole reply took 7.7 s and four model calls (one to plan, three to pick taps),
-        and the Mind sent its first action 0.7 s after the request.
+        Hands taps Send, a quick model check confirms on screen that it went (the planner wrote this
+        step’s check, so code alone doesn’t count it), and Tibby tells you. In the simulated run
+        charted below, recorded before that model check was added, the whole reply took 7.7 s and
+        four model calls (one to plan, three to pick taps), and the Mind sent its first action 0.7 s
+        after the request.
       </>
     ),
   },
@@ -354,7 +356,7 @@ const STATIONS: { id: Station; name: string; what: string; cost: string }[] = [
   {
     id: 'recipe',
     name: 'Saved recipe',
-    what: 'A step that worked before, saved by button id and label and replayed in code, each action checked.',
+    what: 'A step that worked before, saved with how to find each control again and replayed in code, each action checked.',
     cost: 'no model call',
   },
   {
