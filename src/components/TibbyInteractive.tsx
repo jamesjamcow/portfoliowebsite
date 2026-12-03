@@ -180,9 +180,10 @@ const STEPS: Step[] = [
     active: ['hands', 'mind', 'mouth', 'you', 'realtime'],
     body: (
       <>
-        Hands taps Send, code checks it went, and Tibby tells you. In the simulated run below, the
-        whole reply took 7.7 s and four model calls (one to plan, three to pick taps), and the Mind
-        sent its first action 0.7 s after the request.
+        Hands taps Send, a quick model check confirms on screen that it went (code alone can’t prove
+        a send), and Tibby tells you. In the simulated run charted below, recorded before that check
+        was added, the whole reply took 7.7 s and four model calls (one to plan, three to pick taps),
+        and the Mind sent its first action 0.7 s after the request.
       </>
     ),
   },

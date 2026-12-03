@@ -12,12 +12,15 @@ import { C } from './Writeup'
  */
 const BEFORE = '#d9a066'
 const AFTER = '#9a4f1c'
+// Pixels a tooltip needs above its anchor: three lines of text, padding and the gap.
+const TIP_ROOM = 96
 
 /**
  * One focusable chart mark with a tooltip, placed against the mark's nearest positioned
  * ancestor. The tooltip shows on hover or keyboard focus, tracked separately, and Escape closes
  * it until both end. Its transparent wrapper spans at least the anchor's full width and bridges
- * the gap below it, so the pointer can always move straight up from the mark onto the tooltip.
+ * the gap to it, so the pointer can always move straight from the mark onto the tooltip. It opens
+ * above the anchor, or below when the anchor is too close to the top of the window.
  */
 function Mark({
   label,
@@ -35,7 +38,14 @@ function Mark({
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [dismissed, setDismissed] = useState(false)
+  const [below, setBelow] = useState(false)
   const open = (hovered || focused) && !dismissed
+
+  // Decided as it opens, from where its anchor sits. Room for three lines of tooltip and the gap.
+  const place = (mark: HTMLElement) => {
+    const anchor = getComputedStyle(mark).position === 'static' ? mark.offsetParent : mark
+    setBelow((anchor ?? mark).getBoundingClientRect().top < TIP_ROOM)
+  }
 
   useEffect(() => {
     if (!open) return
@@ -46,11 +56,6 @@ function Mark({
     return () => document.removeEventListener('keydown', onKey)
   }, [open])
 
-  // Escape lasts until the pointer and focus have both left, so the next visit shows it again.
-  useEffect(() => {
-    if (!hovered && !focused) setDismissed(false)
-  }, [hovered, focused])
-
   return (
     <span
       tabIndex={0}
@@ -58,15 +63,28 @@ function Mark({
       aria-label={label}
       className={className}
       style={style}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      // Escape lasts until the pointer and focus have both left, so the next visit shows it again.
+      onMouseEnter={(event) => {
+        place(event.currentTarget)
+        setHovered(true)
+      }}
+      onMouseLeave={() => {
+        setHovered(false)
+        if (!focused) setDismissed(false)
+      }}
       // Only keyboard focus opens it; a click's focus leaves the hover state in charge.
-      onFocus={(event) => setFocused(event.currentTarget.matches(':focus-visible'))}
-      onBlur={() => setFocused(false)}
+      onFocus={(event) => {
+        place(event.currentTarget)
+        setFocused(event.currentTarget.matches(':focus-visible'))
+      }}
+      onBlur={() => {
+        setFocused(false)
+        if (!hovered) setDismissed(false)
+      }}
     >
       {children}
       {open && (
-        <span className="absolute bottom-full left-0 z-10 min-w-full pb-2">
+        <span className={`absolute left-0 z-10 min-w-full ${below ? 'top-full pt-2' : 'bottom-full pb-2'}`}>
           <span className="block w-max max-w-64 rounded-md bg-neutral-900 px-2.5 py-1.5 text-xs leading-5 font-normal text-white shadow-lg">
             {tip}
           </span>
@@ -184,7 +202,7 @@ export function SpeedChart() {
           ))}
         </div>
       </div>
-      <div aria-hidden className="relative mt-2 mr-12 h-4 text-[11px] text-neutral-500 tabular-nums">
+      <div aria-hidden className="relative mt-2 mr-12 h-4 text-[11px] text-neutral-600 tabular-nums">
         {SPEED_TICKS.map((tick) => (
           <span
             key={tick}
@@ -204,7 +222,7 @@ export function SpeedChart() {
       </figcaption>
 
       <TableView>
-        <thead className="text-neutral-500">
+        <thead className="text-neutral-600">
           <tr className="border-b border-neutral-900/15">
             <th scope="col" className="py-2 pr-4 font-normal">Task</th>
             <th scope="col" className="py-2 pr-4 text-right font-normal">Before</th>
@@ -216,10 +234,10 @@ export function SpeedChart() {
             <tr key={row.task} className="border-b border-neutral-900/10 align-top">
               <th scope="row" className="py-2 pr-4 font-normal text-neutral-700">{row.task}</th>
               <td className="py-2 pr-4 text-right">
-                {row.before.total} s<span className="block text-xs text-neutral-500">{row.before.detail}</span>
+                {row.before.total} s<span className="block text-xs text-neutral-600">{row.before.detail}</span>
               </td>
               <td className="py-2 text-right text-neutral-900">
-                {row.after.total} s<span className="block text-xs text-neutral-500">{row.after.detail}</span>
+                {row.after.total} s<span className="block text-xs text-neutral-600">{row.after.detail}</span>
               </td>
             </tr>
           ))}
@@ -351,11 +369,12 @@ export function TeachChart() {
         Simulated: a pretend phone at real speed with simulated model latencies (router 0.7 s,
         executor 0.9 s). Teach “add a project” once, change the app as each row says, then ask for a
         new project. A pass means exactly one new project with the right name exists and Tibby said it
-        was done. Guided is a best case, since the pretend model follows the demo perfectly.
+        was done. Guided is a best case, since the pretend model follows the demo perfectly. Medians
+        are as the benchmark reports them: with an even count, the upper of the two middle runs.
       </figcaption>
 
       <TableView>
-        <thead className="text-neutral-500">
+        <thead className="text-neutral-600">
           <tr className="border-b border-neutral-900/15">
             <th scope="col" className="py-2 pr-4 font-normal">The app, after the lesson</th>
             {TEACH_STRATEGIES.map((strategy) => (
@@ -501,7 +520,7 @@ export function TimerChart() {
           ))}
         </div>
       </div>
-      <div aria-hidden className="relative mt-1.5 ml-16 h-4 text-[11px] text-neutral-500 tabular-nums">
+      <div aria-hidden className="relative mt-1.5 ml-16 h-4 text-[11px] text-neutral-600 tabular-nums">
         {[0, 10, 20, 30, 40, 50].map((tick) => (
           <span
             key={tick}

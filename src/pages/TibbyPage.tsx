@@ -100,11 +100,11 @@ function Finding({
       <h3 className="font-medium text-neutral-900">{title}</h3>
       <dl className="mt-2 space-y-2 text-[15px] leading-6.5">
         <div>
-          <dt className="text-xs tracking-wide text-neutral-500 uppercase">What happened</dt>
+          <dt className="text-xs tracking-wide text-neutral-600 uppercase">What happened</dt>
           <dd>{problem}</dd>
         </div>
         <div>
-          <dt className="text-xs tracking-wide text-neutral-500 uppercase">What changed</dt>
+          <dt className="text-xs tracking-wide text-neutral-600 uppercase">What changed</dt>
           <dd>{fix}</dd>
         </div>
       </dl>
