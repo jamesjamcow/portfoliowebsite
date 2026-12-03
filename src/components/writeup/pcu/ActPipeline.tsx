@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Choice } from '../Prose'
 
 /**
  * Interactive figure: what the daemon does with one surface_act call. Pick a scenario and
@@ -15,6 +16,9 @@ const STEPS: { title: string; detail: string }[] = [
   { title: 'Send the input', detail: 'At most once. Never retried.' },
   { title: 'Settle, then look', detail: 'The page settles without holding the screen, then a fresh view.' },
 ]
+
+/** Index of 'Send the input': a call that stops before it sent nothing. */
+const SEND_STEP = 5
 
 type Scenario = {
   id: string
@@ -40,7 +44,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     id: 'moved',
-    label: 'Banner covers the button',
+    label: 'A banner covers Details',
     stopsAt: 4,
     result: 'status: stale\nwhy: target_covered\nview: 8b84dcf2.1.3   (nothing was sent)',
   },
@@ -72,28 +76,11 @@ function Inline({ text }: { text: string }) {
 
 function ActPipeline() {
   const [id, setId] = useState('ok')
-  const scenario = SCENARIOS.find((s) => s.id === id)!
+  const scenario = SCENARIOS.find((s) => s.id === id) ?? SCENARIOS[0]!
 
   return (
     <div className="rounded-xl border border-neutral-900/10 bg-white/55 p-4 sm:p-5">
-      <div role="radiogroup" aria-label="Scenario" className="flex flex-wrap gap-1.5">
-        {SCENARIOS.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            role="radio"
-            aria-checked={s.id === id}
-            onClick={() => setId(s.id)}
-            className={`rounded-full border px-3 py-1 text-sm transition-colors ${
-              s.id === id
-                ? 'border-neutral-900 bg-neutral-900 text-white'
-                : 'border-neutral-900/15 text-neutral-700 hover:border-neutral-900/40'
-            }`}
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
+      <Choice label="Scenario" value={id} onChange={setId} options={SCENARIOS.map((s) => ({ value: s.id, label: s.label }))} />
 
       <div className="mt-5 grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]">
         <ol className="space-y-1">
@@ -141,7 +128,7 @@ function ActPipeline() {
             {scenario.result}
           </pre>
           <p className="mt-3 text-xs leading-5 text-neutral-500">
-            {scenario.stopsAt < 5
+            {scenario.stopsAt < SEND_STEP
               ? 'The call stopped before any input went out.'
               : 'One click was sent. The agent gets the next view in the same call.'}
           </p>

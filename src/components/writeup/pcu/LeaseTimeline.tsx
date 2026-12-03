@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 /**
  * Figure: two agents taking turns for one window's active-tab slot, from the design doc's
  * worked example. Each step has two short exclusive sections (act, then observe) with the
@@ -58,18 +60,21 @@ function segStyle(seg: Seg) {
   return { left, width, border: `1px dashed color-mix(in srgb, ${c} 40%, transparent)` }
 }
 
-const EVENTS: [string, string][] = [
-  ['0.0 s', 'Agent 1 finishes thinking. It gets the slot, the daemon checks the target and clicks.'],
-  ['0.2 s', "Agent 3 finishes thinking and waits. Agent 1's slot is firm."],
-  ['0.5 s', 'The click is sent. Agent 1 relaxes while its page settles, and agent 3 gets the slot right away.'],
-  ['1.0 s', 'Nobody is waiting, so agent 3 keeps the slot (relaxed) while its page settles.'],
-  ['1.5 s', "Agent 1's page has settled. It asks for the slot back, which evicts agent 3's relaxed hold, and takes the screenshot."],
+const EVENTS: [number, string][] = [
+  [0, 'Agent 1 finishes thinking. It gets the slot, the daemon checks the target and clicks.'],
+  [0.2, "Agent 3 finishes thinking and waits. Agent 1's slot is firm."],
+  [0.5, 'The click is sent. Agent 1 relaxes while its page settles, and agent 3 gets the slot right away.'],
+  [1.0, 'Nobody is waiting, so agent 3 keeps the slot (relaxed) while its page settles.'],
+  [1.5, "Agent 1's page has settled. It asks for the slot back, which evicts agent 3's relaxed hold, and takes the screenshot."],
+  [2.0, "Agent 3's page has settled. It takes the slot back for its own screenshot. Both steps finish by 2.4 s."],
 ]
 
 function LeaseTimeline() {
+  const [at, setAt] = useState(0) // index into EVENTS
+  const cursor = `${(EVENTS[at]![0] / END_S) * 100}%`
   return (
     <div className="rounded-xl border border-neutral-900/10 bg-white/55 p-4 sm:p-5">
-      <div className="space-y-2">
+      <div className="relative space-y-2">
         {ROWS.map((row) => (
           <div key={row.name} className="flex items-center gap-3">
             <span
@@ -90,6 +95,13 @@ function LeaseTimeline() {
             </div>
           </div>
         ))}
+        {/* The moment picked below, as a line across the lanes. */}
+        <div aria-hidden className="pointer-events-none absolute inset-y-[-4px] right-0 left-[4.25rem]">
+          <div
+            className="absolute inset-y-0 w-px bg-[rgb(150_110_70)] transition-[left] duration-300 motion-reduce:transition-none"
+            style={{ left: cursor }}
+          />
+        </div>
       </div>
 
       <div className="mt-2 flex gap-3">
@@ -121,11 +133,21 @@ function LeaseTimeline() {
         </span>
       </div>
 
-      <ol className="mt-4 space-y-1.5 border-t border-neutral-900/10 pt-4 text-[13px] leading-5">
-        {EVENTS.map(([t, what]) => (
-          <li key={t} className="grid grid-cols-[2.75rem_1fr] gap-2">
-            <span className="tabular-nums text-neutral-500">{t}</span>
-            <span>{what}</span>
+      <ol className="mt-4 space-y-0.5 border-t border-neutral-900/10 pt-3 text-[13px] leading-5">
+        {EVENTS.map(([t, what], i) => (
+          <li key={t}>
+            <button
+              type="button"
+              aria-pressed={i === at}
+              onClick={() => setAt(i)}
+              onMouseEnter={() => setAt(i)}
+              className={`grid w-full grid-cols-[2.75rem_1fr] gap-2 rounded-md px-2 py-1.5 text-left transition-colors ${
+                i === at ? 'bg-[rgb(196_162_122/0.22)] text-neutral-900' : 'hover:bg-neutral-900/[0.03]'
+              }`}
+            >
+              <span className="tabular-nums text-neutral-500">{t.toFixed(1)} s</span>
+              <span>{what}</span>
+            </button>
           </li>
         ))}
       </ol>
