@@ -109,7 +109,7 @@ const STEPS: Step[] = [
   },
   {
     title: 'A small model picks the taps',
-    active: ['mind', 'responses'],
+    active: ['mind', 'responses', 'hands'],
     body: (
       <>
         That text goes to a small, fast model, the executor. It plans up to four actions at once and
@@ -151,9 +151,9 @@ const STEPS: Step[] = [
       <>
         After each step, plain code compares the screen with the check from the plan: which app is in
         front, whether a label is showing, what a field holds. Code decides on its own only when its
-        check really proves the step. When a check is weak (say it only shows that Gmail is open, or the planner model
-        wrote it, as for this reply), a quick model check looks at the screen instead. A model just
-        saying “done” isn’t evidence.
+        check really proves the step. When a check is weak (say it only shows that Gmail is open, or
+        the planner model wrote it, as for this reply), a quick model check looks at the screen
+        instead. A model just saying “done” isn’t evidence.
       </>
     ),
   },
