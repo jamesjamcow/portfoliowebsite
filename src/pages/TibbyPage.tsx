@@ -206,7 +206,7 @@ function TibbyPage() {
             label="Scripted run: the cursor glides through Google Contacts and saves a new contact."
           />
         </div>
-        <figcaption className="mt-4 text-sm leading-6 text-neutral-500">
+        <figcaption className="mt-4 text-sm leading-6 text-neutral-600">
           Left, a real run on the Android emulator: asked “what’s the weather like today?”, Tibby
           (<C>gpt-6-luna</C>, with one escalation to <C>gpt-6.1-terra</C>; 4 model calls) opens
           Chrome, gets past first run screens nobody scripted, and searches. The emulator has no
@@ -288,7 +288,15 @@ function TibbyPage() {
             height: 1350,
           }}
           alt="Tibby's dashboard midtask: the conversation on the left, the plan with steps one and two ticked and step three, open Sarah's email, active, a mock of the phone showing the Gmail inbox, and a log of taps and screen reads."
-          caption="Stage’s dashboard replaying the first version’s scripted demo story, before the rebuild below, when Tibby still walked to Gmail through the home screens: the conversation, the plan with a reason for every step, a mock of the phone, and how soon each tap lands after Tibby starts saying it."
+          caption={
+            // Writeup's caption grey is too light over this page's tan backdrop, so darken it here.
+            <span className="text-neutral-600">
+              Stage’s dashboard replaying the first version’s scripted demo story, before the rebuild
+              below, when Tibby still walked to Gmail through the home screens: the conversation, the
+              plan with a reason for every step, a mock of the phone, and how soon each tap lands after
+              Tibby starts saying it.
+            </span>
+          }
         />
       </Section>
 

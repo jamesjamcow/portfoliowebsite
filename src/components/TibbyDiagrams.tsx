@@ -33,7 +33,7 @@ export function AtAGlance() {
         <div key={stat.value} className="rounded-xl border border-neutral-900/10 bg-white/60 px-4 py-4">
           <dt className="font-serif text-2xl font-medium text-neutral-900 tabular-nums">{stat.value}</dt>
           <dd className="mt-1 text-sm leading-5 text-neutral-600">{stat.label}</dd>
-          <dd className="mt-2 text-[11px] tracking-wide text-neutral-500 uppercase">{stat.source}</dd>
+          <dd className="mt-2 text-[11px] tracking-wide text-neutral-600 uppercase">{stat.source}</dd>
         </div>
       ))}
     </dl>
@@ -247,10 +247,10 @@ export function ContactsPrivacy() {
           <p className="mt-2 font-medium text-neutral-900">
             Priya Shah <span className="font-mono text-[12px] font-normal text-neutral-600">(phone) (email)</span>
           </p>
-          <p className="mt-0.5 font-mono text-[12px] text-neutral-500 line-through">
+          <p className="mt-0.5 font-mono text-[12px] text-neutral-600 line-through">
             <span className="sr-only">not sent: </span>+14165550101
           </p>
-          <p className="font-mono text-[12px] text-neutral-500 line-through">
+          <p className="font-mono text-[12px] text-neutral-600 line-through">
             <span className="sr-only">not sent: </span>priya@example.com
           </p>
         </div>

@@ -15,8 +15,9 @@ const AFTER = '#9a4f1c'
 
 /**
  * One focusable chart mark with a tooltip, placed against the mark's nearest positioned
- * ancestor. The tooltip shows on hover or keyboard focus, stays open while the pointer is on it
- * (its bottom padding bridges the gap to the mark), and Escape closes it.
+ * ancestor. The tooltip shows on hover or keyboard focus, tracked separately, and Escape closes
+ * it until both end. Its transparent wrapper spans at least the anchor's full width and bridges
+ * the gap below it, so the pointer can always move straight up from the mark onto the tooltip.
  */
 function Mark({
   label,
@@ -31,16 +32,24 @@ function Mark({
   style: CSSProperties
   children?: ReactNode
 }) {
-  const [open, setOpen] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [dismissed, setDismissed] = useState(false)
+  const open = (hovered || focused) && !dismissed
 
   useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') setDismissed(true)
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [open])
+
+  // Escape lasts until the pointer and focus have both left, so the next visit shows it again.
+  useEffect(() => {
+    if (!hovered && !focused) setDismissed(false)
+  }, [hovered, focused])
 
   return (
     <span
@@ -49,15 +58,16 @@ function Mark({
       aria-label={label}
       className={className}
       style={style}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-      onFocus={(event) => setOpen(event.currentTarget.matches(':focus-visible'))}
-      onBlur={() => setOpen(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      // Only keyboard focus opens it; a click's focus leaves the hover state in charge.
+      onFocus={(event) => setFocused(event.currentTarget.matches(':focus-visible'))}
+      onBlur={() => setFocused(false)}
     >
       {children}
       {open && (
-        <span className="absolute bottom-full left-0 z-10 w-max max-w-64 pb-2">
-          <span className="block rounded-md bg-neutral-900 px-2.5 py-1.5 text-xs leading-5 font-normal text-white shadow-lg">
+        <span className="absolute bottom-full left-0 z-10 min-w-full pb-2">
+          <span className="block w-max max-w-64 rounded-md bg-neutral-900 px-2.5 py-1.5 text-xs leading-5 font-normal text-white shadow-lg">
             {tip}
           </span>
         </span>
@@ -68,7 +78,7 @@ function Mark({
 
 function TableView({ children }: { children: ReactNode }) {
   return (
-    <details className="mt-4 text-sm text-neutral-500">
+    <details className="mt-4 text-sm text-neutral-600">
       <summary className="cursor-pointer transition-colors select-none hover:text-neutral-800">Show every number as a table</summary>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-left text-sm leading-6 tabular-nums">{children}</table>
@@ -186,7 +196,7 @@ export function SpeedChart() {
         ))}
       </div>
 
-      <figcaption className="mt-4 text-sm leading-6 text-neutral-500">
+      <figcaption className="mt-4 text-sm leading-6 text-neutral-600">
         Simulated: the real Mind on a pretend phone that moves at real phone speed. “Before” is the
         first version with its model calls delayed to measured Claude Opus latencies (2.9 s to decide,
         1.9 s per step). “After” uses assumed OpenAI latencies (router 0.7 s, executor 0.9 s), not
@@ -295,10 +305,10 @@ export function TeachChart() {
                   {strategy.name}
                   {strategy.built && <span className="font-normal text-neutral-600"> · built</span>}
                 </p>
-                <p className={`text-xs leading-5 ${strategy.built ? 'text-neutral-600' : 'text-neutral-500'}`}>{strategy.about}</p>
+                <p className="text-xs leading-5 text-neutral-600">{strategy.about}</p>
               </div>
               {/* The strip, not each square, anchors the tooltips, so they stay on a phone's screen. */}
-              <div className="relative col-span-2 row-start-2 flex gap-1 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+              <div className="relative col-span-2 row-start-2 flex w-fit gap-1 sm:col-span-1 sm:col-start-2 sm:row-start-1">
                 {strategy.results.map((result, index) => (
                   <Mark
                     key={TEACH_CASES[index]}
@@ -324,20 +334,20 @@ export function TeachChart() {
                 ))}
               </div>
               <p className="col-start-2 row-start-1 text-right text-sm whitespace-nowrap text-neutral-900 tabular-nums sm:col-start-3">
-                {passed}/8 <span className={strategy.built ? 'text-neutral-600' : 'text-neutral-500'}>· median {strategy.median}</span>
+                {passed}/8 <span className="text-neutral-600">· median {strategy.median}</span>
               </p>
             </div>
           )
         })}
       </div>
 
-      <ol className="mt-4 grid list-decimal gap-x-6 pl-5 text-xs leading-5 text-neutral-500 sm:grid-cols-2">
+      <ol className="mt-4 grid list-decimal gap-x-6 pl-5 text-xs leading-5 text-neutral-600 sm:grid-cols-2">
         {TEACH_CASES.map((name) => (
           <li key={name}>{name}</li>
         ))}
       </ol>
 
-      <figcaption className="mt-4 text-sm leading-6 text-neutral-500">
+      <figcaption className="mt-4 text-sm leading-6 text-neutral-600">
         Simulated: a pretend phone at real speed with simulated model latencies (router 0.7 s,
         executor 0.9 s). Teach “add a project” once, change the app as each row says, then ask for a
         new project. A pass means exactly one new project with the right name exists and Tibby said it
@@ -408,7 +418,7 @@ export function RouterChart() {
           <div key={run.label} className="grid gap-x-4 gap-y-1.5 sm:grid-cols-[9rem_minmax(0,1fr)]">
             <p className="text-sm text-neutral-700">
               {run.label}
-              <span className="block text-xs text-neutral-500">{run.detail}</span>
+              <span className="block text-xs text-neutral-600">{run.detail}</span>
             </p>
             <div className="flex items-center gap-3">
               <div
@@ -431,7 +441,7 @@ export function RouterChart() {
           </div>
         ))}
       </div>
-      <figcaption className="mt-4 text-sm leading-6 text-neutral-500">
+      <figcaption className="mt-4 text-sm leading-6 text-neutral-600">
         Real model calls: <C>gpt-6-luna</C> routing 23 requests, on app lists with and without a
         weather app, a food app and a voice recorder. The median call took 2.6 to 3.0 s, depending on the run.
       </figcaption>
@@ -502,7 +512,7 @@ export function TimerChart() {
           </span>
         ))}
       </div>
-      <figcaption className="mt-3 text-sm leading-6 text-neutral-500">
+      <figcaption className="mt-3 text-sm leading-6 text-neutral-600">
         On the Galaxy S21 with the app in the background. Before, the 12 second mic limit and the
         idle sleep both fired 19 to 47 s late. After, three wakes in a row closed the mic 12.0 to
         12.2 s after waking.

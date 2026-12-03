@@ -466,7 +466,7 @@ export function LadderExplorer() {
                   ? 'border-[rgb(154_79_28/0.45)] bg-[rgb(196_162_122/0.22)]'
                   : outcome === 'passed'
                     ? 'border-neutral-900/15 bg-white/70'
-                    : 'border-dashed border-neutral-900/10 bg-transparent'
+                    : 'border-dashed border-neutral-900/15 bg-white/40'
               }`}
             >
               <span
@@ -477,16 +477,16 @@ export function LadderExplorer() {
                 {stationIndex + 1}
               </span>
               <div className="min-w-0">
-                <p className={`text-sm font-medium ${outcome === 'skipped' ? 'text-neutral-500' : 'text-neutral-900'}`}>
+                <p className={`text-sm font-medium ${outcome === 'skipped' ? 'text-neutral-600' : 'text-neutral-900'}`}>
                   {station.name}
                 </p>
-                <p className={`text-[13px] leading-5 ${outcome === 'handled' ? 'text-neutral-600' : 'text-neutral-500'}`}>{station.what}</p>
+                <p className="text-[13px] leading-5 text-neutral-600">{station.what}</p>
               </div>
               <div className="col-start-2 mt-1.5 text-xs leading-5 sm:col-start-3 sm:row-start-1 sm:mt-0 sm:text-right">
-                <p className={outcome === 'handled' ? 'font-medium text-[#7a3d14]' : 'text-neutral-500'}>
+                <p className={outcome === 'handled' ? 'font-medium text-[#7a3d14]' : 'text-neutral-600'}>
                   {OUTCOME_LABEL[outcome]}
                 </p>
-                <p className={outcome === 'handled' ? 'text-neutral-600' : 'text-neutral-500'}>{station.cost}</p>
+                <p className="text-neutral-600">{station.cost}</p>
               </div>
             </li>
           )

@@ -10,7 +10,7 @@ export function Panel({ caption, children, wide = false }: { caption?: ReactNode
       <div className="rounded-xl border border-neutral-900/10 bg-white/60 p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:p-6">
         {children}
       </div>
-      {caption && <figcaption className="mt-3 text-sm leading-6 text-neutral-500">{caption}</figcaption>}
+      {caption && <figcaption className="mt-3 text-sm leading-6 text-neutral-600">{caption}</figcaption>}
     </figure>
   )
 }
