@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import addContactPoster from '../assets/tibby/add-contact-poster.webp'
 import addContact from '../assets/tibby/add-contact.mp4'
 import dashboardLargeAvif from '../assets/tibby/dashboard-large.avif'
@@ -14,6 +14,7 @@ import { LadderExplorer, RequestWalkthrough } from '../components/TibbyInteracti
 import { C, Figure, Section, SubHeading, TextLink, Toc, type TocEntry } from '../components/Writeup'
 
 const REPO = 'https://github.com/jamesjamcow/Tibby'
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 const pr = (number: number) => `${REPO}/pull/${number}`
 
 const TOC: TocEntry[] = [
@@ -41,9 +42,22 @@ const META: { label: string; value: ReactNode }[] = [
  * so it can always be paused, and shows the poster instead of autoplaying under reduced motion.
  */
 function PhoneClip({ src, poster, label }: { src: string; poster: string; label: string }) {
-  const [autoPlay] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [autoPlay] = useState(() => !window.matchMedia(REDUCED_MOTION).matches)
+  const video = useRef<HTMLVideoElement>(null)
+
+  // Turning reduced motion on while the page is open pauses a clip that's already playing.
+  useEffect(() => {
+    const query = window.matchMedia(REDUCED_MOTION)
+    const onChange = () => {
+      if (query.matches) video.current?.pause()
+    }
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+
   return (
     <video
+      ref={video}
       src={src}
       poster={poster}
       width={540}
@@ -252,9 +266,9 @@ function TibbyPage() {
 
         <SubHeading>How Tibby reads a screen</SubHeading>
         <p>
-          Tibby doesn’t look at the screen the way you do. Android keeps a running list of every
-          button and label on screen for screen readers, the tools blind people use to hear their
-          phone. Hands reads that list through an accessibility service, the same permission a
+          Tibby doesn’t look at the screen the way you do. For screen readers, the tools blind
+          people use to hear their phone, Android keeps a running list of the buttons and labels each
+          app exposes. Hands reads that list through an accessibility service, the same permission a
           screen reader asks for.
         </p>
         <p>
@@ -274,8 +288,8 @@ function TibbyPage() {
             width: 2400,
             height: 1350,
           }}
-          alt="Tibby's dashboard midtask: the conversation on the left, the plan with steps one to three ticked and step three, open Sarah's email, active, a mock of the phone showing the Gmail inbox, and a log of taps and screen reads."
-          caption="Stage’s dashboard replaying the scripted demo story: the conversation, the plan with a reason for every step, a mock of the phone, and how soon each tap lands after Tibby starts saying it."
+          alt="Tibby's dashboard midtask: the conversation on the left, the plan with steps one and two ticked and step three, open Sarah's email, active, a mock of the phone showing the Gmail inbox, and a log of taps and screen reads."
+          caption="Stage’s dashboard replaying the first version’s scripted demo story, before the rebuild below, when Tibby still walked to Gmail through the home screens: the conversation, the plan with a reason for every step, a mock of the phone, and how soon each tap lands after Tibby starts saying it."
         />
       </Section>
 
@@ -283,9 +297,10 @@ function TibbyPage() {
         <p>
           The first version was slow in the most honest way possible: one call to a frontier model
           per tap. Read the screen, ask Claude Opus what to tap, tap, repeat. Against a pretend phone
-          with the real model, each step averaged <C>1.9 s</C> and the first “what does the user
-          want” call <C>2.9 s</C>. Replying to one email took <C>9</C> actions and <C>30 s</C>, speech
-          included (<C>25.8 s</C> in the simulated rerun charted below). Watching a cursor think for two seconds before every tap isn’t a product.
+          with the real model, each step averaged <C>1.9&nbsp;s</C> and the first “what does the user
+          want” call <C>2.9&nbsp;s</C>. Replying to one email took <C>9</C> actions and{' '}
+          <C>30&nbsp;s</C>, speech included (<C>25.8&nbsp;s</C> in the simulated rerun charted below).
+          Watching a cursor think for two seconds before every tap isn’t a product.
         </p>
         <p>
           So we <TextLink href={pr(2)}>rebuilt the Mind</TextLink> around one idea:
@@ -312,8 +327,8 @@ function TibbyPage() {
 
         <p>
           Two smaller numbers from the same rebuild: in the simulation, saying “stop” midtask now
-          cancels in <C>0.15 s</C> instead of <C>0.3 s</C>, and on the emulator the cursor’s fast
-          glide takes about <C>280 ms</C> instead of <C>580–930 ms</C>.
+          cancels in <C>0.15&nbsp;s</C> instead of <C>0.3&nbsp;s</C>, and on the emulator the cursor’s fast
+          glide takes about <C>280&nbsp;ms</C> instead of <C>580–930&nbsp;ms</C>.
         </p>
       </Section>
 
@@ -344,8 +359,8 @@ function TibbyPage() {
           failed. Guided always got there, but took about twice as long. Hybrid runs the script and
           calls in the model only when the script can’t go on, so it got all eight at the script’s
           speed. That’s the one we built. Its one cost shows in the last row: when the script fails,
-          the failed attempt is paid for first, so Hybrid took <C>5.0 s</C> where Guided took{' '}
-          <C>4.3 s</C>.
+          the failed attempt is paid for first, so Hybrid took <C>5.0&nbsp;s</C> where Guided took{' '}
+          <C>4.3&nbsp;s</C>.
         </p>
 
         <p>
@@ -469,7 +484,7 @@ function TibbyPage() {
             <TextLink href={pr(15)}>An open pull request</TextLink> gives the router all the text on
             your screen, plus one look at a screenshot when it needs one. In testing, “find me a place
             to get some of this food” over a photo of ramen got to Maps results in about{' '}
-            <C>6 s</C>.
+            <C>6&nbsp;s</C>.
           </li>
           <li>
             <span className="font-medium text-neutral-900">No laptop.</span> Setup still needs a

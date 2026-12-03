@@ -160,8 +160,9 @@ const STEPS: Step[] = [
     body: (
       <>
         After each step, plain code compares the screen with the check from the plan: which app is in
-        front, whether a label is showing, what a field holds. When code can’t prove it (say the
-        check only names the app), a quick model check looks at the screen instead. A model just
+        front, whether a label is showing, what a field holds. When code can’t prove it (say it
+        can only see that Gmail is open, not that the email is), a quick model check looks at the
+        screen instead. A model just
         saying “done” isn’t evidence.
       </>
     ),
@@ -369,7 +370,7 @@ const STATIONS: { id: Station; name: string; what: string; cost: string }[] = [
   {
     id: 'executor',
     name: 'Executor',
-    what: 'The same small model reads the screen as text and plans up to four taps at a time.',
+    what: 'The same small model reads the screen as text and plans up to four actions at a time.',
     cost: '1 small call per batch',
   },
   {
@@ -399,7 +400,7 @@ const EXAMPLES: Example[] = [
     total: '1.8 s',
     first: '3 ms',
     calls: '0',
-    note: 'Matched in code. Android opens a drafted email, and Tibby asks before sending. The first version took about nine model calls for this.',
+    note: 'Matched in code. Android opens a drafted email, and Tibby asks before sending. The first version took about ten model calls for this.',
   },
   {
     ask: 'Open Spotify, then text Alex I’m late, then call Mom',
@@ -438,7 +439,7 @@ export function LadderExplorer() {
   const example = EXAMPLES[index]
 
   return (
-    <Panel caption="Simulated: the real Mind on a pretend phone that moves at real phone speed, with assumed model latencies (router 0.7 s, executor 0.9 s). Totals include 0.8 s for your spoken yes before a send. “First action” is when the Mind sent it, before the cursor glides; the chain’s row in the log doesn’t record it. Model calls count the Mind’s own; the voice model runs alongside. None of these needed the top rung; the real weather run at the top of this page used it once.">
+    <Panel caption="Simulated: the real Mind on a pretend phone that moves at real phone speed, with assumed model latencies (router 0.7 s, executor 0.9 s). Totals include 0.8 s for your spoken yes before a send. “First action” is when the Mind sent it, before the cursor glides. Model calls are the Mind’s. None of these needed the top rung; the real weather run at the top of this page used it once.">
       <p className="text-sm font-medium text-neutral-900">Try a request</p>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Example requests">
         {EXAMPLES.map((entry, entryIndex) => (
@@ -476,7 +477,7 @@ export function LadderExplorer() {
                   ? 'border-[rgb(154_79_28/0.45)] bg-[rgb(196_162_122/0.22)]'
                   : outcome === 'passed'
                     ? 'border-neutral-900/15 bg-white/70'
-                    : 'border-transparent bg-neutral-900/[0.025] opacity-55'
+                    : 'border-dashed border-neutral-900/10 bg-transparent'
               }`}
             >
               <span
@@ -487,7 +488,9 @@ export function LadderExplorer() {
                 {stationIndex + 1}
               </span>
               <div className="min-w-0">
-                <p className="text-sm font-medium text-neutral-900">{station.name}</p>
+                <p className={`text-sm font-medium ${outcome === 'skipped' ? 'text-neutral-500' : 'text-neutral-900'}`}>
+                  {station.name}
+                </p>
                 <p className="text-[13px] leading-5 text-neutral-500">{station.what}</p>
               </div>
               <div className="col-start-2 mt-1.5 text-xs leading-5 sm:col-start-3 sm:row-start-1 sm:mt-0 sm:text-right">

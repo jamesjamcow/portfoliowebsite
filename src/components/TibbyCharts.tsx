@@ -28,7 +28,7 @@ function Tip({ children }: { children: ReactNode }) {
 function TableView({ children }: { children: ReactNode }) {
   return (
     <details className="mt-4 text-sm text-neutral-500">
-      <summary className="cursor-pointer transition-colors select-none hover:text-neutral-800">Show as a table</summary>
+      <summary className="cursor-pointer transition-colors select-none hover:text-neutral-800">Show every number as a table</summary>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-left text-sm leading-6 tabular-nums">{children}</table>
       </div>
@@ -67,7 +67,7 @@ const SPEED_ROWS: SpeedRow[] = [
   {
     task: 'Have the AI caller phone Alex',
     before: { total: 8.9, detail: 'first line at 4.4 s · 1 model call' },
-    after: { total: 5.4, detail: 'first line at 3 ms, from a shortcut · 0 model calls' },
+    after: { total: 5.4, detail: 'the Mind sent its first line at 3 ms, from a shortcut · 0 model calls' },
   },
 ]
 const SPEED_MAX = 28

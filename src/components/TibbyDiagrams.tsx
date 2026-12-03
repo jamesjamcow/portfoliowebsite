@@ -178,9 +178,9 @@ export function TeachSteps() {
               </li>
             ))}
           </ol>
-          <p className="mt-2 text-xs text-neutral-500">every step gets a way to find its control again and a check</p>
+          <p className="mt-2 text-xs text-neutral-500">every step gets a way to find its control again, and a check wherever the screen allows one</p>
         </Column>
-        <Column n={3} title="Later, in your own words">
+        <Column n={3} title="Later: same request, new name">
           <p className="rounded-md bg-white/80 px-2.5 py-1.5 ring-1 ring-neutral-900/[0.08]">
             “Add a contact called <span className="font-medium text-[#7a3d14]">Zed</span>”
           </p>
@@ -229,7 +229,7 @@ function Column({ n, title, children }: { n: number; title: string; children: Re
 /** What leaves the phone when you text someone from your address book. */
 export function ContactsPrivacy() {
   return (
-    <Panel caption="The address book entry is the example from the project’s protocol notes. “Text Priya I’m late” is matched in code with no model call at all; when a request does go to the router, it gets only the names you said. What’s on screen during a task is still sent as usual, so a number showing there is too.">
+    <Panel caption="The address book entry is the example from the project’s protocol notes. A plain “text Priya I’m late” is matched in code and needs no model call at all. When a request does go to the router, it gets the names of people you just mentioned, never their numbers or emails. What’s on screen during a task is still sent as usual, so a number showing there is too.">
       <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)]">
         <div className="rounded-lg bg-white/80 p-3.5 text-sm ring-1 ring-neutral-900/[0.08]">
           <p className="text-xs tracking-wide text-neutral-400 uppercase">On the phone</p>
@@ -242,7 +242,7 @@ export function ContactsPrivacy() {
           <span className="hidden sm:inline">→</span>
         </span>
         <div className="rounded-lg bg-[rgb(196_162_122/0.18)] p-3.5 text-sm ring-1 ring-[rgb(154_79_28/0.2)]">
-          <p className="text-xs tracking-wide text-neutral-500 uppercase">What the model is told</p>
+          <p className="text-xs tracking-wide text-neutral-500 uppercase">If the router is asked</p>
           <p className="mt-2 font-medium text-neutral-900">Priya Shah</p>
           <p className="mt-0.5 font-mono text-[12px] text-neutral-400 line-through">+14165550101</p>
           <p className="font-mono text-[12px] text-neutral-400 line-through">priya@example.com</p>
