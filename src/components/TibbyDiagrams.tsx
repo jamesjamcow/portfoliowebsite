@@ -18,7 +18,7 @@ export function AtAGlance() {
     },
     {
       value: '0 calls',
-      label: 'to any AI model in five replays of a skill shown once, asked the same way',
+      label: 'to any AI model in five replays of a skill shown once, asked the same way with a new name',
       source: 'Android emulator',
     },
     {
@@ -168,18 +168,18 @@ export function TeachSteps() {
               </li>
             ))}
           </ol>
-          <p className="mt-2 text-xs text-neutral-500">then say “done”</p>
+          <p className="mt-2 text-xs text-neutral-600">then say “done”</p>
         </Column>
         <Column n={2} title="It writes a skill: “Add a contact”">
           <ol className="space-y-1.5">
             {saved.map((item, index) => (
               <li key={index} className="rounded-md bg-white/80 px-2.5 py-1.5 ring-1 ring-neutral-900/[0.08]">
                 <span className="text-neutral-900">{item.step}</span>
-                {item.check && <span className="block text-xs text-neutral-500">{item.check}</span>}
+                {item.check && <span className="block text-xs text-neutral-600">{item.check}</span>}
               </li>
             ))}
           </ol>
-          <p className="mt-2 text-xs text-neutral-500">every step gets a way to find its control again, and a check wherever the screen allows one</p>
+          <p className="mt-2 text-xs text-neutral-600">every step gets a way to find its control again, and a check wherever the screen allows one</p>
         </Column>
         <Column n={3} title="Later: same request, new name">
           <p className="rounded-md bg-white/80 px-2.5 py-1.5 ring-1 ring-neutral-900/[0.08]">
@@ -193,7 +193,7 @@ export function TeachSteps() {
             ].map(([value, label]) => (
               <div key={label}>
                 <dt className="font-serif text-lg font-medium text-neutral-900 tabular-nums">{value}</dt>
-                <dd className="text-xs text-neutral-500">{label}</dd>
+                <dd className="text-xs text-neutral-600">{label}</dd>
               </div>
             ))}
           </dl>
@@ -216,8 +216,8 @@ function Slot({ children }: { children: ReactNode }) {
 function Column({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <div className="min-w-0 rounded-lg bg-neutral-900/[0.03] p-3 text-[13px] leading-5">
-      <p className="mb-2.5 flex items-center gap-2 text-sm font-medium text-neutral-900">
-        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-[11px] text-white">
+      <p className="mb-2.5 flex items-start gap-2 text-sm font-medium text-neutral-900">
+        <span className="mt-px flex size-5 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-[11px] text-white">
           {n}
         </span>
         {title}
@@ -243,7 +243,7 @@ export function ContactsPrivacy() {
           <span className="hidden sm:inline">→</span>
         </span>
         <div className="rounded-lg bg-[rgb(196_162_122/0.18)] p-3.5 text-sm ring-1 ring-[rgb(154_79_28/0.2)]">
-          <p className="text-xs tracking-wide text-neutral-500 uppercase">If the router is asked</p>
+          <p className="text-xs tracking-wide text-neutral-600 uppercase">If the router is asked</p>
           <p className="mt-2 font-medium text-neutral-900">
             Priya Shah <span className="font-mono text-[12px] font-normal text-neutral-600">(phone) (email)</span>
           </p>

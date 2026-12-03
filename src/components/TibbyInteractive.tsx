@@ -36,8 +36,9 @@ type Step = {
 }
 
 // Frame shapes come from CONTRACT.md and mind/PROTOCOL-V2.md. The screen and tap frames are
-// CONTRACT.md's own Gmail examples; the rest carry this request's words. The plan is the one
-// Stage's dashboard shows for the same request.
+// CONTRACT.md's own Gmail examples; the rest carry this request's words. The plan is the last
+// three steps of the one Stage's dashboard shows, without the first version's walk to Gmail
+// through the home screens.
 const STEPS: Step[] = [
   {
     title: 'You ask',
@@ -200,7 +201,7 @@ const CLOUD: { id: Part; name: string; under: Part }[] = [
 ]
 
 const activeBox = 'border-[rgb(154_79_28/0.55)] bg-[rgb(196_162_122/0.28)] text-neutral-900'
-const idleBox = 'border-neutral-900/10 bg-white/70 text-neutral-400'
+const idleBox = 'border-neutral-900/10 bg-white/70 text-neutral-500'
 
 /** A small map of the parts, lighting up the ones the current step uses. */
 function PartsMap({ active }: { active: Part[] }) {
@@ -241,7 +242,7 @@ function PartsMap({ active }: { active: Part[] }) {
       {/* The hub runs under the three parts on the phone; You aren't connected to it. */}
       <div className="mt-2 grid grid-cols-4 gap-2">
         <div />
-        <div className="col-span-3 rounded-md bg-neutral-900/[0.05] px-2 py-1 font-mono text-[10.5px] text-neutral-500">
+        <div className="col-span-3 rounded-md bg-neutral-900/[0.05] px-2 py-1 font-mono text-[10.5px] text-neutral-600">
           hub on the phone · ws://127.0.0.1:8765
         </div>
       </div>
@@ -282,7 +283,7 @@ export function RequestWalkthrough() {
                   ? 'bg-neutral-900 text-white'
                   : stepIndex < index
                     ? 'bg-[rgb(196_162_122/0.35)] text-neutral-800 hover:bg-[rgb(196_162_122/0.5)]'
-                    : 'bg-neutral-900/[0.06] text-neutral-500 hover:bg-neutral-900/10'
+                    : 'bg-neutral-900/[0.06] text-neutral-600 hover:bg-neutral-900/10'
               }`}
             >
               {stepIndex + 1}
@@ -470,7 +471,7 @@ export function LadderExplorer() {
             >
               <span
                 className={`mt-0.5 flex size-6 items-center justify-center rounded-full text-xs tabular-nums ${
-                  outcome === 'handled' ? 'bg-[#9a4f1c] text-white' : 'bg-neutral-900/[0.07] text-neutral-500'
+                  outcome === 'handled' ? 'bg-[#9a4f1c] text-white' : 'bg-neutral-900/[0.07] text-neutral-600'
                 }`}
               >
                 {stationIndex + 1}
@@ -479,13 +480,13 @@ export function LadderExplorer() {
                 <p className={`text-sm font-medium ${outcome === 'skipped' ? 'text-neutral-500' : 'text-neutral-900'}`}>
                   {station.name}
                 </p>
-                <p className="text-[13px] leading-5 text-neutral-500">{station.what}</p>
+                <p className={`text-[13px] leading-5 ${outcome === 'handled' ? 'text-neutral-600' : 'text-neutral-500'}`}>{station.what}</p>
               </div>
               <div className="col-start-2 mt-1.5 text-xs leading-5 sm:col-start-3 sm:row-start-1 sm:mt-0 sm:text-right">
                 <p className={outcome === 'handled' ? 'font-medium text-[#7a3d14]' : 'text-neutral-500'}>
                   {OUTCOME_LABEL[outcome]}
                 </p>
-                <p className="text-neutral-500">{station.cost}</p>
+                <p className={outcome === 'handled' ? 'text-neutral-600' : 'text-neutral-500'}>{station.cost}</p>
               </div>
             </li>
           )
@@ -500,7 +501,7 @@ export function LadderExplorer() {
         ].map(([label, value]) => (
           <div key={label} className="rounded-lg bg-neutral-900/[0.04] px-2 py-2.5">
             <p className="font-serif text-xl font-medium text-neutral-900 tabular-nums">{value}</p>
-            <p className="text-xs text-neutral-500">{label}</p>
+            <p className="text-xs text-neutral-600">{label}</p>
           </div>
         ))}
       </div>

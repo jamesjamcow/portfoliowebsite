@@ -171,7 +171,7 @@ function TibbyPage() {
         <dl className="mt-8 grid gap-x-6 gap-y-3 border-y border-neutral-900/10 py-5 text-sm leading-6 sm:grid-cols-[7rem_minmax(0,1fr)]">
           {META.map(({ label, value }) => (
             <div key={label} className="contents">
-              <dt className="text-neutral-400">{label}</dt>
+              <dt className="text-neutral-500">{label}</dt>
               <dd className="-mt-3 text-neutral-700 sm:mt-0">{value}</dd>
             </div>
           ))}
@@ -357,9 +357,9 @@ function TibbyPage() {
           Pixels is as fast as anything until the layout moves, and it can’t tell when it has
           failed. Guided always got there, but took about twice as long. Hybrid runs the script and
           calls in the model only when the script can’t go on. It passed all eight and matched the
-          script’s 2.2&nbsp;s median, so it’s the default Tibby runs. Its one cost shows in the last
-          row: when the script fails, the failed attempt is paid for first, so Hybrid took{' '}
-          <C>5.0&nbsp;s</C> where Guided took <C>4.3&nbsp;s</C>.
+          script’s 2.2&nbsp;s median, so it’s the default Tibby runs. Its one cost shows when a new
+          step gets in the way: when the script fails, the failed attempt is paid for first, so
+          Hybrid took <C>5.0&nbsp;s</C> where Guided took <C>4.3&nbsp;s</C>.
         </p>
 
         <p>

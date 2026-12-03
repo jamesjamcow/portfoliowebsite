@@ -78,6 +78,7 @@ function SpeedBar({ label, color, total, detail }: { label: string; color: strin
     <div className="flex items-center gap-2">
       <span
         tabIndex={0}
+        role="img"
         aria-label={`${label}: ${total} seconds, ${detail}`}
         className="group relative block h-3.5 shrink-0 rounded-r-[4px] outline-offset-2"
         style={{ width: `${(total / SPEED_MAX) * 100}%`, background: color }}
@@ -133,7 +134,7 @@ export function SpeedChart() {
           ))}
         </div>
       </div>
-      <div aria-hidden className="relative mt-2 mr-12 h-4 text-[11px] text-neutral-400 tabular-nums">
+      <div aria-hidden className="relative mt-2 mr-12 h-4 text-[11px] text-neutral-500 tabular-nums">
         {SPEED_TICKS.map((tick) => (
           <span
             key={tick}
@@ -203,7 +204,7 @@ const TEACH_STRATEGIES: { name: string; about: string; median: string; results: 
   },
   {
     name: 'Script',
-    about: 'find each button by id and label, no model',
+    about: 'find each button again in code, by id and label',
     median: '2.2 s',
     results: [ok(1.5, 0), ok(2.2, 1), ok(1.5, 0), ok(1.5, 0), ok(2.2, 0), ok(2.2, 0), ok(2.5, 0), failed],
   },
@@ -252,9 +253,9 @@ export function TeachChart() {
               <div className="min-w-0">
                 <p className={`text-sm ${strategy.built ? 'font-medium text-neutral-900' : 'text-neutral-700'}`}>
                   {strategy.name}
-                  {strategy.built && <span className="font-normal text-neutral-500"> · built</span>}
+                  {strategy.built && <span className="font-normal text-neutral-600"> · built</span>}
                 </p>
-                <p className="text-xs leading-5 text-neutral-500">{strategy.about}</p>
+                <p className={`text-xs leading-5 ${strategy.built ? 'text-neutral-600' : 'text-neutral-500'}`}>{strategy.about}</p>
               </div>
               {/* The strip, not each square, anchors the tooltips, so they stay on a phone's screen. */}
               <div className="relative col-span-2 row-start-2 flex gap-1 sm:col-span-1 sm:col-start-2 sm:row-start-1">
@@ -262,6 +263,7 @@ export function TeachChart() {
                   <span
                     key={TEACH_CASES[index]}
                     tabIndex={0}
+                    role="img"
                     aria-label={`${strategy.name}, ${TEACH_CASES[index]}: ${describe(result)}`}
                     className="group flex size-6 items-center justify-center rounded-[4px] text-[11px] leading-none outline-offset-2"
                     style={
@@ -282,7 +284,7 @@ export function TeachChart() {
                 ))}
               </div>
               <p className="col-start-2 row-start-1 text-right text-sm whitespace-nowrap text-neutral-900 tabular-nums sm:col-start-3">
-                {passed}/8 <span className="text-neutral-500">· median {strategy.median}</span>
+                {passed}/8 <span className={strategy.built ? 'text-neutral-600' : 'text-neutral-500'}>· median {strategy.median}</span>
               </p>
             </div>
           )
@@ -449,7 +451,7 @@ export function TimerChart() {
           ))}
         </div>
       </div>
-      <div aria-hidden className="relative mt-1.5 ml-16 h-4 text-[11px] text-neutral-400 tabular-nums">
+      <div aria-hidden className="relative mt-1.5 ml-16 h-4 text-[11px] text-neutral-500 tabular-nums">
         {[0, 10, 20, 30, 40, 50].map((tick) => (
           <span
             key={tick}
