@@ -217,7 +217,7 @@ export function CommitChart() {
               onFocus={() => setActive(index)}
               onBlur={() => setActive(null)}
               onClick={() => setActive(index)}
-              className="group flex h-full min-w-0 flex-1 cursor-default items-end outline-offset-2"
+              className="group flex h-full min-w-0 flex-1 cursor-pointer items-end outline-offset-2"
             >
               <span
                 className={`block w-full rounded-t-[3px] transition-colors ${

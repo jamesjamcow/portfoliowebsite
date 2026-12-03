@@ -282,7 +282,7 @@ const OUTCOMES = [
   { title: 'Published', body: 'From a feed I trust, and not a likely repeat of an event already listed.', accent: true },
   { title: 'Merged', body: 'A near certain repeat of an event already listed. Its details are folded into that event.' },
   { title: 'Waits for a person', body: 'A weaker possible repeat, or from a feed I don’t trust on its own.' },
-  { title: 'Fix queue', body: 'Sent separately, not in the batches: listings with fixable gaps, such as unclear dates, for me to repair.' },
+  { title: 'Fix queue', body: 'Sent in separate requests of their own: listings with fixable gaps, such as unclear dates, for me to repair.' },
 ]
 
 /** The daily run, top to bottom, then the four ways a listing can land on the website. */

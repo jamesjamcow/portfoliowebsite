@@ -113,8 +113,9 @@ function HnaPage() {
           HNA is the largest database of hackathons in North America, and the community around it has grown
           past 6,000 members. Think of it as a departures board for hackathons. Once a day a crawler
           collects listings from five public sites and merges the repeats. The website shows all of them in one
-          search, tracks what you've applied to, and lets you prove which ones you actually went to. Each event I
-          mark as HNA approved also gets its own Discord channel, which the site opens, archives and reuses by itself.
+          search, tracks what you've applied to, and lets you prove which ones you actually went to. Upcoming events
+          in Canada or the US that I mark as HNA approved also get their own Discord channel, which the site opens,
+          archives and reuses by itself.
         </p>
         <p>
           I built all of it: the website (called Haethon in the repo), the crawler that feeds it, and the
@@ -215,8 +216,9 @@ function HnaPage() {
         <p>
           The site is a Next.js 16 app on Vercel, backed by Neon Postgres through Drizzle. Most of its shape comes
           from one rule I settled on halfway through: on the normal path, someone browsing or searching the catalog
-          without signing in should never run a server function. Every function call is billed, and any call that touches the database wakes it up
-          (Neon suspends after five idle minutes, and only bills for compute while it's awake).
+          without signing in should never run a server function. Every function call is billed, and any call that
+          touches the database wakes it up (Neon suspends after five idle minutes, and only bills for compute while
+          it's awake).
         </p>
         <Takeaway>Normally, browsing and searching the catalog only reads cached files.</Takeaway>
         <ArchitectureExplorer />
@@ -292,9 +294,9 @@ export function feedChanges(previous: Record<string, unknown>, incoming: Record<
 `}</Code>
         </ShowCode>
         <p>
-          In a local benchmark with all 232 events from one real scrape, importing used to take 134 seconds. Sending
-          them 25 per request and
-          moving the image checks until after the reply <Pr n={28} /> brought it to 11.
+          In a local benchmark with all 232 events from one real scrape, importing used to take 134 seconds.
+          Sending them 25 per request and moving the image checks until after the reply <Pr n={28} /> brought it to
+          11.
         </p>
         <Figure
           wide
@@ -353,8 +355,9 @@ for position, left in enumerate(dated):
         <p>
           Listings often leave out the two things hackers care about most: the application deadline and the prize
           pool. For events missing them, the crawler reads up to five pages linked from the listing, sends their
-          text to a model, and asks. The model never sees a URL and can't ask for one. All it can do is answer,
-          and every answer has to come with an exact quote that the crawler then checks.
+          text to a model, and asks. The crawler chooses which pages to fetch; the model only gets their visible
+          text and has no way to browse. All it can do is answer, and every answer has to come with an exact quote
+          that the crawler then checks.
         </p>
         <QuoteCheck />
         <p>
@@ -408,7 +411,7 @@ for position, left in enumerate(dated):
           ]}
         />
 
-        <SubHeading>Then the server stopped answering searches at all</SubHeading>
+        <SubHeading>Search moved into the browser</SubHeading>
         <p>
           The next step <Pr n={31} /> was to ship the whole catalog to the browser as a static file and run the
           same filter function there. I checked the browser's answers against the server's on 114
@@ -440,7 +443,7 @@ export function GET() {
         <Figure
           image={MEDIA.catalogFilters}
           alt="The catalog with a filter open, narrowing the results"
-          caption="Every filter, sort and page of results is worked out in the browser."
+          caption="Once the catalog has loaded, every filter, sort and page of results is worked out in the browser."
         />
         <p>
           The last pass <Pr n={45} /> was about money rather than speed. An open catalog tab checks for changes
@@ -596,8 +599,8 @@ if (!parsed.bio?.toLowerCase().includes(profile.devpostVerificationCode.toLowerC
         <p>
           Almost every PR since November was written with Claude Code, usually in a separate worktree per task, and
           some, like <Pr n={45} />, went through rounds of review by GPT before I merged them. That's how one person
-          merged 44 PRs into Haethon's main branch between November 21 and 29, and how the unit tests grew from 225 to 645, alongside
-          integration tests that run against a real PostGIS database in Docker.
+          merged 44 PRs into Haethon's main branch between November 21 and 29, and how the unit tests grew from
+          225 to 645, alongside integration tests that run against a real PostGIS database in Docker.
         </p>
         <p>
           What changed was where my time went. I spent less of it writing code and more deciding what to build,
