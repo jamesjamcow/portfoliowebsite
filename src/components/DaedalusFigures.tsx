@@ -52,7 +52,7 @@ export function PhaseExplorer() {
               <span className={on ? 'text-neutral-900' : 'text-neutral-500'}>
                 {feature.label}
                 {flipped && (
-                  <span className="ml-2 rounded-full px-1.5 py-px text-[10px] font-medium tracking-wide uppercase" style={{ background: 'rgb(196 162 122 / 0.3)', color: 'rgb(100 70 40)' }}>
+                  <span className="ml-2 inline-block rounded-full px-1.5 py-px text-[10px] whitespace-nowrap font-medium tracking-wide uppercase" style={{ background: 'rgb(196 162 122 / 0.3)', color: 'rgb(100 70 40)' }}>
                     {on ? 'now on' : 'now off'}
                   </span>
                 )}
@@ -239,7 +239,7 @@ const CAP = 250
 const PER_CHALLENGE = 5
 const VISITS_PER_POINT = 4
 const PRIZE = 50 // An example price for the sandbox, not a real shop item.
-const START = [{ id: 0, what: 'Starting balance (made up)', points: 240 }]
+const START = [{ id: 0, what: 'Starting balance (made up)', points: 243 }]
 
 type Row = { id: number; what: string; points: number }
 
@@ -273,13 +273,19 @@ export function PointsSandbox() {
   }
   const prize = () => {
     if (balance < PRIZE) return setMessage(`Refused: you have ${balance} points but need ${PRIZE}. No row written.`)
-    add('Prize redeemed', -PRIZE, 'Spending lowers the balance, so challenges can pay again.')
+    add(
+      'Prize redeemed',
+      -PRIZE,
+      balance - PRIZE < CAP
+        ? `Spending lowers the balance to ${balance - PRIZE}, under ${CAP}, so challenges can pay again.`
+        : `Still at ${balance - PRIZE}, not under ${CAP}, so challenges stay closed.`,
+    )
   }
   const organizer = () => add('Organizer adjustment', 20, 'Organizer adjustments skip the cap.')
   const reset = () => {
     setRows(START)
     setVisits(0)
-    setMessage('Back to the made up starting balance of 240.')
+    setMessage('Back to the made up starting balance of 243.')
   }
 
   const scale = Math.max(300, balance + 20)

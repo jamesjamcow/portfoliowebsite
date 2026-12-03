@@ -93,7 +93,7 @@ export function Stats({ items }: { items: { value: string; label: string }[] }) 
     <dl className="my-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-neutral-900/10 bg-neutral-900/10 sm:grid-cols-4">
       {items.map(({ value, label }) => (
         // The term comes first in the DOM for screen readers; flex-col-reverse shows the number on top.
-        <div key={label} className="flex flex-col-reverse bg-[rgb(253_251_248)] px-4 py-4">
+        <div key={label} className="flex flex-col-reverse justify-end bg-[rgb(253_251_248)] px-4 py-4">
           <dt className="mt-1 text-xs leading-5 text-neutral-500">{label}</dt>
           <dd className="font-serif text-2xl font-medium text-neutral-900 tabular-nums">{value}</dd>
         </div>

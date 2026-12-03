@@ -181,7 +181,7 @@ function DaedalusPage() {
         </p>
         <Fig
           wide
-          caption="Solid boxes are the path everyone takes. Dashed ones are optional ways to earn and spend points. Check in has to come first: the scanner refuses a meal for someone who hasn’t checked in."
+          caption="Solid boxes are the path everyone takes. Dashed ones are optional ways to earn and spend points. Only meals and snacks need the door check in: the scanner refuses a meal for someone who hasn’t checked in."
         >
           <JourneyDiagram />
         </Fig>
@@ -225,8 +225,8 @@ function DaedalusPage() {
       <Section id="phases" title="One switchboard for the whole season">
         <p>
           The portal behaves differently across the season. Before applications open you can only look around.
-          Then sign ups and applications open. Applications close before the event, and once it ends a projects
-          card takes the countdown’s place. All of that comes from one file, <C>config/phases.ts</C>: five
+          Then sign ups and applications open. Applications close before the event, the countdown disappears when
+          doors open, and a projects card appears once it ends. All of that comes from one file, <C>config/phases.ts</C>: five
           phases, and a table of 18 settings for each one.
         </p>
         <Aside>
@@ -251,7 +251,7 @@ function DaedalusPage() {
         <Fig caption="The order resolvePhase checks, top to bottom. Switch the overrides to see which one decides. The example phases are made up. On a developer’s laptop the preview defaults to applications open.">
           <PhaseLadder />
         </Fig>
-        <MoreCode summary="Read the code: resolvePhase in config/phases.ts">
+        <MoreCode summary="Read the code (comments added): resolvePhase in config/phases.ts">
           <Code file="daedalus/config/phases.ts" lang="ts">{`
 export function resolvePhase(input: {
   now: Date;
@@ -432,8 +432,8 @@ return await db.transaction(async (tx) => {
 
       <Section id="rebuild" title="Rebuilding for 2027">
         <p>
-          Hack Canada 2027 applications opened on October 14, 2026, on a portal that had been mostly rebuilt over
-          the two weeks before. The setup PR <Pr n={64} /> touched 161 files.
+          Hack Canada 2027 applications opened on October 14, 2026, on a portal that had been mostly rebuilt in
+          the week before. The setup PR <Pr n={64} /> touched 161 files.
         </p>
 
         <SubHeading>Database changes you can review</SubHeading>
@@ -441,7 +441,7 @@ return await db.transaction(async (tx) => {
           Until then the schema was applied with <C>drizzle-kit push</C>, which reshapes the live database to match
           the code and leaves no record of what it did. The first commit of the rebuild switched to generated SQL
           migrations checked into the repo, so that “schema changes are reviewed SQL instead of untracked drops.”
-          A day later, <Pr n={66} /> used that to delete columns we no longer collected. Fewer columns meant less
+          The day after the setup PR merged, <Pr n={66} /> used that to delete columns we no longer collected. Fewer columns meant less
           personal data to protect.
         </p>
         <Fig caption="Left, the old way. Right, the nine migration files on main today. Below, the personal data columns dropped in #66.">

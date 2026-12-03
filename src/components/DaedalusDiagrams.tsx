@@ -58,12 +58,11 @@ const BEFORE: Step[] = [
   { title: 'Account', detail: 'email, password and a code, or Google or GitHub' },
   { title: 'Application', detail: 'Quick, Normal or Team; résumé to S3' },
   { title: 'Decision', detail: 'accepted, waitlisted or rejected' },
-  { title: 'RSVP', detail: 'emergency contact, dietary needs' },
+  { title: 'RSVP', detail: 'accepted hackers only: emergency contact, dietary needs' },
   { title: 'QR code', detail: 'on the portal and by email', key: true },
 ]
 
-const DURING: Step[] = [
-  { title: 'Meals and snacks', detail: '11 scan events, one scan each' },
+const POINTS: Step[] = [
   { title: 'Challenges', detail: 'finish one, get it scanned, earn points' },
   { title: 'Profiles', detail: 'every 4 hackers you visit earns 1 point' },
   { title: 'Shop', detail: 'show a prize’s code, spend points' },
@@ -84,13 +83,17 @@ function StepCard({ step, dashed = false }: { step: Step; dashed?: boolean }) {
   )
 }
 
-/** Arrow between steps: points down on phones and right from `sm` up. */
-function Arrow() {
+/**
+ * Arrow between steps: points down on phones and right from `sm` up. Inside a list it renders as
+ * a hidden <li>, so the list holds only list items.
+ */
+function Arrow({ li = false }: { li?: boolean }) {
+  const Tag = li ? 'li' : 'span'
   return (
-    <span aria-hidden className="flex items-center justify-center self-center text-neutral-500 sm:px-0.5">
+    <Tag aria-hidden className="flex items-center justify-center self-center text-neutral-500 sm:px-0.5">
       <span className="sm:hidden">↓</span>
       <span className="hidden sm:inline">→</span>
-    </span>
+    </Tag>
   )
 }
 
@@ -108,14 +111,14 @@ export function JourneyDiagram() {
   return (
     <div
       role="group"
-      aria-label="A hacker's path. Before the event: account, application, decision, RSVP, then a QR code. On the weekend: check in at the door, which meals and snacks require; then meals and snacks, challenges, profile visits and the shop in any order."
+      aria-label="A hacker's path. Before the event: account, application, decision, then an RSVP for accepted hackers, then a QR code. On the weekend: check in at the door, then meals and snacks, which need that check in. Challenges, profile visits and the shop are optional and don't need it."
       className="space-y-3"
     >
       <Lane label="Before the event">
         <ol className="grid gap-1.5 sm:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr_auto_1fr] sm:gap-1">
           {BEFORE.map((step, i) => (
             <Fragment key={step.title}>
-              {i > 0 && <Arrow />}
+              {i > 0 && <Arrow li />}
               <li>
                 <StepCard step={step} />
               </li>
@@ -124,14 +127,25 @@ export function JourneyDiagram() {
         </ol>
       </Lane>
       <Lane label="Event weekend">
-        <div className="grid gap-3 sm:grid-cols-[11rem_1fr] sm:items-center">
-          <StepCard step={{ title: 'Check in', detail: 'first scan at the door; meals and snacks need it first', key: true }} />
+        <div className="grid gap-4 md:grid-cols-[2fr_3fr] md:gap-5">
           <div>
-            <p className="mb-1.5 text-xs text-neutral-500">then, in any order:</p>
-            <ul className="grid grid-cols-2 gap-1.5 md:grid-cols-4">
-              {DURING.map((step) => (
+            <p className="mb-1.5 text-xs text-neutral-500">required, in this order:</p>
+            <ol className="grid gap-1.5 sm:grid-cols-[1fr_auto_1fr] sm:gap-1">
+              <li>
+                <StepCard step={{ title: 'Check in', detail: 'the first scan at the door', key: true }} />
+              </li>
+              <Arrow li />
+              <li>
+                <StepCard step={{ title: 'Meals and snacks', detail: '11 scan events; refused without a check in' }} />
+              </li>
+            </ol>
+          </div>
+          <div>
+            <p className="mb-1.5 text-xs text-neutral-500">optional, any time, no check in needed:</p>
+            <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+              {POINTS.map((step) => (
                 <li key={step.title}>
-                  <StepCard step={step} dashed={step.title !== 'Meals and snacks'} />
+                  <StepCard step={step} dashed />
                 </li>
               ))}
             </ul>
@@ -270,7 +284,7 @@ export function DaylightSaving() {
     <ol className="grid gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr] sm:items-stretch">
       {cells.map((cell, i) => (
         <Fragment key={cell.label}>
-          {i > 0 && <Arrow />}
+          {i > 0 && <Arrow li />}
           <li
             className="rounded-lg border px-3 py-2.5"
             style={{
@@ -312,17 +326,19 @@ export function LaunchMonth() {
   )
 }
 
-// Merge times on main (Eastern). `h` is hours after Friday noon; the event ran h = 4 to 52.
+// Merge times on main (Eastern). `h` is real elapsed hours after Friday noon. The event ran from
+// h = 4 to Sunday 4 pm, which is h = 51 because clocks sprang forward an hour at 2 am Sunday.
+// Every change lands before that, so wall clock and elapsed hours agree for the markers.
 type Change = { h: number; when: string; what: string; pr?: number; row?: number }
 const CHANGES: Change[] = [
   { h: 0.27, when: 'Fri 12:16 pm', what: 'The shop, points history, profile visit rewards, and a scanner that asks what you’re scanning for. The biggest PR of event week.', pr: 57 },
   { h: 4.82, when: 'Fri 4:49 pm', what: 'Sign ups allowed during the event. The phase table had closed them when doors opened.', pr: 58 },
-  { h: 5.38, when: 'Fri 5:23 pm', what: 'RSVP and application status turned on during the event too.', pr: 59, row: 1 },
+  { h: 5.38, when: 'Fri 5:23 pm', what: 'RSVP reopened during the event too.', pr: 59, row: 1 },
   { h: 11.87, when: 'Fri 11:52 pm', what: 'Every challenge now pays up to 5 points, and only while your balance is under 250. A Devpost card on the dashboard.', pr: 61, row: 1 },
   { h: 23.68, when: 'Sat 11:41 am', what: 'Points manager: organizers find a hacker and add or remove up to 500 points, with an optional reason.', pr: 62 },
   { h: 28.42, when: 'Sat 4:25 pm', what: 'Shop taken out of the navigation.' },
 ]
-const SPAN_H = 52
+const SPAN_H = 51
 const pct = (h: number) => `${(h / SPAN_H) * 100}%`
 
 /** Production changes over the event weekend, placed on a real time axis, then listed. */
@@ -429,7 +445,7 @@ export function MigrationsDiagram() {
       </div>
       <div className={`${PANEL} sm:col-span-2`}>
         <p className="text-[11px] font-medium tracking-wider text-neutral-500 uppercase">
-          Columns dropped in <Pr n={66} />
+          Personal data columns dropped in <Pr n={66} />
         </p>
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {DROPPED.map((column) => (
