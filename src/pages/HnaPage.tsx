@@ -214,8 +214,8 @@ function HnaPage() {
       <Section id="architecture" title="How a page loads">
         <p>
           The site is a Next.js 16 app on Vercel, backed by Neon Postgres through Drizzle. Most of its shape comes
-          from one rule I settled on halfway through: someone browsing hackathons without signing in should never
-          run a server function. Every function call is billed, and any call that touches the database wakes it up
+          from one rule I settled on halfway through: someone browsing or searching the catalog without signing in
+          should never run a server function. Every function call is billed, and any call that touches the database wakes it up
           (Neon suspends after five idle minutes, and only bills for compute while it's awake).
         </p>
         <Takeaway>Browsing and searching the catalog only reads prebuilt files.</Takeaway>
@@ -237,7 +237,7 @@ function HnaPage() {
           wide
           image={MEDIA.sidePanel}
           alt="A hackathon's details open in a side panel over the catalog grid"
-          caption="Clicking a card opens its details in a side panel over the grid. The panel is drawn by the server, because it shows your own status for the event; opening the same link directly serves a prebuilt page instead."
+          caption="Clicking a card opens its details in a side panel over the grid. The panel is the exception to the rule: the server draws it, because it shows live vote totals and your own status. Opening the same link directly serves a prebuilt page instead."
         />
 
       </Section>
@@ -257,8 +257,9 @@ function HnaPage() {
         <p>
           Only events from feeds I trust (MLH, Luma and Cerebral Valley) publish on their own, and even then only
           if they don't look like an event already in the catalog. The reasoning in <Pr n={23} />: a trusted feed
-          tells you an event is real, not that it's new. Anything that might be a repeat goes to a person, on the
-          website or in Discord.
+          tells you an event is real, not that it's new. A near certain repeat (a match score of 0.95 or more) is
+          merged into the existing event automatically. A weaker match goes to a person, on the website or in
+          Discord.
         </p>
         <p>
           When an event comes back the next morning, the site matches it by its feed id and applies only the
@@ -441,9 +442,10 @@ export function GET() {
           caption="Every filter, sort and page of results is worked out in the browser."
         />
         <p>
-          The last pass <Pr n={45} /> was about money rather than speed. Rebuilding the catalog every minute kept
-          the database from ever going to sleep, so it now refreshes at most every ten minutes, and an edit marks it stale right away.
-          I also closed one PR without merging it <Pr n={33} />. Loading the search dropdowns lazily saved 1.3 KB and
+          The last pass <Pr n={45} /> was about money rather than speed. An open catalog tab checks for changes
+          every minute, and rebuilding the vote and version files that often kept the database from ever going to
+          sleep. They now refresh at most every ten minutes, so the CDN answers nine checks out of ten. Edits still
+          show within about a minute, because an edit marks the version file stale. I also closed one PR without merging it <Pr n={33} />. Loading the search dropdowns lazily saved 1.3 KB and
           made no measurable difference, and the variant that did help the first paint made the first tap take 7
           seconds.
         </p>
@@ -494,8 +496,9 @@ export function GET() {
         <NameMatch />
         <p>
           Moderation moved into Discord as well <Pr n={39} />. A private review channel shows waiting events with
-          Approve, Reject and Merge buttons, one at a time since <Pr n={43} />. Each button press arrives as a request signed with Ed25519,
-          and goes through the same review code as the website, so deciding in either place settles both. Anyone in
+          Approve, Reject and Merge buttons, one at a time since <Pr n={43} />. Each button press arrives as a
+          request signed with Ed25519, and goes through the same review code as the website, so deciding in either
+          place settles both. Anyone in
           the server can suggest an event with <C>/add-hackathon</C>, which walks them through the website's form
           in a few Discord popups.
         </p>
@@ -558,8 +561,8 @@ export function shouldRejectRateLimit(data: Pick<RateLimitData, "retryAfter" | "
           caption="The organizer console, with sample data. Attendees enter the code from their own profile."
         />
         <p>
-          Devpost has no API, so the Devpost import reads your public profile page. The code has to be in your bio
-          specifically:
+          To import your Devpost history, the site reads your public Devpost profile page. The code has to be in
+          your bio specifically:
         </p>
         <Code file="haethon/lib/devpost/import-service.ts" lang="ts">{`
 const parsed = parseDevpostProfile(await fetchDevpostHtml(devpostProfileUrl(handle)));

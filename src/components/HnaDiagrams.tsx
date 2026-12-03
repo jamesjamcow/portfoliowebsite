@@ -76,7 +76,7 @@ const JOURNEYS: Journey[] = [
     nodes: ['browser', 'cdn'],
     edges: ['browse'],
     steps: [
-      'Your browser asks for /hackathons and gets a page the CDN built ahead of time, the way a café hands you a printed menu instead of cooking one to order.',
+      'Your browser asks for /hackathons and gets a page the CDN built ahead of time and keeps in its cache between refreshes, the way a café hands you a printed menu instead of cooking one to order.',
       'Right after the page paints, the tab downloads the catalog itself as a few static files, also from the CDN.',
       'Every search, filter and sort after that runs inside your tab. No server function runs, so there is nothing to bill and the database can stay asleep.',
     ],
@@ -101,7 +101,7 @@ const JOURNEYS: Journey[] = [
       'Each morning the crawler posts new and changed events, 25 per request, with a shared secret in the header.',
       'The route saves them and replies straight away. Slow work, like checking cover images and making thumbnails, runs after the reply.',
       'Events I’ve marked HNA approved, or that inherit approval from last year’s edition, get a Discord channel job, which the worker carries out through Discord’s API.',
-      'The cached catalog files are marked stale, so the next visitor gets a fresh copy with the new events.',
+      'The cached catalog files are marked stale, so the next request starts rebuilding them with the new events.',
     ],
   },
   {
@@ -112,7 +112,7 @@ const JOURNEYS: Journey[] = [
     steps: [
       'A moderator presses Approve on a review card. Discord forwards the click as a request signed with Ed25519, and the route checks the signature before trusting it.',
       'It runs the same review code as the website’s admin page, so the event is published once and both places agree.',
-      'For an event in Canada or the US, the card then asks a second question: is it HNA approved? A yes, or approval inherited from last year’s edition, queues the event’s channel, and the worker creates it through Discord’s API.',
+      'If the event is in Canada or the US and has no HNA decision yet, a follow up card asks whether it’s HNA approved. A yes queues the event’s channel, and the worker creates it through Discord’s API. An edition that inherits approval from last year skips that card and can reuse its old channel.',
     ],
   },
 ]
@@ -280,8 +280,9 @@ const CRAWL_STEPS = [
 
 const OUTCOMES = [
   { title: 'Published', body: 'From a feed I trust, and not a likely repeat of an event already listed.', accent: true },
-  { title: 'Waits for a person', body: 'Looks like an event already in the catalog, or came from a feed I don’t trust on its own.' },
-  { title: 'Fix queue', body: 'A listing the crawler couldn’t turn into an event, like one with no country or unclear dates.' },
+  { title: 'Merged', body: 'A near certain repeat of an event already listed. Its details are folded into that event.' },
+  { title: 'Waits for a person', body: 'A weaker possible repeat, or from a feed I don’t trust on its own.' },
+  { title: 'Fix queue', body: 'A listing the crawler couldn’t turn into an event, like one with unclear dates.' },
 ]
 
 /** The daily run, top to bottom, then the three ways an event can land on the website. */
@@ -307,7 +308,7 @@ export function IngestionFlow() {
         </ol>
         <Down label="POST to hna.dev, 25 events per request, with a secret" />
         <p className="mt-1 text-[11px] font-medium tracking-[0.06em] text-neutral-500 uppercase">Haethon · the import route</p>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {OUTCOMES.map((outcome) => (
             <li
               key={outcome.title}
