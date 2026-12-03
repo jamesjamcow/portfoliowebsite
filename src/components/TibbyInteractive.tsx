@@ -28,7 +28,8 @@ function Frame({ from, to, children }: { from: string; to: string; children: str
         {from} <span aria-hidden>→</span>
         <span className="sr-only">to</span> {to}
       </p>
-      <pre className="overflow-x-auto rounded-md bg-[rgb(250_247_242)] px-3 py-2 font-mono text-[11.5px] leading-[1.6] text-neutral-800 ring-1 ring-neutral-900/[0.08]">
+      {/* Long lines wrap on phones, where sideways scrolling would hide the end of the line. */}
+      <pre className="overflow-x-auto rounded-md bg-[rgb(250_247_242)] px-3 py-2 font-mono text-[11.5px] leading-[1.6] whitespace-pre-wrap text-neutral-800 ring-1 ring-neutral-900/[0.08] [overflow-wrap:anywhere] sm:whitespace-pre">
         <code>{children}</code>
       </pre>
     </div>
@@ -56,7 +57,7 @@ const STEPS: Step[] = [
       <>
         You double press the side button and talk. The Mouth streams your voice to OpenAI Realtime,
         which writes down what you said and hands it over as a request. The Mouth is a receptionist:
-        it passes messages on and never decides anything itself.
+        it passes messages on and never decides what happens on the phone.
       </>
     ),
     frames: [
@@ -122,11 +123,17 @@ const STEPS: Step[] = [
     body: (
       <>
         That text goes to a small, fast model, the executor. It plans up to four actions at once and
-        says what each one should lead to. If the screen hasn’t changed since last time, only a
-        fingerprint of it is sent, not the whole list again.
+        says what each one should lead to. (If the screen hasn’t changed since the last read, Hands
+        just says so instead of sending the whole list again.)
       </>
     ),
-    frames: [{ from: 'Mind', to: 'Hands', json: '{"type":"act","to":"hands","id":"m2",\n "do":"tap","on":{"text":"Reply"}}' }],
+    frames: [
+      {
+        from: 'Mind',
+        to: 'Hands',
+        json: '{"type":"act","to":"hands","id":"m2",\n "do":"tap","on":{"text":"Reply"},\n "then_screen":true}',
+      },
+    ],
   },
   {
     title: 'The cursor moves, Tibby talks',
@@ -139,7 +146,7 @@ const STEPS: Step[] = [
       </>
     ),
     frames: [
-      { from: 'Hands', to: 'Mind', json: '{"type":"act_result","re":"m2","ok":true}' },
+      { from: 'Hands', to: 'Mind', json: '{"type":"act_result","re":"m2","ok":true,\n "screen":{…}}' },
       {
         from: 'Mind',
         to: 'Mouth',
@@ -153,8 +160,9 @@ const STEPS: Step[] = [
     body: (
       <>
         After each step, plain code compares the screen with the check from the plan: which app is in
-        front, whether a label is showing, what a field holds. A model only gets asked when code
-        can’t tell. A model saying “done” isn’t evidence.
+        front, whether a label is showing, what a field holds. When code can’t prove it (say the
+        check only names the app), a quick model check looks at the screen instead. A model just
+        saying “done” isn’t evidence.
       </>
     ),
   },
@@ -183,8 +191,8 @@ const STEPS: Step[] = [
     body: (
       <>
         Hands taps Send, code checks it went, and Tibby tells you. In the simulated run below, the
-        whole reply took 7.7 s and four model calls (one to plan, three to pick taps), and the first
-        tap landed 0.7 s after the request.
+        whole reply took 7.7 s and four model calls (one to plan, three to pick taps), and the Mind
+        sent its first action 0.7 s after the request.
       </>
     ),
   },
@@ -270,29 +278,51 @@ export function RequestWalkthrough() {
         <PartsMap active={step.active} />
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-1.5" role="group" aria-label="Steps">
-        {STEPS.map((entry, stepIndex) => (
+      {/* The controls sit above the step, so they stay put while its height changes. */}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Steps">
+          {STEPS.map((entry, stepIndex) => (
+            <button
+              key={entry.title}
+              type="button"
+              onClick={() => setIndex(stepIndex)}
+              aria-label={`Step ${stepIndex + 1}: ${entry.title}`}
+              aria-current={stepIndex === index ? 'step' : undefined}
+              className={`flex size-7 items-center justify-center rounded-full text-xs tabular-nums outline-offset-2 motion-safe:transition-colors ${
+                stepIndex === index
+                  ? 'bg-neutral-900 text-white'
+                  : stepIndex < index
+                    ? 'bg-[rgb(196_162_122/0.35)] text-neutral-800 hover:bg-[rgb(196_162_122/0.5)]'
+                    : 'bg-neutral-900/[0.06] text-neutral-500 hover:bg-neutral-900/10'
+              }`}
+            >
+              {stepIndex + 1}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2 text-sm">
           <button
-            key={entry.title}
             type="button"
-            onClick={() => setIndex(stepIndex)}
-            aria-label={`Step ${stepIndex + 1}: ${entry.title}`}
-            aria-current={stepIndex === index ? 'step' : undefined}
-            className={`flex size-7 items-center justify-center rounded-full text-xs tabular-nums outline-offset-2 motion-safe:transition-colors ${
-              stepIndex === index
-                ? 'bg-neutral-900 text-white'
-                : stepIndex < index
-                  ? 'bg-[rgb(196_162_122/0.35)] text-neutral-800 hover:bg-[rgb(196_162_122/0.5)]'
-                  : 'bg-neutral-900/[0.06] text-neutral-500 hover:bg-neutral-900/10'
-            }`}
+            onClick={() => setIndex(index - 1)}
+            disabled={index === 0}
+            className="rounded-md px-2 py-1 text-neutral-600 outline-offset-2 hover:text-neutral-900 disabled:opacity-35 disabled:hover:text-neutral-600"
           >
-            {stepIndex + 1}
+            ← Back
           </button>
-        ))}
+          <button
+            type="button"
+            onClick={() => setIndex(index === last ? 0 : index + 1)}
+            className="rounded-md bg-neutral-900 px-3 py-1 text-white outline-offset-2 hover:bg-neutral-700"
+          >
+            {index === last ? 'Start over' : 'Next →'}
+          </button>
+        </div>
       </div>
 
-      <div aria-live="polite" className="mt-4 min-h-[15rem]">
-        <p className="font-serif text-lg font-medium text-neutral-900">
+      <div className="mt-5 border-t border-neutral-900/10 pt-5">
+        {/* Only the title is announced; the step's text and frames are there to read. */}
+        <p aria-live="polite" className="font-serif text-lg font-medium text-neutral-900">
           <span className="sr-only">
             Step {index + 1} of {STEPS.length}:{' '}
           </span>
@@ -309,27 +339,6 @@ export function RequestWalkthrough() {
             ))}
           </div>
         )}
-      </div>
-
-      <div className="mt-5 flex items-center justify-between border-t border-neutral-900/10 pt-4 text-sm">
-        <button
-          type="button"
-          onClick={() => setIndex(index - 1)}
-          disabled={index === 0}
-          className="rounded-md px-2 py-1 text-neutral-600 outline-offset-2 hover:text-neutral-900 disabled:opacity-35 disabled:hover:text-neutral-600"
-        >
-          ← Back
-        </button>
-        <span className="text-xs text-neutral-400 tabular-nums">
-          {index + 1} / {STEPS.length}
-        </span>
-        <button
-          type="button"
-          onClick={() => setIndex(index === last ? 0 : index + 1)}
-          className="rounded-md bg-neutral-900 px-3 py-1 text-white outline-offset-2 hover:bg-neutral-700"
-        >
-          {index === last ? 'Start over' : 'Next →'}
-        </button>
       </div>
     </Panel>
   )
@@ -354,7 +363,7 @@ const STATIONS: { id: Station; name: string; what: string; cost: string }[] = [
   {
     id: 'recipe',
     name: 'Saved recipe',
-    what: 'A step that worked before, saved by button id and label (never by position) and replayed in code.',
+    what: 'A step that worked before, saved by button id and label and replayed in code, each action checked.',
     cost: 'no model call',
   },
   {
@@ -375,7 +384,8 @@ type Example = {
   ask: string
   path: Record<Station, Outcome>
   total: string
-  first: string
+  /** When the Mind sent its first action. The chain's row in the source doesn't report it. */
+  first?: string
   calls: string
   note: string
 }
@@ -395,7 +405,6 @@ const EXAMPLES: Example[] = [
     ask: 'Open Spotify, then text Alex I’m late, then call Mom',
     path: { match: 'handled', router: 'skipped', recipe: 'skipped', executor: 'skipped', escalation: 'skipped' },
     total: '4.4 s',
-    first: '3 ms',
     calls: '0',
     note: 'Split into three tasks, each matched to a shortcut and run in order. The first version had one task slot and couldn’t do this at all.',
   },
@@ -429,7 +438,7 @@ export function LadderExplorer() {
   const example = EXAMPLES[index]
 
   return (
-    <Panel caption="Simulated: the real Mind on a pretend phone that moves at real phone speed, with assumed model latencies (router 0.7 s, executor 0.9 s). Totals include 0.8 s for your spoken yes before a send. None of these needed the top rung; the real weather run at the top of this page used it once.">
+    <Panel caption="Simulated: the real Mind on a pretend phone that moves at real phone speed, with assumed model latencies (router 0.7 s, executor 0.9 s). Totals include 0.8 s for your spoken yes before a send. “First action” is when the Mind sent it, before the cursor glides; the chain’s row in the log doesn’t record it. Model calls count the Mind’s own; the voice model runs alongside. None of these needed the top rung; the real weather run at the top of this page used it once.">
       <p className="text-sm font-medium text-neutral-900">Try a request</p>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Example requests">
         {EXAMPLES.map((entry, entryIndex) => (
@@ -449,7 +458,14 @@ export function LadderExplorer() {
         ))}
       </div>
 
-      <ol className="mt-6 space-y-2" aria-live="polite">
+      <p aria-live="polite" className="sr-only">
+        {STATIONS.filter((station) => example.path[station.id] === 'handled')
+          .map((station) => station.name)
+          .join(' and ')}{' '}
+        do the work. Done in {example.total}, {example.calls} model calls.
+      </p>
+
+      <ol className="mt-6 space-y-2">
         {STATIONS.map((station, stationIndex) => {
           const outcome = example.path[station.id]
           return (
@@ -492,7 +508,11 @@ export function LadderExplorer() {
           ['Model calls', example.calls],
         ].map(([label, value]) => (
           <div key={label} className="rounded-lg bg-neutral-900/[0.04] px-2 py-2.5">
-            <p className="font-serif text-xl font-medium text-neutral-900 tabular-nums">{value}</p>
+            {value ? (
+              <p className="font-serif text-xl font-medium text-neutral-900 tabular-nums">{value}</p>
+            ) : (
+              <p className="py-1 text-xs leading-5 text-neutral-400">not recorded</p>
+            )}
             <p className="text-xs text-neutral-500">{label}</p>
           </div>
         ))}

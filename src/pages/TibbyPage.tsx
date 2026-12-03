@@ -37,8 +37,8 @@ const META: { label: string; value: ReactNode }[] = [
 ]
 
 /**
- * A portrait phone recording, sized for a two up row. Like Writeup's Clip, it loops muted and
- * shows the poster with controls instead of autoplaying when reduced motion is on.
+ * A portrait phone recording, sized for a two up row. It loops muted with its controls showing,
+ * so it can always be paused, and shows the poster instead of autoplaying under reduced motion.
  */
 function PhoneClip({ src, poster, label }: { src: string; poster: string; label: string }) {
   const [autoPlay] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -50,7 +50,7 @@ function PhoneClip({ src, poster, label }: { src: string; poster: string; label:
       height={1200}
       aria-label={label}
       autoPlay={autoPlay}
-      controls={!autoPlay}
+      controls
       muted
       loop
       playsInline
@@ -102,7 +102,7 @@ function Finding({
 const GUARDRAILS: { title: string; body: ReactNode }[] = [
   {
     title: 'A spoken yes',
-    body: 'Anything you can’t take back (send, call, pay, delete, post) waits for you to say yes, checked against your own words.',
+    body: 'By default, anything you can’t take back (send, call, pay, delete, post) waits for you to say yes, checked against your own words.',
   },
   {
     title: 'An honest caller',
@@ -113,8 +113,9 @@ const GUARDRAILS: { title: string; body: ReactNode }[] = [
     body: (
       <>
         From your address book,{' '}
-        <TextLink href={pr(19)}>only the names you mention reach the model</TextLink>. Numbers and
-        emails never do.
+        <TextLink href={pr(19)}>only the names you mention reach the model</TextLink>, never its
+        numbers or emails. A number that happens to be on screen during a task is still part of the
+        screen the model reads.
       </>
     ),
   },
@@ -226,18 +227,18 @@ function TibbyPage() {
 
       <Section id="one-request" title="One request, start to finish">
         <p>
-          Everything runs inside one app on the phone. The internet is only for the AI models. The
-          app has four parts, and they never call each other directly. Each one connects to a tiny
-          message hub on the phone and sends it short JSON messages, the way people in different
-          rooms might pass notes through one mailbox. That indirection is what let four people build
-          at the same time.
+          Three of the parts ship together in one app on the phone, with no server of our own; the
+          fourth, Stage, is a dashboard on a laptop. They never call each other directly. Each one
+          connects to a tiny message hub on the phone and sends it short JSON messages, the way people
+          in different rooms might pass notes through one mailbox. That indirection is what let four
+          people build at the same time.
         </p>
         <ul className="space-y-1.5 pl-0">
           {[
             ['Hands', 'reads the screen, taps and types, and draws the cursor. It’s the only native Android code, and it runs the hub.'],
             ['Mind', 'works out what you want and drives the phone one checked step at a time.'],
             ['Mouth', 'is the voice in your earbuds. Next to it sits the Caller, which phones people for you.'],
-            ['Stage', 'is a live dashboard that watches the hub.'],
+            ['Stage', 'is a live dashboard on a laptop that watches the hub over USB.'],
           ].map(([name, what]) => (
             <li key={name} className="flex gap-3">
               <span className="w-14 shrink-0 font-medium text-neutral-900">{name}</span>
@@ -284,17 +285,17 @@ function TibbyPage() {
           per tap. Read the screen, ask Claude Opus what to tap, tap, repeat. Against a pretend phone
           with the real model, each step averaged <C>1.9 s</C> and the first “what does the user
           want” call <C>2.9 s</C>. Replying to one email took <C>9</C> actions and <C>30 s</C>, speech
-          included. Watching a cursor think for two seconds before every tap isn’t a product.
+          included (<C>25.8 s</C> in the simulated rerun charted below). Watching a cursor think for two seconds before every tap isn’t a product.
         </p>
         <p>
           So we <TextLink href={pr(2)}>rebuilt the Mind</TextLink> around one idea:
         </p>
         <KeyIdea>Try the cheapest route first, and only pay for a model call when code can’t do the job.</KeyIdea>
         <p>
-          It works like asking for directions. If you already know the way, you just go. If you’ve
-          been there before, you follow your notes. Only when both fail do you ask someone, and you
-          ask the expert last. A request goes down the ladder below only as far as it has to. Pick one
-          to see which rungs it uses.
+          It works like finding your way somewhere. If you know the way, you just go. If not,
+          someone sketches the route, and at each turn you check your own notes from last time before
+          asking for help, and you ask the expert last. A request goes down the ladder below only as
+          far as it has to. Pick one to see which rungs it uses.
         </p>
 
         <LadderExplorer />
@@ -310,9 +311,9 @@ function TibbyPage() {
         <SpeedChart />
 
         <p>
-          A few smaller numbers from the same rebuild: saying “stop” midtask now takes{' '}
-          <C>0.15 s</C> instead of <C>0.3 s</C>, and the cursor’s fast glide takes about{' '}
-          <C>280 ms</C> instead of <C>580–930 ms</C>, measured on the emulator.
+          Two smaller numbers from the same rebuild: in the simulation, saying “stop” midtask now
+          cancels in <C>0.15 s</C> instead of <C>0.3 s</C>, and on the emulator the cursor’s fast
+          glide takes about <C>280 ms</C> instead of <C>580–930 ms</C>.
         </p>
       </Section>
 
@@ -338,19 +339,14 @@ function TibbyPage() {
 
         <TeachChart />
 
-        <ul className="space-y-2 pl-0">
-          {[
-            ['Pixels', 'replays taps at the same spots on the glass. It’s as fast as anything until the layout moves, and it can’t tell when it has failed.'],
-            ['Script', 'finds each button again by its id and label and checks every step, with no model at all. It fails only when the steps themselves change.'],
-            ['Guided', 'hands the model the lesson as a guide every time. It always got there, but took about twice as long.'],
-            ['Hybrid', 'runs the script, and calls in the model only when the script can’t go on. It got all eight at the script’s speed, so it’s the one we built.'],
-          ].map(([name, what]) => (
-            <li key={name} className="flex gap-3">
-              <span className="w-14 shrink-0 font-medium text-neutral-900">{name}</span>
-              <span>{what}</span>
-            </li>
-          ))}
-        </ul>
+        <p>
+          Pixels is as fast as anything until the layout moves, and it can’t tell when it has
+          failed. Guided always got there, but took about twice as long. Hybrid runs the script and
+          calls in the model only when the script can’t go on, so it got all eight at the script’s
+          speed. That’s the one we built. Its one cost shows in the last row: when the script fails,
+          the failed attempt is paid for first, so Hybrid took <C>5.0 s</C> where Guided took{' '}
+          <C>4.3 s</C>.
+        </p>
 
         <p>
           The emulator runs also found a bug no simulation would. Contacts shows a “some menu items
@@ -362,8 +358,8 @@ function TibbyPage() {
 
       <Section id="real-phone" title="What a real phone does to a demo">
         <p>
-          A pretend phone is polite. A real one has room noise, battery savers and apps hidden in
-          places you wouldn’t guess. Here are five of the problems it found.
+          A pretend phone is polite. A real one has room noise, a phone maker that pauses
+          background apps, and apps hidden in places you wouldn’t guess. Here are five of the problems it found.
         </p>
         <div className="space-y-4">
           <Finding
@@ -416,7 +412,8 @@ function TibbyPage() {
             fix={
               <>
                 <TextLink href={pr(13)}>“Done” needs evidence on screen</TextLink>, a loading screen
-                is waited out before it’s checked, and typing can’t erase text the user wrote.
+                is waited out before it’s checked, and typing can’t replace text the user wrote unless the
+                task asks to change it.
               </>
             }
           />

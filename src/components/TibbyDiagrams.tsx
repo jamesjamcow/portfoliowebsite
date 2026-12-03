@@ -13,12 +13,12 @@ export function AtAGlance() {
   const stats: { value: string; label: ReactNode; source: string }[] = [
     {
       value: '0.7 s',
-      label: 'to the first action when replying to an email, down from 6.3 s',
+      label: 'until the Mind sends its first action on an email reply, down from 6.3 s',
       source: 'simulated',
     },
     {
       value: '0 calls',
-      label: 'to any AI model when replaying a skill you showed it once',
+      label: 'to any AI model in five replays of a skill shown once, asked the same way',
       source: 'Android emulator',
     },
     {
@@ -229,7 +229,7 @@ function Column({ n, title, children }: { n: number; title: string; children: Re
 /** What leaves the phone when you text someone from your address book. */
 export function ContactsPrivacy() {
   return (
-    <Panel caption="The address book entry is the example from the project’s protocol notes. “Text Priya I’m late” is matched in code with no model call at all; when a request does go to the router, it gets only the names you said.">
+    <Panel caption="The address book entry is the example from the project’s protocol notes. “Text Priya I’m late” is matched in code with no model call at all; when a request does go to the router, it gets only the names you said. What’s on screen during a task is still sent as usual, so a number showing there is too.">
       <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)]">
         <div className="rounded-lg bg-white/80 p-3.5 text-sm ring-1 ring-neutral-900/[0.08]">
           <p className="text-xs tracking-wide text-neutral-400 uppercase">On the phone</p>

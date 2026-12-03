@@ -13,14 +13,12 @@ import { C } from './Writeup'
 const BEFORE = '#d9a066'
 const AFTER = '#9a4f1c'
 
-/** A tooltip for one mark, shown while the mark is hovered or focused. */
-function Tip({ children, align = 'start' }: { children: ReactNode; align?: 'start' | 'center' }) {
+/** A tooltip for one mark, shown while the mark is hovered or focused, placed against its nearest positioned ancestor. */
+function Tip({ children }: { children: ReactNode }) {
   return (
     <span
       role="tooltip"
-      className={`pointer-events-none absolute bottom-full z-10 mb-2 hidden w-max max-w-64 rounded-md bg-neutral-900 px-2.5 py-1.5 text-xs leading-5 font-normal text-white shadow-lg group-hover:block group-focus-visible:block ${
-        align === 'center' ? 'left-1/2 -translate-x-1/2' : 'left-0'
-      }`}
+      className="pointer-events-none absolute bottom-full left-0 z-10 mb-2 hidden w-max max-w-64 rounded-md bg-neutral-900 px-2.5 py-1.5 text-xs leading-5 font-normal text-white shadow-lg group-hover:block group-focus-visible:block"
     >
       {children}
     </span>
@@ -58,8 +56,8 @@ type SpeedRow = {
 const SPEED_ROWS: SpeedRow[] = [
   {
     task: 'Reply to Sarah’s email',
-    before: { total: 25.8, detail: 'first action at 6.3 s · 9 model calls' },
-    after: { total: 7.7, detail: 'first action at 0.7 s · 4 model calls · 6.9 s without the wait for your “yes”' },
+    before: { total: 25.8, detail: 'first action sent at 6.3 s · 9 model calls' },
+    after: { total: 7.7, detail: 'first action sent at 0.7 s · 4 model calls · 6.9 s without the wait for your “yes”' },
   },
   {
     task: 'The same reply, asked again',
@@ -69,7 +67,7 @@ const SPEED_ROWS: SpeedRow[] = [
   {
     task: 'Have the AI caller phone Alex',
     before: { total: 8.9, detail: 'first line at 4.4 s · 1 model call' },
-    after: { total: 5.4, detail: 'started in 3 ms from a shortcut · 0 model calls' },
+    after: { total: 5.4, detail: 'first line at 3 ms, from a shortcut · 0 model calls' },
   },
 ]
 const SPEED_MAX = 28
@@ -258,13 +256,14 @@ export function TeachChart() {
                 </p>
                 <p className="text-xs leading-5 text-neutral-500">{strategy.about}</p>
               </div>
-              <div className="col-span-2 row-start-2 flex gap-1 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+              {/* The strip, not each square, anchors the tooltips, so they stay on a phone's screen. */}
+              <div className="relative col-span-2 row-start-2 flex gap-1 sm:col-span-1 sm:col-start-2 sm:row-start-1">
                 {strategy.results.map((result, index) => (
                   <span
                     key={TEACH_CASES[index]}
                     tabIndex={0}
                     aria-label={`${strategy.name}, ${TEACH_CASES[index]}: ${describe(result)}`}
-                    className="group relative flex size-6 items-center justify-center rounded-[4px] text-[11px] leading-none outline-offset-2"
+                    className="group flex size-6 items-center justify-center rounded-[4px] text-[11px] leading-none outline-offset-2"
                     style={
                       result.ok
                         ? { background: AFTER, color: 'white' }
@@ -272,7 +271,7 @@ export function TeachChart() {
                     }
                   >
                     {result.ok ? index + 1 : '×'}
-                    <Tip align="center">
+                    <Tip>
                       <span className="font-medium">
                         {index + 1}. {TEACH_CASES[index]}
                       </span>
@@ -392,13 +391,14 @@ export function RouterChart() {
       </div>
       <figcaption className="mt-4 text-sm leading-6 text-neutral-500">
         Real model calls: <C>gpt-6-luna</C> routing 23 requests, on app lists with and without a
-        weather app, a food app and a voice recorder. The median call took 2.6 s.
+        weather app, a food app and a voice recorder. The median call took 2.6 to 3.0 s, depending on the run.
       </figcaption>
     </figure>
   )
 }
 
-// PR #11: the Mouth's 12 s mic limit on the Galaxy S21 with the app in the background.
+// PR #11, on the Galaxy S21 with the app in the background. Before: the Mouth's 12 s mic limit and
+// the Mind's idle sleep, reported together. After: the mic limit, three wakes in a row.
 const TIMER_MAX = 50
 const TIMER_ROWS = [
   { label: 'Before', from: 19, to: 47, text: '19 to 47 s late', color: BEFORE },
@@ -409,7 +409,7 @@ const TIMER_ROWS = [
 export function TimerChart() {
   return (
     <figure className="mt-6">
-      <p className="text-sm font-medium text-neutral-900">How late the 12 second mic limit fired</p>
+      <p className="text-sm font-medium text-neutral-900">How late timers fired in the background</p>
       <div className="relative mt-4">
         <div aria-hidden className="pointer-events-none absolute inset-y-0 left-16 right-0">
           {[0, 10, 20, 30, 40, 50].map((tick) => (
@@ -461,8 +461,9 @@ export function TimerChart() {
         ))}
       </div>
       <figcaption className="mt-3 text-sm leading-6 text-neutral-500">
-        On the Galaxy S21 with the app in the background. After the fix, three wakes in a row closed
-        the mic 12.0 to 12.2 s after waking.
+        On the Galaxy S21 with the app in the background. Before, the 12 second mic limit and the
+        idle sleep both fired 19 to 47 s late. After, three wakes in a row closed the mic 12.0 to
+        12.2 s after waking.
       </figcaption>
     </figure>
   )
