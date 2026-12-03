@@ -67,7 +67,7 @@ const SPEED_ROWS: SpeedRow[] = [
   {
     task: 'Have the AI caller phone Alex',
     before: { total: 8.9, detail: 'first line at 4.4 s · 1 model call' },
-    after: { total: 5.4, detail: 'the Mind sent its first line at 3 ms, from a shortcut · 0 model calls' },
+    after: { total: 5.4, detail: 'the Mind sent its first line at 3 ms, from a shortcut · 0 Mind model calls' },
   },
 ]
 const SPEED_MAX = 28

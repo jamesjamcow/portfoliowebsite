@@ -113,7 +113,8 @@ export function ScreenReading() {
           <pre className="overflow-x-auto rounded-md bg-[rgb(250_247_242)] px-3 py-2 font-mono text-[11.5px] leading-[1.6] text-neutral-800 ring-1 ring-neutral-900/[0.08]">
             <code>{`{"n":0, "text":"Reply", "cls":"Button",
  "bounds":[840,2100,1040,2220],
- "tap":true, "edit":false, "scroll":false}`}</code>
+ "tap":true, "edit":false,
+ "scroll":false}`}</code>
           </pre>
           <dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[13px] leading-5">
             <dt className="font-mono text-neutral-900">n</dt>

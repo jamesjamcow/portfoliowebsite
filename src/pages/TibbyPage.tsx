@@ -116,7 +116,7 @@ function Finding({
 const GUARDRAILS: { title: string; body: ReactNode }[] = [
   {
     title: 'A spoken yes',
-    body: 'By default, anything you can’t take back (send, call, pay, delete, post) waits for you to say yes, checked against your own words.',
+    body: 'By default, a step Tibby recognizes as one you can’t take back (send, call, pay, delete, post) waits for you to say yes, checked against your own words.',
   },
   {
     title: 'An honest caller',
@@ -186,8 +186,8 @@ function TibbyPage() {
           it’s doing.
         </p>
         <p>
-          ChatGPT’s voice mode on your phone can talk to you about your email. It can’t open Gmail and answer it.{' '}
-          <strong className="font-medium text-neutral-900">Tibby is computer use for phones</strong>:
+          ChatGPT’s voice mode on your phone can talk to you about your email. Tibby works the phone
+          itself. <strong className="font-medium text-neutral-900">It’s computer use for phones</strong>:
           it reads what’s on the screen and taps, types and swipes through the apps you already have.
           Most of the week went into making it fast enough that asking beats doing it yourself.
         </p>
@@ -428,8 +428,8 @@ function TibbyPage() {
             fix={
               <>
                 <TextLink href={pr(13)}>“Done” needs evidence on screen</TextLink>, a loading screen
-                is waited out before it’s checked, and by default Tibby refuses to type over text
-                already in a note or draft unless the task asks to change it.
+                is waited out before it’s checked, and Tibby refuses to type over text you already
+                wrote in a note or draft unless the task asks to change it.
               </>
             }
           />

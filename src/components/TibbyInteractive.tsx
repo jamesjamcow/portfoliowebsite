@@ -151,8 +151,7 @@ const STEPS: Step[] = [
         After each step, plain code compares the screen with the check from the plan: which app is in
         front, whether a label is showing, what a field holds. When code can’t prove it (say it
         can only see that Gmail is open, not that the email is), a quick model check looks at the
-        screen instead. A model just
-        saying “done” isn’t evidence.
+        screen instead. A model just saying “done” isn’t evidence.
       </>
     ),
   },
@@ -177,7 +176,7 @@ const STEPS: Step[] = [
   },
   {
     title: 'Sent',
-    active: ['hands', 'mouth', 'you', 'realtime'],
+    active: ['hands', 'mind', 'mouth', 'you', 'realtime'],
     body: (
       <>
         Hands taps Send, code checks it went, and Tibby tells you. In the simulated run below, the
@@ -374,14 +373,14 @@ type Example = {
   ask: string
   path: Record<Station, Outcome>
   total: string
-  /** When the Mind sent its first action. The chain's row in the source doesn't report it. */
-  first?: string
+  /** When the Mind sent its first action. */
+  first: string
   calls: string
   note: string
 }
 
 // mind/STATUS.md, "v2 rebuild on OpenAI": `npm run story:sim`, the real Mind on a pretend phone
-// at real speed with assumed model latencies. Totals include the 0.8 s spoken "yes".
+// at real speed with assumed model latencies. Totals include 0.8 s per spoken "yes".
 const EXAMPLES: Example[] = [
   {
     ask: 'Send an email to Hamza saying I’m running late',
@@ -395,6 +394,7 @@ const EXAMPLES: Example[] = [
     ask: 'Open Spotify, then text Alex I’m late, then call Mom',
     path: { match: 'handled', router: 'skipped', recipe: 'skipped', executor: 'skipped', escalation: 'skipped' },
     total: '4.4 s',
+    first: '3 ms',
     calls: '0',
     note: 'Split into three tasks, each matched to a shortcut and run in order. The first version had one task slot and couldn’t do this at all.',
   },
@@ -429,7 +429,7 @@ export function LadderExplorer() {
   const working = STATIONS.filter((station) => example.path[station.id] === 'handled')
 
   return (
-    <Panel caption="Simulated: the real Mind on a pretend phone that moves at real phone speed, with assumed model latencies (router 0.7 s, executor 0.9 s). Totals include 0.8 s for your spoken yes before a send. “First action” is when the Mind sent it, before the cursor glides. Model calls are the Mind’s. None of these needed the last rung; the real weather run at the top of this page used it once.">
+    <Panel caption="Simulated: the real Mind on a pretend phone that moves at real phone speed, with assumed model latencies (router 0.7 s, executor 0.9 s). Totals include 0.8 s for each spoken yes before a send or a call. “First action” is when the Mind sent it, before the cursor glides. Model calls are the Mind’s. None of these needed the last rung; the real weather run at the top of this page used it once.">
       <p className="text-sm font-medium text-neutral-900">Try a request</p>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Example requests">
         {EXAMPLES.map((entry, entryIndex) => (
@@ -499,11 +499,7 @@ export function LadderExplorer() {
           ['Model calls', example.calls],
         ].map(([label, value]) => (
           <div key={label} className="rounded-lg bg-neutral-900/[0.04] px-2 py-2.5">
-            {value ? (
-              <p className="font-serif text-xl font-medium text-neutral-900 tabular-nums">{value}</p>
-            ) : (
-              <p className="py-1 text-xs leading-5 text-neutral-500">not recorded</p>
-            )}
+            <p className="font-serif text-xl font-medium text-neutral-900 tabular-nums">{value}</p>
             <p className="text-xs text-neutral-500">{label}</p>
           </div>
         ))}
