@@ -128,7 +128,7 @@ function HnaPage() {
           { value: '5', label: 'public sites read every morning' },
           { value: '307', label: 'events found on the December 2 run' },
           { value: '6,000+', label: 'members in the Discord' },
-          { value: '45', label: 'pull requests merged in nine days' },
+          { value: '44', label: 'pull requests merged into the website in nine days' },
         ]}
       />
 
@@ -214,11 +214,11 @@ function HnaPage() {
       <Section id="architecture" title="How a page loads">
         <p>
           The site is a Next.js 16 app on Vercel, backed by Neon Postgres through Drizzle. Most of its shape comes
-          from one rule I settled on halfway through: someone browsing or searching the catalog without signing in
-          should never run a server function. Every function call is billed, and any call that touches the database wakes it up
+          from one rule I settled on halfway through: on the normal path, someone browsing or searching the catalog
+          without signing in should never run a server function. Every function call is billed, and any call that touches the database wakes it up
           (Neon suspends after five idle minutes, and only bills for compute while it's awake).
         </p>
-        <Takeaway>Browsing and searching the catalog only reads prebuilt files.</Takeaway>
+        <Takeaway>Normally, browsing and searching the catalog only reads cached files.</Takeaway>
         <ArchitectureExplorer />
         <p>
           <C>/hackathons</C> is fully static and rebuilt at most every ten minutes. Its layout never calls{' '}
@@ -292,7 +292,8 @@ export function feedChanges(previous: Record<string, unknown>, incoming: Record<
 `}</Code>
         </ShowCode>
         <p>
-          Importing all 232 events from one real scrape used to take 134 seconds. Sending them 25 per request and
+          In a local benchmark with all 232 events from one real scrape, importing used to take 134 seconds. Sending
+          them 25 per request and
           moving the image checks until after the reply <Pr n={28} /> brought it to 11.
         </p>
         <Figure
@@ -403,7 +404,7 @@ for position, left in enumerate(dated):
           caption="Drawn as areas, so the smallest one is still visible. The side table holding the totals ended at 13 MB."
           items={[
             { label: 'votes as columns', value: '198 MB', area: 198_000, color: '#d9a066' },
-            { label: 'votes in a side table', value: '136 kB', area: 136, color: '#9a4f1c' },
+            { label: 'votes in a side table', value: '136 KB', area: 136, color: '#9a4f1c' },
           ]}
         />
 
@@ -444,8 +445,12 @@ export function GET() {
         <p>
           The last pass <Pr n={45} /> was about money rather than speed. An open catalog tab checks for changes
           every minute, and rebuilding the vote and version files that often kept the database from ever going to
-          sleep. They now refresh at most every ten minutes, so the CDN answers nine checks out of ten. Edits still
-          show within about a minute, because an edit marks the version file stale. I also closed one PR without merging it <Pr n={33} />. Loading the search dropdowns lazily saved 1.3 KB and
+          sleep. They now refresh at most every ten minutes, so the CDN answers nine checks out of ten. An edit
+          marks the version file stale: the next check can still get the old copy and start the rebuild, and a later
+          check picks up the change, so edits show within a minute or two.
+        </p>
+        <p>
+          I also closed one PR without merging it <Pr n={33} />. Loading the search dropdowns lazily saved 1.3 KB and
           made no measurable difference, and the variant that did help the first paint made the first tap take 7
           seconds.
         </p>
@@ -498,9 +503,8 @@ export function GET() {
           Moderation moved into Discord as well <Pr n={39} />. A private review channel shows waiting events with
           Approve, Reject and Merge buttons, one at a time since <Pr n={43} />. Each button press arrives as a
           request signed with Ed25519, and goes through the same review code as the website, so deciding in either
-          place settles both. Anyone in
-          the server can suggest an event with <C>/add-hackathon</C>, which walks them through the website's form
-          in a few Discord popups.
+          place settles both. Anyone in the server can suggest an event with <C>/add-hackathon</C>, which walks them
+          through the website's form in a few Discord popups.
         </p>
         <Figure
           image={MEDIA.discordReview}
@@ -592,7 +596,7 @@ if (!parsed.bio?.toLowerCase().includes(profile.devpostVerificationCode.toLowerC
         <p>
           Almost every PR since November was written with Claude Code, usually in a separate worktree per task, and
           some, like <Pr n={45} />, went through rounds of review by GPT before I merged them. That's how one person
-          merged 45 PRs between November 21 and 29, and how the unit tests grew from 225 to 645, alongside
+          merged 44 PRs into Haethon's main branch between November 21 and 29, and how the unit tests grew from 225 to 645, alongside
           integration tests that run against a real PostGIS database in Docker.
         </p>
         <p>

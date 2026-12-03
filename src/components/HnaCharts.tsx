@@ -190,7 +190,7 @@ export function CommitChart() {
       title="Commits to the website per week"
       caption={
         <>
-          From the repo's history, weeks starting Monday. The last week runs to December 2. Hover or tab
+          From the repo's history, weeks starting Monday. The last week runs to December 2. Tap, hover or tab
           through the bars for each week's count.
         </>
       }
@@ -216,6 +216,7 @@ export function CommitChart() {
               onMouseLeave={() => setActive(null)}
               onFocus={() => setActive(index)}
               onBlur={() => setActive(null)}
+              onClick={() => setActive(index)}
               className="group flex h-full min-w-0 flex-1 cursor-default items-end outline-offset-2"
             >
               <span
@@ -824,21 +825,23 @@ export function QuoteCheck() {
           </div>
         </div>
 
-        <ol aria-live="polite" className="mt-4 space-y-2">
-          {QUOTE_CHECKS.map((check, index) => {
-            const result = answer.results[index]
-            return (
-              <li key={check} className={`flex gap-2.5 text-sm leading-6 ${result === 'skip' ? 'text-neutral-400' : ''}`}>
-                <Mark result={result} />
-                <span>
-                  <span className="sr-only">{RESULT_LABEL[result]} </span>
-                  {check}
-                </span>
-              </li>
-            )
-          })}
-        </ol>
-        <p className="mt-3 border-t border-neutral-900/10 pt-3 text-sm leading-6 text-neutral-900">{answer.outcome}</p>
+        <div aria-live="polite">
+          <ol className="mt-4 space-y-2">
+            {QUOTE_CHECKS.map((check, index) => {
+              const result = answer.results[index]
+              return (
+                <li key={check} className={`flex gap-2.5 text-sm leading-6 ${result === 'skip' ? 'text-neutral-400' : ''}`}>
+                  <Mark result={result} />
+                  <span>
+                    <span className="sr-only">{RESULT_LABEL[result]} </span>
+                    {check}
+                  </span>
+                </li>
+              )
+            })}
+          </ol>
+          <p className="mt-3 border-t border-neutral-900/10 pt-3 text-sm leading-6 text-neutral-900">{answer.outcome}</p>
+        </div>
       </div>
     </Frame>
   )

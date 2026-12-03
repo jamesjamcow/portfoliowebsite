@@ -78,7 +78,7 @@ const JOURNEYS: Journey[] = [
     steps: [
       'Your browser asks for /hackathons and gets a page the CDN built ahead of time and keeps in its cache between refreshes, the way a café hands you a printed menu instead of cooking one to order.',
       'Right after the page paints, the tab downloads the catalog itself as a few static files, also from the CDN.',
-      'Every search, filter and sort after that runs inside your tab. No server function runs, so there is nothing to bill and the database can stay asleep.',
+      'Every search, filter and sort after that runs inside your tab. On this normal path no server function runs, so there is nothing to bill and the database can stay asleep. (If the catalog file fails to download, searches fall back to the server.)',
     ],
   },
   {
@@ -100,7 +100,7 @@ const JOURNEYS: Journey[] = [
     steps: [
       'Each morning the crawler posts new and changed events, 25 per request, with a shared secret in the header.',
       'The route saves them and replies straight away. Slow work, like checking cover images and making thumbnails, runs after the reply.',
-      'Events I’ve marked HNA approved, or that inherit approval from last year’s edition, get a Discord channel job, which the worker carries out through Discord’s API.',
+      'Events in Canada or the US that I’ve marked HNA approved, or that inherit approval from last year’s edition, get a Discord channel job, which the worker carries out through Discord’s API.',
       'The cached catalog files are marked stale, so the next request starts rebuilding them with the new events.',
     ],
   },
@@ -282,10 +282,10 @@ const OUTCOMES = [
   { title: 'Published', body: 'From a feed I trust, and not a likely repeat of an event already listed.', accent: true },
   { title: 'Merged', body: 'A near certain repeat of an event already listed. Its details are folded into that event.' },
   { title: 'Waits for a person', body: 'A weaker possible repeat, or from a feed I don’t trust on its own.' },
-  { title: 'Fix queue', body: 'A listing the crawler couldn’t turn into an event, like one with unclear dates.' },
+  { title: 'Fix queue', body: 'Sent separately, not in the batches: listings with fixable gaps, such as unclear dates, for me to repair.' },
 ]
 
-/** The daily run, top to bottom, then the three ways an event can land on the website. */
+/** The daily run, top to bottom, then the four ways a listing can land on the website. */
 export function IngestionFlow() {
   return (
     <figure className="my-8">
@@ -421,17 +421,17 @@ export function ChannelLifecycle() {
           <p className="text-[11px] font-medium tracking-wide text-neutral-500 uppercase">Upcoming</p>
           <p className="mt-1.5 text-sm leading-6">In the Canada or US category, sorted by start date, with a pinned intro.</p>
         </div>
-        <p aria-hidden className="text-center text-xs text-neutral-500 md:w-20">
+        <p aria-hidden className="text-center text-xs text-neutral-500 md:w-14">
           <span className="block text-base text-neutral-400 md:hidden">↓</span>
           <span className="hidden text-base text-neutral-400 md:block">→</span>
           event ends
         </p>
         <div className={STEP}>
           <p className="text-[11px] font-medium tracking-wide text-neutral-500 uppercase">Archived</p>
-          <p className="mt-1 font-mono text-xs text-neutral-900">past-hackathons-h2-2026</p>
+          <p className="mt-1 font-mono text-[11px] whitespace-nowrap text-neutral-900">past-hackathons-h2-2026</p>
           <p className="mt-1.5 text-sm leading-6">Moved by the next daily sync into the archive for that half of the year.</p>
         </div>
-        <p aria-hidden className="text-center text-xs text-neutral-500 md:w-20">
+        <p aria-hidden className="text-center text-xs text-neutral-500 md:w-14">
           <span className="block text-base text-neutral-400 md:hidden">↓</span>
           <span className="hidden text-base text-neutral-400 md:block">→</span>
           then
