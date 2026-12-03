@@ -100,11 +100,11 @@ function Finding({
       <h3 className="font-medium text-neutral-900">{title}</h3>
       <dl className="mt-2 space-y-2 text-[15px] leading-6.5">
         <div>
-          <dt className="text-xs tracking-wide text-neutral-400 uppercase">What happened</dt>
+          <dt className="text-xs tracking-wide text-neutral-500 uppercase">What happened</dt>
           <dd>{problem}</dd>
         </div>
         <div>
-          <dt className="text-xs tracking-wide text-neutral-400 uppercase">What changed</dt>
+          <dt className="text-xs tracking-wide text-neutral-500 uppercase">What changed</dt>
           <dd>{fix}</dd>
         </div>
       </dl>
@@ -127,9 +127,8 @@ const GUARDRAILS: { title: string; body: ReactNode }[] = [
     body: (
       <>
         From your address book,{' '}
-        <TextLink href={pr(19)}>only the names you mention reach the model</TextLink>, never its
-        numbers or emails. A number that happens to be on screen during a task is still part of the
-        screen the model reads.
+        <TextLink href={pr(19)}>only the names you mention reach the router</TextLink>, marked with
+        whether each has a number or email, never the numbers or emails themselves.
       </>
     ),
   },
@@ -318,9 +317,9 @@ function TibbyPage() {
         <p>
           The rebuild also moved the Mind from Claude Opus to OpenAI’s small <C>gpt-6-luna</C> for
           planning and picking taps, and keeps the larger <C>gpt-6.1-terra</C> for the screenshot
-          rung (and, by default, for naming taught skills). Luna was listed at $0.10 per million input tokens and Terra at $1, so while driving the phone the expensive
-          model only comes in when the cheap one has missed twice in a row or can’t
-          read the screen.
+          rung (and, by default, for naming taught skills). Luna was listed at $0.10 per million
+          input tokens and Terra at $1, so while driving the phone the expensive model only comes in
+          when the cheap one has missed twice in a row or can’t read the screen.
         </p>
 
         <SpeedChart />
@@ -336,11 +335,11 @@ function TibbyPage() {
         <p>
           Some things don’t have a shortcut. So you can{' '}
           <TextLink href={pr(4)}>teach Tibby</TextLink>: say you’re going to show it something, do
-          it on the phone yourself, and say “done.” The accessibility service records your taps,
-          typing and scrolls, along with exactly which button each tap landed on. Code turns that
-          into a skill, with checks along the way wherever the screen allows. One model call then names the skill and works
-          out which values were only examples, so a contact you taught with one name can be added
-          later with any other.
+          it on the phone yourself, and say “done.” The accessibility service records the taps,
+          typing and scrolls Android reports, along with the control each tap landed on. Code turns
+          that into a skill, with checks along the way wherever the screen allows. One model call
+          then names the skill and works out which values were only examples, so a contact you
+          taught with one name can be added later with any other.
         </p>
 
         <TeachSteps />
@@ -358,9 +357,9 @@ function TibbyPage() {
           Pixels is as fast as anything until the layout moves, and it can’t tell when it has
           failed. Guided always got there, but took about twice as long. Hybrid runs the script and
           calls in the model only when the script can’t go on. It passed all eight and matched the
-          script’s 2.2&nbsp;s median, so it’s the default Tibby runs. Its one cost shows in the last row: when the script fails,
-          the failed attempt is paid for first, so Hybrid took <C>5.0&nbsp;s</C> where Guided took{' '}
-          <C>4.3&nbsp;s</C>.
+          script’s 2.2&nbsp;s median, so it’s the default Tibby runs. Its one cost shows in the last
+          row: when the script fails, the failed attempt is paid for first, so Hybrid took{' '}
+          <C>5.0&nbsp;s</C> where Guided took <C>4.3&nbsp;s</C>.
         </p>
 
         <p>
@@ -374,7 +373,8 @@ function TibbyPage() {
       <Section id="real-phone" title="What a real phone does to a demo">
         <p>
           A pretend phone is polite. A real one has room noise, a phone maker that pauses
-          background apps, and apps hidden in places you wouldn’t guess. Here are five of the problems it found.
+          background apps, and apps hidden in places you wouldn’t guess. Here are five of the
+          problems it found.
         </p>
         <div className="space-y-4">
           <Finding
@@ -428,8 +428,8 @@ function TibbyPage() {
             fix={
               <>
                 <TextLink href={pr(13)}>“Done” needs evidence on screen</TextLink>, a loading screen
-                is waited out before it’s checked, and typing can’t replace text the user wrote unless the
-                task asks to change it.
+                is waited out before it’s checked, and by default Tibby refuses to type over text
+                already in a note or draft unless the task asks to change it.
               </>
             }
           />

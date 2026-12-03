@@ -348,7 +348,7 @@ const ROUTER_RUNS: { label: string; detail: string; right: number; total: number
   { label: 'After the fix', detail: 'two runs of each request', right: 46, total: 46 },
 ]
 
-/** Router accuracy before and after it was told which apps are installed: one square per request. */
+/** Router accuracy before and after it was told which apps are installed: one square per routing check. */
 export function RouterChart() {
   return (
     <figure className="mt-6">

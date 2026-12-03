@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Panel } from './TibbyInteractive'
+import { Panel } from './TibbyPanel'
 
 /**
  * Static figures for the Tibby write-up. They're HTML rather than fixed SVG canvases, so they
@@ -50,7 +50,7 @@ const BUILDERS = [
 /** Four people, four agents, one contract in the middle. */
 export function BuildSetup() {
   return (
-    <Panel caption="Each part was built and tested on its own against stand ins for the other three, and each agent kept its own STATUS.md. Only Hamza’s part, Hands, was tested on the real phone during the build.">
+    <Panel caption="Only Hamza’s part, Hands, was tested on the real phone during the build.">
       <div className="grid gap-3 sm:grid-cols-2">
         {BUILDERS.map((builder) => (
           <div key={builder.part} className="rounded-lg border border-neutral-900/10 bg-white/80 px-3.5 py-3">
@@ -80,7 +80,7 @@ const pct = (value: number, of: number) => `${(value / of) * 100}%`
 /** What Tibby “sees”: not pixels, but Android's list of what's on screen. */
 export function ScreenReading() {
   return (
-    <Panel caption="The node is CONTRACT.md’s own example. Its bounds are pixels on a 1080 × 2400 screen, and the box on the left is drawn at exactly those coordinates. The executor model gets a compact text version of this list and never sees the pixel numbers.">
+    <Panel caption="The node is CONTRACT.md’s own example. Its bounds are pixels on a 1080 × 2400 screen, and the box on the phone is drawn at exactly those coordinates. The executor model gets a compact text version of this list and never sees the pixel numbers.">
       <div className="grid items-center gap-6 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-8">
         <div
           aria-hidden
@@ -229,23 +229,29 @@ function Column({ n, title, children }: { n: number; title: string; children: Re
 /** What leaves the phone when you text someone from your address book. */
 export function ContactsPrivacy() {
   return (
-    <Panel caption="The address book entry is the example from the project’s protocol notes. A plain “text Priya I’m late” is matched in code and needs no Mind model call. When a request does go to the router, it gets the names of people you just mentioned, never their numbers or emails. What’s on screen during a task is still sent as usual, so a number showing there is too.">
+    <Panel caption="The address book entry is the example from the project’s protocol notes. A plain “text Priya I’m late” is matched in code and needs no Mind model call. When a request does go to the router, it gets the names of people mentioned in what you said or the last few lines of conversation, each marked with whether they have a number or an email, but never the number or email itself. What’s on screen during a task is still sent as usual, so a number showing there is too.">
       <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)]">
         <div className="rounded-lg bg-white/80 p-3.5 text-sm ring-1 ring-neutral-900/[0.08]">
-          <p className="text-xs tracking-wide text-neutral-400 uppercase">On the phone</p>
+          <p className="text-xs tracking-wide text-neutral-500 uppercase">On the phone</p>
           <p className="mt-2 font-medium text-neutral-900">Priya Shah</p>
           <p className="mt-0.5 font-mono text-[12px] text-neutral-600">+14165550101</p>
           <p className="font-mono text-[12px] text-neutral-600">priya@example.com</p>
         </div>
-        <span aria-hidden className="text-center text-neutral-400 sm:rotate-0">
+        <span aria-hidden className="text-center text-neutral-400">
           <span className="sm:hidden">↓</span>
           <span className="hidden sm:inline">→</span>
         </span>
         <div className="rounded-lg bg-[rgb(196_162_122/0.18)] p-3.5 text-sm ring-1 ring-[rgb(154_79_28/0.2)]">
           <p className="text-xs tracking-wide text-neutral-500 uppercase">If the router is asked</p>
-          <p className="mt-2 font-medium text-neutral-900">Priya Shah</p>
-          <p className="mt-0.5 font-mono text-[12px] text-neutral-400 line-through">+14165550101</p>
-          <p className="font-mono text-[12px] text-neutral-400 line-through">priya@example.com</p>
+          <p className="mt-2 font-medium text-neutral-900">
+            Priya Shah <span className="font-mono text-[12px] font-normal text-neutral-600">(phone) (email)</span>
+          </p>
+          <p className="mt-0.5 font-mono text-[12px] text-neutral-500 line-through">
+            <span className="sr-only">not sent: </span>+14165550101
+          </p>
+          <p className="font-mono text-[12px] text-neutral-500 line-through">
+            <span className="sr-only">not sent: </span>priya@example.com
+          </p>
         </div>
       </div>
     </Panel>

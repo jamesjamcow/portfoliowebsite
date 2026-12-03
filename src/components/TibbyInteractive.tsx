@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { Panel } from './TibbyPanel'
 
 /**
  * Interactive figures for the Tibby write-up: a step by step walk through one request, and a
@@ -7,18 +8,6 @@ import { useState, type ReactNode } from 'react'
  * Both are plain HTML so they reflow to a phone's width. State changes swap content instantly;
  * the only animation is a colour transition, and it's off under reduced motion.
  */
-
-/** A bordered card for a figure people interact with. Unlike Writeup's Diagram it isn't role="img". */
-export function Panel({ caption, children, wide = false }: { caption?: ReactNode; children: ReactNode; wide?: boolean }) {
-  return (
-    <figure className={`my-8 ${wide ? 'lg:-mx-12' : ''}`}>
-      <div className="rounded-xl border border-neutral-900/10 bg-white/60 p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:p-6">
-        {children}
-      </div>
-      {caption && <figcaption className="mt-3 text-sm leading-6 text-neutral-500">{caption}</figcaption>}
-    </figure>
-  )
-}
 
 /** A JSON frame as it crosses the hub, with who sent it and who gets it. */
 function Frame({ from, to, children }: { from: string; to: string; children: string }) {
@@ -52,7 +41,7 @@ type Step = {
 const STEPS: Step[] = [
   {
     title: 'You ask',
-    active: ['you', 'mouth', 'realtime'],
+    active: ['you', 'mouth', 'realtime', 'mind'],
     body: (
       <>
         You double press the side button and talk. The Mouth streams your voice to OpenAI Realtime,
@@ -64,7 +53,7 @@ const STEPS: Step[] = [
       {
         from: 'Mouth',
         to: 'Mind',
-        json: '{"type":"request",\n "text":"Reply to Sarah and tell her 3 works",\n "heard":"reply to sarah and tell her 3 works"}',
+        json: '{"type":"request",\n "text":\n  "Reply to Sarah and tell her 3 works",\n "heard":\n  "reply to sarah and tell her 3 works"}',
       },
     ],
   },
@@ -137,7 +126,7 @@ const STEPS: Step[] = [
   },
   {
     title: 'The cursor moves, Tibby talks',
-    active: ['hands', 'mouth', 'you', 'realtime'],
+    active: ['hands', 'mind', 'mouth', 'you', 'realtime'],
     body: (
       <>
         Hands glides a cursor to Reply before it taps, so you can see what’s about to happen. At the
@@ -181,7 +170,7 @@ const STEPS: Step[] = [
       {
         from: 'Mind',
         to: 'Mouth',
-        json: '{"type":"confirm_request",\n "to":"mouth","id":"m7",\n "summary":"Reply to Sarah: \\"3 works\\"",\n "risk":"irreversible"}',
+        json: '{"type":"confirm_request",\n "to":"mouth","id":"m7",\n "summary":\n  "Reply to Sarah: \\"3 works\\"",\n "risk":"irreversible"}',
       },
       { from: 'Mouth', to: 'Mind', json: '{"type":"confirm_reply","re":"m7",\n "ok":true,"heard":"yeah go ahead"}' },
     ],
@@ -496,7 +485,7 @@ export function LadderExplorer() {
                 <p className={outcome === 'handled' ? 'font-medium text-[#7a3d14]' : 'text-neutral-500'}>
                   {OUTCOME_LABEL[outcome]}
                 </p>
-                <p className="text-neutral-400">{station.cost}</p>
+                <p className="text-neutral-500">{station.cost}</p>
               </div>
             </li>
           )
@@ -513,7 +502,7 @@ export function LadderExplorer() {
             {value ? (
               <p className="font-serif text-xl font-medium text-neutral-900 tabular-nums">{value}</p>
             ) : (
-              <p className="py-1 text-xs leading-5 text-neutral-400">not recorded</p>
+              <p className="py-1 text-xs leading-5 text-neutral-500">not recorded</p>
             )}
             <p className="text-xs text-neutral-500">{label}</p>
           </div>
