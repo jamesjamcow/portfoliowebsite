@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { C } from './Writeup'
 
 /**
  * HTML charts for the Tibby write-up. They're built from divs rather than SVG, so they reflow to
@@ -110,7 +111,8 @@ export function SpeedChart() {
         </span>
       </div>
 
-      <div className="relative mt-5">
+      {/* The right margin leaves room for the longest bar's value label. */}
+      <div className="relative mt-5 mr-12">
         {/* Hairline gridlines behind the bars. */}
         <div aria-hidden className="pointer-events-none absolute inset-0">
           {SPEED_TICKS.map((tick) => (
@@ -133,7 +135,7 @@ export function SpeedChart() {
           ))}
         </div>
       </div>
-      <div aria-hidden className="relative mt-2 h-4 text-[11px] text-neutral-400 tabular-nums">
+      <div aria-hidden className="relative mt-2 mr-12 h-4 text-[11px] text-neutral-400 tabular-nums">
         {SPEED_TICKS.map((tick) => (
           <span
             key={tick}
@@ -197,19 +199,19 @@ const failed: Result = { ok: false }
 const TEACH_STRATEGIES: { name: string; about: string; median: string; results: Result[]; built?: boolean }[] = [
   {
     name: 'Pixels',
-    about: 'replay the taps at their coordinates',
+    about: 'replay taps at the same spots on screen',
     median: '1.5 s',
     results: [ok(1.5, 0), ok(2.2, 1), ok(1.5, 0), failed, failed, failed, failed, failed],
   },
   {
     name: 'Script',
-    about: 'replay by id and label, checked, no model',
+    about: 'find each button by id and label, no model',
     median: '2.2 s',
     results: [ok(1.5, 0), ok(2.2, 1), ok(1.5, 0), ok(1.5, 0), ok(2.2, 0), ok(2.2, 0), ok(2.5, 0), failed],
   },
   {
     name: 'Guided',
-    about: 'the model follows the demo every time',
+    about: 'the model follows the lesson every time',
     median: '4.3 s',
     results: [ok(2.8, 1), ok(3.5, 2), ok(2.8, 1), ok(2.8, 1), ok(4.7, 2), ok(6.2, 3), ok(4.3, 2), ok(4.3, 2)],
   },
@@ -336,6 +338,132 @@ export function TeachChart() {
           </tr>
         </tbody>
       </TableView>
+    </figure>
+  )
+}
+
+// mind/STATUS.md, "App or search", and PR #14: `npm run route:eval`, the real gpt-6-luna router
+// at effort none, 23 requests against app lists with and without a weather, food and recorder app.
+const ROUTER_RUNS: { label: string; detail: string; right: number; total: number }[] = [
+  { label: 'First wording', detail: 'one run', right: 19, total: 23 },
+  { label: 'After the fix', detail: 'two runs of each request', right: 46, total: 46 },
+]
+
+/** Router accuracy before and after it was told which apps are installed: one square per request. */
+export function RouterChart() {
+  return (
+    <figure className="mt-6">
+      <p className="text-sm font-medium text-neutral-900">Requests the router sent to the right place</p>
+      <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-neutral-600">
+        <span className="flex items-center gap-1.5">
+          <Swatch color={AFTER} /> Right app or search
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Swatch color={AFTER} hollow /> Wrong
+        </span>
+      </div>
+      <div className="mt-4 space-y-4">
+        {ROUTER_RUNS.map((run) => (
+          <div key={run.label} className="grid gap-x-4 gap-y-1.5 sm:grid-cols-[9rem_minmax(0,1fr)]">
+            <p className="text-sm text-neutral-700">
+              {run.label}
+              <span className="block text-xs text-neutral-500">{run.detail}</span>
+            </p>
+            <div className="flex items-center gap-3">
+              <div
+                role="img"
+                aria-label={`${run.label}: ${run.right} of ${run.total} right`}
+                className="flex max-w-[342px] flex-wrap gap-[3px]"
+              >
+                {Array.from({ length: run.total }, (_, index) => (
+                  <span
+                    key={index}
+                    className="size-3 rounded-[2px]"
+                    style={index < run.right ? { background: AFTER } : { boxShadow: `inset 0 0 0 1.5px ${AFTER}` }}
+                  />
+                ))}
+              </div>
+              <span className="text-sm whitespace-nowrap text-neutral-900 tabular-nums">
+                {run.right}/{run.total}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+      <figcaption className="mt-4 text-sm leading-6 text-neutral-500">
+        Real model calls: <C>gpt-6-luna</C> routing 23 requests, on app lists with and without a
+        weather app, a food app and a voice recorder. The median call took 2.6 s.
+      </figcaption>
+    </figure>
+  )
+}
+
+// PR #11: the Mouth's 12 s mic limit on the Galaxy S21 with the app in the background.
+const TIMER_MAX = 50
+const TIMER_ROWS = [
+  { label: 'Before', from: 19, to: 47, text: '19 to 47 s late', color: BEFORE },
+  { label: 'After', from: 0, to: 0.2, text: 'at most 0.2 s late', color: AFTER },
+]
+
+/** How late a 12 second timer fired on the S21, before and after the native tick. */
+export function TimerChart() {
+  return (
+    <figure className="mt-6">
+      <p className="text-sm font-medium text-neutral-900">How late the 12 second mic limit fired</p>
+      <div className="relative mt-4">
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-16 right-0">
+          {[0, 10, 20, 30, 40, 50].map((tick) => (
+            <span
+              key={tick}
+              className="absolute inset-y-0 w-px bg-neutral-900/[0.07]"
+              style={{ left: `${(tick / TIMER_MAX) * 100}%` }}
+            />
+          ))}
+        </div>
+        <div className="relative space-y-2.5">
+          {TIMER_ROWS.map((row) => (
+            <div key={row.label} className="flex items-center">
+              <span className="w-16 shrink-0 text-sm text-neutral-700">{row.label}</span>
+              <div className="relative h-4 flex-1" role="img" aria-label={`${row.label}: ${row.text}`}>
+                <span
+                  className="absolute inset-y-0 rounded-[4px]"
+                  style={{
+                    left: `${(row.from / TIMER_MAX) * 100}%`,
+                    width: `max(4px, ${((row.to - row.from) / TIMER_MAX) * 100}%)`,
+                    background: row.color,
+                  }}
+                />
+                {/* A wide bar gets its label on its left, a thin one to its right. */}
+                <span
+                  className={`absolute top-1/2 -translate-y-1/2 text-xs whitespace-nowrap text-neutral-700 ${row.from > 0 ? 'pr-2' : 'pl-2'}`}
+                  style={
+                    row.from > 0
+                      ? { right: `${100 - (row.from / TIMER_MAX) * 100}%` }
+                      : { left: `${(row.to / TIMER_MAX) * 100}%` }
+                  }
+                >
+                  {row.text}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div aria-hidden className="relative mt-1.5 ml-16 h-4 text-[11px] text-neutral-400 tabular-nums">
+        {[0, 10, 20, 30, 40, 50].map((tick) => (
+          <span
+            key={tick}
+            className="absolute -translate-x-1/2 whitespace-nowrap first:translate-x-0 last:-translate-x-full"
+            style={{ left: `${(tick / TIMER_MAX) * 100}%` }}
+          >
+            {tick} s
+          </span>
+        ))}
+      </div>
+      <figcaption className="mt-3 text-sm leading-6 text-neutral-500">
+        On the Galaxy S21 with the app in the background. After the fix, three wakes in a row closed
+        the mic 12.0 to 12.2 s after waking.
+      </figcaption>
     </figure>
   )
 }
