@@ -382,8 +382,8 @@ function ParallelComputerUsePage() {
 
       <Prose>
         <p>
-          A ticket can jump ahead of one in front of it in the queue only if they don’t clash. (How the queue is
-          ordered is section 8.) That shrinks the whole Chrome question to one function: whatever the experiment finds, the only thing that changes is what the Chrome backend’s{' '}
+          A ticket can jump ahead of one in front of it in the queue only if they don’t clash. (How the queue
+          is ordered is section 8.) That shrinks the whole Chrome question to one function: whatever the experiment finds, the only thing that changes is what the Chrome backend’s{' '}
           <C>need()</C> returns.
         </p>
       </Prose>
@@ -452,9 +452,10 @@ function ParallelComputerUsePage() {
           </li>
         </ol>
         <p>
-          If either check fails, nothing is sent, and the agent gets <C>stale</C>, normally with a fresh view to
-          decide from. A view is also stale once the page has navigated away. But a ticking clock elsewhere on the
-          page doesn’t make it stale: past the first check, only the target matters.
+          If either check fails, nothing is sent, and the agent gets <C>stale</C> along with a fresh view to
+          decide from. (If the daemon can’t even capture one, the call ends as held or an error instead.) A view
+          is also stale once the page has navigated away. But a ticking clock elsewhere on the page doesn’t make
+          it stale: past the first check, only the target matters.
         </p>
       </Prose>
 
@@ -483,12 +484,11 @@ function ParallelComputerUsePage() {
       <Prose>
         <p>
           My agents follow a standing rule: draft, never send. The daemon backs it up with a plain word list, no
-          model involved. A click counts as a <Strong>commit</Strong> when the name of the button or link it clicks
-          contains one of the words below as a whole word. Clicking into a text field never counts, even one
-          labelled “Send a message”. Enter or Space on a matching control counts too. So does Enter, or typing a new line, in
-          any text field other than a search box, whenever something with one of those words is in view, since the
-          daemon can’t tell which form a field belongs to. The daemon
-          doesn’t perform a commit. It saves it and asks me.
+          model involved. A <Strong>matching control</Strong> is anything on screen that isn’t a text field and
+          whose name contains one of the words below as a whole word. Clicking one, or pressing Enter or Space on
+          it, counts as a <Strong>commit</Strong>. So does pressing Enter or typing a new line in a text field
+          (other than a search box) while a matching control is in view, since the daemon can’t tell which form a
+          field belongs to. The daemon doesn’t perform a commit. It stages it and asks me.
         </p>
       </Prose>
 

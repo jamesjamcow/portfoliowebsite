@@ -64,7 +64,15 @@ function ThreadQueue() {
 
       <div className="mt-4 text-xs text-neutral-500">Queue for the screen, first in line at the top</div>
       {/* Rows are absolutely placed by queue position so they glide when the order changes. */}
-      <ol className="relative mt-2" style={{ height: TICKETS.length * ROW_H }}>
+      {/* Screen readers get the queue in order; the drawn rows below stay in a fixed DOM order. */}
+      <ol className="sr-only">
+        {queue.map((t) => (
+          <li key={t.thread}>
+            {t.thread}, waited {(now - t.arrivedAt).toFixed(1)} s, {now - t.arrivedAt >= AGING_S ? 'aged' : 'young'}
+          </li>
+        ))}
+      </ol>
+      <ol aria-hidden className="relative mt-2" style={{ height: TICKETS.length * ROW_H }}>
         {TICKETS.map((t) => {
           const pos = queue.indexOf(t)
           const waited = now - t.arrivedAt
@@ -97,7 +105,6 @@ function ThreadQueue() {
       </ol>
 
       <p className="mt-3 border-t border-neutral-900/10 pt-3 text-sm leading-6 text-neutral-600" aria-live="polite">
-        <span className="sr-only">Order: {queue.map((t) => t.thread).join(', ')}. </span>
         {queue.every((t) => now - t.arrivedAt < AGING_S)
           ? 'Nobody has waited 5 s yet, so the newest thread goes first.'
           : queue.every((t) => now - t.arrivedAt >= AGING_S)

@@ -5,12 +5,13 @@ import { Panel } from '../Prose'
  * Figure: two agents taking turns for one window's active-tab slot, from the design doc's
  * worked example. Each step has two short exclusive sections (act, then observe) with the
  * page settling in between. While settling, the holder's lease is "relaxed": it keeps the slot
- * only until someone else asks for it.
+ * only until someone else asks for it. The agent rows show what each agent is doing (settling
+ * holds nothing on its own); the slot row shows who holds the slot, firm or relaxed.
  */
 
 const END_S = 2.5
 
-type Mode = 'firm' | 'relaxed' | 'wait'
+type Mode = 'firm' | 'relaxed' | 'settle' | 'wait'
 type Seg = { start: number; end: number; mode: Mode; who: 1 | 3; label?: string }
 
 const ROWS: { name: string; segs: Seg[] }[] = [
@@ -18,7 +19,7 @@ const ROWS: { name: string; segs: Seg[] }[] = [
     name: 'agent 1',
     segs: [
       { start: 0, end: 0.5, mode: 'firm', who: 1, label: 'act' },
-      { start: 0.5, end: 1.5, mode: 'relaxed', who: 1, label: 'settle' },
+      { start: 0.5, end: 1.5, mode: 'settle', who: 1, label: 'settle' },
       { start: 1.5, end: 1.9, mode: 'firm', who: 1, label: 'look' },
     ],
   },
@@ -27,7 +28,7 @@ const ROWS: { name: string; segs: Seg[] }[] = [
     segs: [
       { start: 0.2, end: 0.5, mode: 'wait', who: 3 },
       { start: 0.5, end: 1.0, mode: 'firm', who: 3, label: 'act' },
-      { start: 1.0, end: 2.0, mode: 'relaxed', who: 3, label: 'settle' },
+      { start: 1.0, end: 2.0, mode: 'settle', who: 3, label: 'settle' },
       { start: 2.0, end: 2.4, mode: 'firm', who: 3, label: 'look' },
     ],
   },
@@ -45,6 +46,8 @@ const ROWS: { name: string; segs: Seg[] }[] = [
 
 const COLOR = { 1: 'rgb(23 23 23)', 3: 'rgb(150 110 70)' } as const
 
+const SETTLE_BG = 'rgb(23 23 23 / 0.06)'
+
 /** Diagonal hatching in the holder's colour: the look of a relaxed hold. */
 const relaxedFill = (c: string) => ({
   background: `repeating-linear-gradient(135deg, color-mix(in srgb, ${c} 22%, transparent) 0 4px, transparent 4px 8px)`,
@@ -57,6 +60,8 @@ function segStyle(seg: Seg) {
   const c = COLOR[seg.who]
   if (seg.mode === 'firm') return { left, width, background: c, color: 'white' }
   if (seg.mode === 'relaxed') return { left, width, color: c, ...relaxedFill(c) }
+  // Settling: the page is loading; the agent holds nothing for it.
+  if (seg.mode === 'settle') return { left, width, color: 'rgb(115 115 115)', background: SETTLE_BG }
   // Waiting: a dashed outline, nothing held.
   return { left, width, border: `1px dashed color-mix(in srgb, ${c} 40%, transparent)` }
 }
@@ -127,6 +132,9 @@ function LeaseTimeline() {
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-4 rounded-[2px]" style={relaxedFill(COLOR[1])} /> relaxed: kept
           until someone else asks
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-4 rounded-[2px]" style={{ background: SETTLE_BG }} /> page settling
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-4 rounded-[2px] border border-dashed border-neutral-900/40" />{' '}
