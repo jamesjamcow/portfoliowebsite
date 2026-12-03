@@ -9,7 +9,7 @@ const TOOLS: { name: string; does: string; returns: string }[] = [
   { name: 'surface_open', does: 'Claim a tab or a Mac window', returns: 'a surface and its first view' },
   { name: 'surface_look', does: 'Look again without acting', returns: 'a fresh view' },
   { name: 'surface_act', does: 'Click, type, key, scroll, drag, navigate or wait', returns: 'ok and the next view, or stale, held, gone' },
-  { name: 'surface_close', does: 'Let the surface go', returns: 'nothing' },
+  { name: 'surface_close', does: 'Let the surface go', returns: 'a confirmation' },
 ]
 
 function ToolLoop() {

@@ -595,7 +595,7 @@ function ParallelComputerUsePage() {
           ['Staleness', 'The simulated screen changes at random moments between view and act. Input may never land on anything but the element the agent cited.'],
           ['Parallel vs taking turns', 'One scenario, run with fully parallel surfaces and with turn taking ones, must give the agent identical results, differing only in timing. This is what keeps the Chrome question a one function change.'],
           ['End to end', 'Four MCP sessions over real sockets share one daemon.'],
-          ['Throughput', 'The simulation behind the chart above is a regression test that has to stay within 10% of it at four and eight agents.'],
+          ['Throughput', 'A regression test reruns the scheduler under simulated load and must land within 10% of the design’s speedups at four and eight agents (3.7x and 6.6x).'],
         ].map(([name, what]) => (
           <li key={name} className="rounded-xl border border-neutral-900/10 bg-white/55 p-4 last:sm:col-span-2">
             <div className="font-medium text-neutral-900">{name}</div>
