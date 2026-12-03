@@ -40,7 +40,7 @@ const SCENARIOS: Scenario[] = [
     label: 'Cite an old view',
     stopsAt: 0,
     result:
-      'status: stale\nwhy: seen is not the latest view for this surface;\n     decide again from this view\nview: 8b84dcf2.1.3',
+      'status: stale\nwhy: seen is not the latest view for this surface; decide again from this view\nview: 8b84dcf2.1.3',
   },
   {
     id: 'moved',
@@ -53,7 +53,7 @@ const SCENARIOS: Scenario[] = [
     label: 'Click “Send”',
     stopsAt: 2,
     result:
-      'status: held\nreason: needs_approval\ndetail: click button "Send"; waiting for James.\n        Nothing was sent; look later to see the outcome',
+      'status: held\nreason: needs_approval\ndetail: click button "Send"; waiting for James. Nothing was sent; look later to see the outcome',
   },
 ]
 
