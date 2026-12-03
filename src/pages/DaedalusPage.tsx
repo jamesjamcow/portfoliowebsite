@@ -79,7 +79,7 @@ const LESSONS: { title: string; body: ReactNode }[] = [
   },
   {
     title: 'Test the paths that matter',
-    body: 'There are no tests on main and no CI beyond Vercel’s build. The 2027 season added much more timing sensitive code with teams, and that’s where the next bug will be.',
+    body: 'Main has an assertion file for the application helpers and a development check of the phase order, but no test command and no CI beyond Vercel’s build. The 2027 season added much more timing sensitive code with teams, and tests that race team requests and accepts are where I’d start.',
   },
 ]
 
@@ -314,7 +314,7 @@ export function resolvePhase(input: {
         </p>
         <Fig
           wide
-          caption="What reached production between noon Friday and the end of the event, placed by merge time on main (Eastern). The tan bar is the event; dashed lines are midnight. Four of the six changes landed before midnight on Friday."
+          caption="The six changes to main between noon Friday and the end of the event, placed by commit time (Eastern). The tan bar is the event; dashed lines are midnight. Four of the six changes landed before midnight on Friday."
         >
           <WeekendTimeline />
         </Fig>
@@ -397,7 +397,7 @@ return await db.transaction(async (tx) => {
           <PointsSandbox />
         </Fig>
         <p>
-          Profiles paid out too: 1 point for every four other hackers’ profiles you visited, where you’d find their
+          Profiles paid out too: 1 point for every four different hackers’ profiles you visited, where you’d find their
           skills and the conversation starters they’d filled in. The shop works like challenges from the other
           side. You pick a prize and show its code, an organizer scans it, and the route locks the item’s row so
           stock can’t go below zero, checks your balance, then writes a negative ledger row.

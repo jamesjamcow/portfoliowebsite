@@ -268,8 +268,8 @@ export function PointsSandbox() {
   const visit = () => {
     const next = visits + 1
     setVisits(next)
-    if (next % VISITS_PER_POINT === 0) add(`Profile visit #${next}`, 1, `Every ${VISITS_PER_POINT}th visit pays 1. This path never checks the cap.`)
-    else setMessage(`Visit recorded. ${VISITS_PER_POINT - (next % VISITS_PER_POINT)} more for a point.`)
+    if (next % VISITS_PER_POINT === 0) add(`Profile visit #${next}`, 1, `Every ${VISITS_PER_POINT}th different profile pays 1. This path never checks the cap.`)
+    else setMessage(`New profile recorded. ${VISITS_PER_POINT - (next % VISITS_PER_POINT)} more for a point.`)
   }
   const prize = () => {
     if (balance < PRIZE) return setMessage(`Refused: you have ${balance} points but need ${PRIZE}. No row written.`)
@@ -315,7 +315,7 @@ export function PointsSandbox() {
           Finish a challenge
         </button>
         <button type="button" onClick={visit} className={`${BUTTON} ${BUTTON_IDLE}`}>
-          Visit a profile
+          Visit a new profile
         </button>
         <button type="button" onClick={prize} className={`${BUTTON} ${BUTTON_IDLE}`}>
           Buy a {PRIZE} pt prize
