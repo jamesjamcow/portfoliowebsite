@@ -114,7 +114,7 @@ const PARTS = [
   {
     name: 'Discord',
     kind: 'The community',
-    job: 'Every event I approve gets its own channel, opened, archived and reused by the website. Moderators approve events with buttons.',
+    job: 'Every event I mark HNA approved gets its own channel, opened, archived and reused by the website. Moderators review new events with buttons.',
   },
 ]
 
@@ -275,7 +275,7 @@ function words(name: string) {
 type Listing = { feed: string; name: string; date: string; place: string }
 type Verdict = 'pass' | 'fail' | 'skip'
 type Check = { label: string; result: Verdict; note: string }
-type Pair = { key: string; a: Listing; b: Listing; checks: Check[]; same: boolean; result: string }
+type Pair = { key: string; a: Listing; b: Listing; checks: Check[]; same: boolean; result: string; note?: string }
 
 // Every pair is an in person case from hackathonCrawler/tests/test_dedupe.py (dates and places
 // are the tests' sample values). Checks are listed in the order dedupe() runs them: the date
@@ -325,10 +325,11 @@ const PAIRS: Pair[] = [
     checks: [
       { label: 'Date', result: 'pass', note: 'Same start day.' },
       { label: 'Name', result: 'pass', note: 'Identical words.' },
-      { label: 'Place', result: 'pass', note: 'Different towns, but 35 km apart. Anything within 100 km counts as the same place.' },
+      { label: 'Place', result: 'pass', note: 'Different towns, but 35 km apart. Within one country, anything closer than 100 km counts as the same place.' },
     ],
     same: true,
     result: 'Merged. Hack Club only lists high school events, so the merged event keeps its “high schoolers only” flag.',
+    note: 'Adapted from the test: there, both listings also share a placeholder website, which links them in the exact first pass. It’s left out here so the distance check decides.',
   },
   {
     key: 'hack-night',
@@ -462,6 +463,7 @@ export function SameEventQuiz() {
                 ))}
               </ul>
               <p className="mt-3 border-t border-neutral-900/10 pt-3 text-sm leading-6 text-neutral-700">{pair.result}</p>
+              {pair.note && <p className="mt-1 text-xs leading-5 text-neutral-500">{pair.note}</p>}
               <button
                 type="button"
                 onClick={() => choose((index + 1) % PAIRS.length, true)}
@@ -761,7 +763,7 @@ const ANSWERS: Answer[] = [
   },
   {
     key: 'too-late',
-    label: 'A date after the event',
+    label: 'A date after the event starts',
     page: 'Project submissions and late applications are due January 17 at noon.',
     date: '2027-01-17',
     quote: 'late applications are due January 17',

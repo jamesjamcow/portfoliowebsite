@@ -111,10 +111,10 @@ function HnaPage() {
       <div className="mt-10 space-y-5">
         <p>
           HNA is the largest database of hackathons in North America, and the community around it has grown
-          past 6,000 members. Think of it as a departures board for hackathons. Every morning a crawler
+          past 6,000 members. Think of it as a departures board for hackathons. Once a day a crawler
           collects listings from five public sites and merges the repeats. The website shows all of them in one
           search, tracks what you've applied to, and lets you prove which ones you actually went to. Each event I
-          approve also gets its own Discord channel, which the site opens, archives and reuses by itself.
+          mark as HNA approved also gets its own Discord channel, which the site opens, archives and reuses by itself.
         </p>
         <p>
           I built all of it: the website (called Haethon in the repo), the crawler that feeds it, and the
@@ -218,7 +218,7 @@ function HnaPage() {
           run a server function. Every function call is billed, and any call that touches the database wakes it up
           (Neon suspends after five idle minutes, and only bills for compute while it's awake).
         </p>
-        <Takeaway>Browsing reads prebuilt files. Server code runs when you sign in or change something.</Takeaway>
+        <Takeaway>Browsing and searching the catalog only reads prebuilt files.</Takeaway>
         <ArchitectureExplorer />
         <p>
           <C>/hackathons</C> is fully static and rebuilt at most every ten minutes. Its layout never calls{' '}
@@ -237,7 +237,7 @@ function HnaPage() {
           wide
           image={MEDIA.sidePanel}
           alt="A hackathon's details open in a side panel over the catalog grid"
-          caption="Clicking a card opens its details in a side panel over the grid. Opening the same link directly gives you the full page."
+          caption="Clicking a card opens its details in a side panel over the grid. The panel is drawn by the server, because it shows your own status for the event; opening the same link directly serves a prebuilt page instead."
         />
 
       </Section>
@@ -245,7 +245,7 @@ function HnaPage() {
       <Section id="ingestion" title="Where events come from">
         <p>
           "Largest database" is only true if the data shows up by itself. That's the job of{' '}
-          <TextLink href={CRAWLER}>hackathonCrawler</TextLink>, a Python program that runs every morning on GitHub
+          <TextLink href={CRAWLER}>hackathonCrawler</TextLink>, a Python program that runs once a day on GitHub
           Actions. It works like a newsroom's wire desk: read every source, throw out the repeats, check the facts,
           and only pass on what's new.
         </p>
@@ -306,8 +306,8 @@ export function feedChanges(previous: Record<string, unknown>, incoming: Record<
         <p>
           The hardest part of the crawler is deciding when two listings are the same event. The same hackathon
           shows up on MLH, Luma and Devpost under slightly different names, with start dates a day apart because
-          Devpost lists the submission window and Hack Club lists the event day. (Online events are dropped before
-          this step; the catalog lists in person events.)
+          Devpost lists the submission window and Hack Club lists the event day. (The crawler drops online events
+          before this step.)
         </p>
         <p>
           The crawler works in two passes. First it links listings that share something exact: a feed id, the same
@@ -442,7 +442,7 @@ export function GET() {
         />
         <p>
           The last pass <Pr n={45} /> was about money rather than speed. Rebuilding the catalog every minute kept
-          the database from ever going to sleep, so it now rebuilds every ten minutes, or right away after an edit.
+          the database from ever going to sleep, so it now refreshes at most every ten minutes, and an edit marks it stale right away.
           I also closed one PR without merging it <Pr n={33} />. Loading the search dropdowns lazily saved 1.3 KB and
           made no measurable difference, and the variant that did help the first paint made the first tap take 7
           seconds.
@@ -480,8 +480,9 @@ export function GET() {
 
       <Section id="discord" title="Discord runs itself">
         <p>
-          The community lives on Discord, and every approved hackathon gets a channel. The site manages each channel
-          for its whole life, with no one moving things by hand:
+          The community lives on Discord. Publishing an event and giving it a channel are separate decisions: an
+          event in Canada or the US that I mark as HNA approved gets one. The site then manages that channel for its
+          whole life, with no one moving things by hand:
         </p>
         <ChannelLifecycle />
         <p>

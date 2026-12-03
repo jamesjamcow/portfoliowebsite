@@ -57,8 +57,8 @@ const EDGES: Record<EdgeId, EdgeSpec> = {
   browserWrites: { points: [[182, 96], [216, 96], [216, 190], [250, 190]], label: 'vote, track', at: [222, 145], anchor: 'start' },
   crawlerImport: { points: [[182, 207], [250, 207]], label: 'import', at: [216, 199] },
   discordClicks: { points: [[182, 337], [216, 337], [216, 226], [250, 226]], label: 'signed', at: [222, 290], anchor: 'start' },
-  invalidate: { points: [[379, 172], [379, 106]], label: 'rebuild now', at: [386, 144], anchor: 'start', dashed: true },
-  rebuild: { points: [[508, 77], [576, 77]], label: '≤ 10 min', at: [542, 69], dashed: true },
+  invalidate: { points: [[379, 172], [379, 106]], label: 'mark stale', at: [386, 144], anchor: 'start', dashed: true },
+  rebuild: { points: [[508, 77], [576, 77]], label: '10 min', at: [542, 69], dashed: true },
   sql: { points: [[508, 190], [542, 190], [542, 96], [576, 96]], label: 'SQL', at: [548, 145], anchor: 'start' },
   covers: { points: [[508, 220], [576, 220]] },
   enqueue: { points: [[379, 242], [379, 308]], label: 'queue a job', at: [386, 280], anchor: 'start' },
@@ -89,7 +89,7 @@ const JOURNEYS: Journey[] = [
     steps: [
       'The card updates the moment you click, and the vote saves in the background.',
       'A route handler reads who you are from your session token alone, with no database lookup, then saves the vote in a single database round trip. A trigger updates that event’s totals in a small side table.',
-      'Signed out visitors see the new total the next time the CDN rebuilds the votes file, at most ten minutes later.',
+      'Signed out visitors see the new total once the CDN refreshes its copy of the votes file, which it does at most every ten minutes.',
     ],
   },
   {
@@ -101,7 +101,7 @@ const JOURNEYS: Journey[] = [
       'Each morning the crawler posts new and changed events, 25 per request, with a shared secret in the header.',
       'The route saves them and replies straight away. Slow work, like checking cover images and making thumbnails, runs after the reply.',
       'Events I’ve marked HNA approved, or that inherit approval from last year’s edition, get a Discord channel job, which the worker carries out through Discord’s API.',
-      'The catalog files are rebuilt immediately so the new events show up.',
+      'The cached catalog files are marked stale, so the next visitor gets a fresh copy with the new events.',
     ],
   },
   {
@@ -111,8 +111,8 @@ const JOURNEYS: Journey[] = [
     edges: ['discordClicks', 'sql', 'enqueue', 'rest', 'invalidate'],
     steps: [
       'A moderator presses Approve on a review card. Discord forwards the click as a request signed with Ed25519, and the route checks the signature before trusting it.',
-      'It runs the same review code as the website’s admin page, so the decision is recorded once and both places agree.',
-      'The approval queues the event’s channel, and the worker creates it through Discord’s API.',
+      'It runs the same review code as the website’s admin page, so the event is published once and both places agree.',
+      'For an event in Canada or the US, the card then asks a second question: is it HNA approved? A yes, or approval inherited from last year’s edition, queues the event’s channel, and the worker creates it through Discord’s API.',
     ],
   },
 ]
@@ -199,7 +199,7 @@ export function ArchitectureExplorer() {
         <p className="px-4 pt-3 text-xs text-neutral-500 md:hidden">Scroll the map sideways to see all three columns.</p>
 
         {/* Focusable so keyboard users can scroll it on narrow screens. */}
-        <div tabIndex={0} aria-label="Architecture map, scrolls sideways" className="overflow-x-auto p-4 outline-offset-[-2px]">
+        <div role="region" tabIndex={0} aria-label="Architecture map, scrolls sideways" className="overflow-x-auto p-4 outline-offset-[-2px]">
           <svg
             viewBox="0 0 760 394"
             width="100%"
@@ -241,8 +241,8 @@ export function ArchitectureExplorer() {
             </ol>
           ) : (
             <p className="text-sm leading-6">
-              Solid arrows are requests. Dashed ones are the CDN rebuilding its copy: on a timer (at most every
-              ten minutes) or straight away when something is edited.
+              Solid arrows are requests. Dashed ones are the CDN refreshing its copy: at most every ten minutes, and
+              sooner when an edit marks it stale.
             </p>
           )}
         </div>
@@ -290,7 +290,7 @@ export function IngestionFlow() {
     <figure className="my-8">
       <div className="rounded-xl border border-neutral-900/10 bg-white/50 p-3 sm:p-4">
         <p className="text-[11px] font-medium tracking-[0.06em] text-neutral-500 uppercase">
-          hackathonCrawler · every morning at 10:17 UTC
+          hackathonCrawler · once a day on GitHub Actions
         </p>
         <ol className="mt-3">
           {CRAWL_STEPS.map((step, index) => (
@@ -458,7 +458,7 @@ export function ChannelLifecycle() {
 const LANES = [
   {
     name: 'Search',
-    finding: 'The SQL took under a millisecond. Two or three back and forth trips to the database per search cost over 100 ms.',
+    finding: 'A search took about 110 ms, though its SQL ran in under a millisecond. Most of the wait was two or three back and forth trips to the database.',
   },
   {
     name: 'Navigation',
@@ -527,7 +527,7 @@ export function NameMatch() {
       </div>
       <figcaption className={CAPTION}>
         Before comparing, the sync strips a leading date, the year and an edition number, then every dash, emoji and
-        accent. These three hand made channels and the event all reduce to the same key.
+        accent. These three channel names (examples from the sync's tests) and the event all reduce to the same key.
       </figcaption>
     </figure>
   )
