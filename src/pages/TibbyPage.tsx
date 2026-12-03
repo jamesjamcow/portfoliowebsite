@@ -487,11 +487,6 @@ function TibbyPage() {
             to get some of this food” over a photo of ramen got to Maps results in about{' '}
             <C>6&nbsp;s</C>.
           </li>
-          <li>
-            <span className="font-medium text-neutral-900">No laptop.</span> Setup still needs a
-            laptop to push API keys to the phone.{' '}
-            <TextLink href={pr(18)}>Another open pull request</TextLink> moves it onto the phone.
-          </li>
         </ul>
         <p>
           Thanks to Hamza, Wajeeh and James H for building Hands, Mouth and Stage, and for a week of
