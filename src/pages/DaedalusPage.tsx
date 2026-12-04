@@ -1,7 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import {
   ArchitectureDiagram,
-  CommitShare,
   DaylightSaving,
   JourneyDiagram,
   LaunchMonth,
@@ -145,21 +144,6 @@ function DaedalusPage() {
       </p>
 
       <Section id="team" title="Who built it">
-        <Fig
-          caption={
-            <>
-              Commits on every branch of the repo as of December 2, 2026. “Five others” is Rehatpreet Kaur, Naman
-              Sonawane, faizm10, one more contributor and one Copilot commit.
-            </>
-          }
-        >
-          <CommitShare />
-        </Fig>
-        <p>
-          Sohel Shekh, our VP of Backend, built and ran Daedalus. He opened 74 of its 88 pull requests and merged
-          nearly every deploy. Most changes went through a <C>staging</C> branch first, which is why 40 of those PRs
-          are titled “Staging” and have no description.
-        </p>
         <p>
           <TextLink href="https://github.com/GuyOnWifi">Eason Huang</TextLink> moved the app to Next 15 and React
           19 <Pr n={1} />, patched the React Server Components vulnerability (CVE-2025-66478) in December{' '}

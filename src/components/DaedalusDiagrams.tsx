@@ -8,48 +8,6 @@ import { Pr } from './DaedalusKit'
  * from the Hack-Canada/daedalus repo (main as of December 2, 2026) unless a caption says otherwise.
  */
 
-/* Who wrote the code ------------------------------------------------------------------------ */
-
-// `git shortlog -sn --all` on December 2, 2026. My row adds the 10 commits made with my email
-// under a placeholder git name to the 7 under my own.
-const COMMITS = [
-  { who: 'Sohel Shekh', n: 244, color: BROWN },
-  { who: 'Eason Huang', n: 22, color: TAN },
-  { who: 'Me', n: 17, color: 'rgb(38 38 38)' },
-  { who: 'Five others', n: 10, color: 'rgb(212 212 212)' },
-]
-const COMMIT_TOTAL = COMMITS.reduce((sum, row) => sum + row.n, 0)
-
-/** One stacked bar: share of the repo's commits by person. */
-export function CommitShare() {
-  return (
-    <div className={PANEL}>
-      <div className="flex items-baseline justify-between text-xs text-neutral-500">
-        <span>Commits on every branch</span>
-        <span className="tabular-nums">{COMMIT_TOTAL}</span>
-      </div>
-      <div
-        role="img"
-        aria-label={COMMITS.map((row) => `${row.who}: ${row.n}`).join(', ')}
-        className="mt-2 flex h-4 overflow-hidden rounded-full"
-      >
-        {COMMITS.map((row) => (
-          <span key={row.who} style={{ width: `${(row.n / COMMIT_TOTAL) * 100}%`, background: row.color }} />
-        ))}
-      </div>
-      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
-        {COMMITS.map((row) => (
-          <li key={row.who} className="flex items-center gap-2">
-            <span aria-hidden className="inline-block size-2.5 rounded-[3px]" style={{ background: row.color }} />
-            <span className="text-neutral-700">{row.who}</span>
-            <span className="text-neutral-500 tabular-nums">{row.n}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
 /* A hacker's path ---------------------------------------------------------------------------- */
 
 type Step = { title: string; detail: string; key?: boolean }
